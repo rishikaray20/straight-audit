@@ -37,6 +37,6 @@ test('a fee added by a script at payment is found, named and sealed', async ({ p
   expect(await verifyPack(text, sha256)).toMatchObject({ ok: true });
   const found = openPack(JSON.parse(text)).assessment?.findings ?? [];
   expect(found.map((finding) => [sayFinding(finding), sayOrigin(finding.origin)])).toEqual([
-    ['\u20b929 Platform fee, first shown at payment.', 'Put there by checkout-fees.js.'],
+    ['\u20b929 Platform fee, first shown at the last step.', 'Put there by checkout-fees.js.'],
   ]);
 });

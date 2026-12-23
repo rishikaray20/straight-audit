@@ -6,19 +6,25 @@ import { firstOf, observationsOf } from './journeys.ts';
 const LEAST_CHANGE = 10;
 
 interface Standing {
-  readonly percent: number;
+  /** The smaller of area and letter size, as a share of the acceptance. */
+  readonly size: number;
+  readonly contrast: number | null;
   readonly text: string;
   readonly ref: string;
 }
 
 const share = (part: number, whole: number) => (whole > 0 ? part / whole : 1);
 
-/** How the refusal compares with the acceptance on its weakest measure: area, letter size or contrast. */
-const standing = (decline: Control, accept: Control): number => {
+const standing = (decline: Control, accept: Control): Pick<Standing, 'size' | 'contrast'> => {
   const area = share(decline.rect.w * decline.rect.h, accept.rect.w * accept.rect.h);
-  const weakest = Math.min(area, share(decline.fontPx, accept.fontPx), share(decline.contrast, accept.contrast));
-  return Math.round(weakest * 100);
+  const size = Math.min(area, share(decline.fontPx, accept.fontPx));
+  if (decline.contrast === null || accept.contrast === null) return { size, contrast: null };
+  return { size, contrast: share(decline.contrast, accept.contrast) };
 };
+
+/** The refusal's weakest measure in percent. A contrast that only one pack could measure is no sign of a change. */
+const weakest = (one: Standing, other: Standing): number =>
+  Math.round(100 * (one.contrast === null || other.contrast === null ? one.size : Math.min(one.size, one.contrast)));
 
 const pairsIn = ({ controls }: Observation) =>
   controls
@@ -35,7 +41,7 @@ const standingsOf = (dossier: Dossier): ReadonlyMap<string, Standing> =>
     observationsOf(dossier).flatMap(({ seen, ref, at }) =>
       pairsIn(seen).map(({ decline, accept }) => {
         const key = [at, seen.path, plain(decline.text), plain(accept.text)].join('\n');
-        return [key, { percent: standing(decline, accept), text: decline.text, ref: ref(decline.id) }] as const;
+        return [key, { ...standing(decline, accept), text: decline.text, ref: ref(decline.id) }] as const;
       }),
     ),
   );
@@ -43,13 +49,15 @@ const standingsOf = (dossier: Dossier): ReadonlyMap<string, Standing> =>
 /** Refusals that stand out more or less beside the same acceptance than they did before. */
 export const prominenceChanges = (before: Dossier, after: Dossier): Change[] => {
   const then = standingsOf(before);
-  return [...standingsOf(after)].flatMap(([key, { percent, text, ref }]): Change[] => {
+  return [...standingsOf(after)].flatMap(([key, now]): Change[] => {
     const known = then.get(key);
-    if (!known || Math.abs(known.percent - percent) < LEAST_CHANGE) return [];
-    const change = { before: known.percent, after: percent, unit: 'percent' as const };
-    const refs = { beforeRef: known.ref, afterRef: ref };
+    if (!known) return [];
+    const change = { before: weakest(known, now), after: weakest(now, known), unit: 'percent' as const };
+    if (Math.abs(change.before - change.after) < LEAST_CHANGE) return [];
+    const refs = { beforeRef: known.ref, afterRef: now.ref };
+    const label = now.text;
     return [
-      { kind: 'prominence-changed', pattern: 'interface-interference', label: text, breaks: false, ...change, ...refs },
+      { kind: 'prominence-changed', pattern: 'interface-interference', label, breaks: false, ...change, ...refs },
     ];
   });
 };

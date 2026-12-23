@@ -138,6 +138,7 @@ export const REQUIREMENTS = [
   'payment-seen',
   'totals-read',
   'controls-read',
+  'contrast-measured',
   'dialogs-read',
   'fields-read',
   'timers-read',

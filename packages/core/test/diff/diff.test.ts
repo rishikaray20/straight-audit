@@ -228,6 +228,13 @@ describe('prominence', () => {
     expect(await compare(asked({ group: 'd2' }), asked({ group: 'd2', contrast: 2 }))).toEqual([]);
     expect(await compare(asked({}), asked({}, { rect: { x: 0, y: 0, w: 0, h: 0 } }))).toEqual([]);
   });
+  test('a contrast that only one pack could measure is not a change', async () => {
+    expect(await compare(asked({ contrast: 2 }), asked({ contrast: null }))).toEqual([]);
+    expect(await compare(asked({ contrast: null }), asked({ contrast: 2 }))).toEqual([]);
+    expect(await compare(asked({}), asked({ contrast: null, fontPx: 12 }))).toEqual([
+      ['prominence-changed', 'No thanks', 100, 75, false],
+    ]);
+  });
   test('the first look in each pack is the one compared', async () => {
     const again = (first: Journey, second: Journey): Journey => {
       const [, page] = second.observations;

@@ -1,19 +1,30 @@
 // The properties that must always hold. P1 to P4 live here; P5 to P8 need a browser and live with their hosts.
 import * as fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
+import { sayCheck, sayFinding } from '../../src/copy/index.ts';
 import {
   assess,
   buildPack,
   canonical,
+  DETECTORS,
+  type Dossier,
+  evidenceOf,
+  type Finding,
   formatRupees,
   journey,
   ledger,
+  openPack,
+  PATTERNS,
   type PriceRow,
   readLedger,
+  remeasure,
   verifyPack,
 } from '../../src/index.ts';
+import { offer, planOf, productTimer, purchaseWith, reading } from '../detectors/helpers.ts';
+import { refsIn, takenAway, textsIn, turned } from '../fixtures/audits.ts';
 import { awkwardBill, besideIt, ordinaryBill, wrongBill } from '../fixtures/bills.ts';
 import { demoJourney, makeJourney, makeObservation } from '../fixtures/index.ts';
+import { randomAudit, seeded } from '../fixtures/random.ts';
 import { sha256 } from '../fixtures/sha256.ts';
 
 describe('P1 conservation', () => {
@@ -42,47 +53,139 @@ describe('P1 conservation', () => {
   });
 });
 
+const seeds = fc.integer({ min: 0, max: 0x7fffffff });
+const audits = seeds.map(randomAudit);
+/** The number of runs bounds the work. The clock does not: a busy machine may take a while over it. */
+const PATIENT = 120_000;
+
 describe('P2 no silent clean', () => {
-  test('a journey with any observation taken out has no section marked Straight', async () => {
-    const whole = demoJourney();
-    await fc.assert(
-      fc.property(fc.subarray(whole.observations, { maxLength: whole.observations.length - 1 }), (observations) => {
-        const { sections } = assess({ purchase: { ...whole, observations }, answers: [] });
-        expect(sections.filter(({ verdict }) => verdict === 'straight')).toEqual([]);
-      }),
-    );
-  });
+  test(
+    'nothing can be taken away from an audit so that a pattern looks clean',
+    async () => {
+      const honest = purchaseWith(
+        { product: { offer, timers: [productTimer] } },
+        {
+          timerReadings: [
+            reading('t1', 'first-visit', { left: 600 }),
+            reading('t2', 'fresh-profile', { after: 60, left: 540 }),
+          ],
+        },
+      );
+      const plan = [{ stage: 'subscribe' as const }];
+      const clean: Dossier = {
+        purchase: honest,
+        subscribe: planOf('subscribe', plan),
+        cancel: planOf('cancel', [{}]),
+        answers: [],
+      };
+      const cleared = assess(clean).sections.filter(({ verdict }) => verdict === 'straight');
+      expect(cleared).toHaveLength(PATTERNS.length - 3);
+      await fc.assert(
+        fc.property(
+          fc.oneof(
+            fc.constant(clean),
+            audits.map(({ dossier }) => dossier),
+          ),
+          seeds,
+          (dossier, seed) => {
+            for (const { name, requirement, dossier: less } of takenAway(dossier, seeded(seed))) {
+              const needing = DETECTORS.filter(({ requires }) => requires.includes(requirement)).map(
+                ({ pattern }) => pattern,
+              );
+              const sections = assess(less).sections.filter(({ pattern }) => needing.includes(pattern));
+              expect(
+                sections.filter(({ verdict }) => verdict === 'straight'),
+                name,
+              ).toEqual([]);
+              for (const { verdict, missing } of sections)
+                if (verdict === 'loose-end') expect(missing, name).not.toEqual([]);
+            }
+          },
+        ),
+        { numRuns: 150 },
+      );
+    },
+    PATIENT,
+  );
 });
 
+/** What must be true of one finding, given only the journeys that were read back out of the pack. */
+const isGrounded = ({ records, at, measures, words, ...finding }: Finding, dossier: Dossier) => {
+  const known = refsIn(dossier);
+  const page = textsIn(dossier);
+  const evidence = evidenceOf(dossier);
+  const refs = [...records, at, ...measures.flatMap(({ from }) => from)];
+  expect(refs.filter((ref) => !known.has(ref))).toEqual([]);
+  expect(measures.map((measure) => remeasure(measure, evidence))).toEqual(measures.map(({ value }) => value));
+  // A number that is not a measure can only be one the page itself showed.
+  expect(Object.values(words).filter((word) => /\d/.test(word) && !page.includes(word))).toEqual([]);
+  const sentences =
+    sayFinding({ records, at, measures, words, ...finding }) + sayCheck({ records, at, measures, words, ...finding });
+  expect(sentences).not.toMatch(/\{\w+\}/);
+};
+
 describe('P3 grounded', () => {
-  test('every finding points at records that exist', () => {
-    const purchase = demoJourney();
-    const known = new Set(purchase.observations.flatMap(({ id, rows }) => [id, ...rows.map((row) => row.id)]));
-    for (const { records, at, measures } of assess({ purchase, answers: [] }).findings) {
-      for (const ref of [...records, at, ...measures.flatMap(({ from }) => from)]) expect(known).toContain(ref);
-    }
-  });
+  test(
+    'every finding points at records in the pack, and every number in it can be worked out from them again',
+    async () => {
+      const seen = new Set<string>();
+      await fc.assert(
+        fc.asyncProperty(audits, async (audit) => {
+          const pack = await buildPack({ ...audit, version: '0.1.0' }, sha256);
+          const { dossier, assessment } = openPack(JSON.parse(canonical(pack)));
+          for (const finding of assessment?.findings ?? []) {
+            seen.add(finding.say);
+            isGrounded(finding, dossier);
+          }
+        }),
+        { numRuns: 250 },
+      );
+      // Not many kinds of finding left out, or the property would say little.
+      expect(seen.size).toBeGreaterThan(18);
+    },
+    PATIENT,
+  );
 });
 
 describe('P4 deterministic', () => {
-  test('the same journey gives the same bytes, and a change to any one of them is caught', async () => {
-    const input = { dossier: { purchase: demoJourney(), answers: [] }, shots: [], version: '0.1.0' };
-    const text = canonical(await buildPack(input, sha256));
-    expect(canonical(await buildPack(structuredClone(input), sha256))).toBe(text);
-    expect(await verifyPack(text, sha256)).toMatchObject({ ok: true, problems: [] });
-    await fc.assert(
-      fc.asyncProperty(
-        fc.integer({ min: 0, max: text.length - 1 }),
-        fc.integer({ min: 32, max: 126 }),
-        async (index, code) => {
-          const changed = text.slice(0, index) + String.fromCharCode(code) + text.slice(index + 1);
-          fc.pre(changed !== text);
-          expect((await verifyPack(changed, sha256)).ok).toBe(false);
-        },
-      ),
-      { numRuns: 200 },
-    );
-  });
+  test(
+    'the same audit gives the same bytes, whatever order its keys and pictures came in',
+    async () => {
+      await fc.assert(
+        fc.asyncProperty(audits, async (audit) => {
+          const text = canonical(await buildPack({ ...audit, version: '0.1.0' }, sha256));
+          const again = { dossier: turned(audit.dossier), shots: audit.shots.toReversed(), version: '0.1.0' };
+          expect(canonical(await buildPack(again, sha256))).toBe(text);
+          expect(await verifyPack(text, sha256)).toMatchObject({ ok: true, problems: [] });
+        }),
+        { numRuns: 150 },
+      );
+    },
+    PATIENT,
+  );
+  test(
+    'a change to any byte of a larger pack is caught',
+    async () => {
+      const texts = await Promise.all(
+        [3, 11, 42].map(async (seed) => canonical(await buildPack({ ...randomAudit(seed), version: '0.1.0' }, sha256))),
+      );
+      await fc.assert(
+        fc.asyncProperty(
+          fc.constantFrom(...texts.map((text) => Buffer.from(text, 'utf8'))),
+          fc.nat(),
+          fc.integer({ min: 1, max: 255 }),
+          async (bytes, where, flip) => {
+            const index = where % bytes.length;
+            const changed = Buffer.from(bytes);
+            changed[index] = (bytes[index] ?? 0) ^ flip;
+            expect((await verifyPack(changed.toString('utf8'), sha256)).ok).toBe(false);
+          },
+        ),
+        { numRuns: 500 },
+      );
+    },
+    PATIENT,
+  );
 });
 
 test('the demo journey tells the story in the design', () => {

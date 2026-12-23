@@ -1,50 +1,185 @@
-import { expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { unmet } from '../src/detectors/requirements.ts';
-import { type Journey, REQUIREMENTS, readLedger } from '../src/index.ts';
-import { demoJourney, makeJourney, makeObservation, PAGE } from './fixtures/index.ts';
+import {
+  type Dossier,
+  evidenceOf,
+  type Journey,
+  LIST_LIMIT,
+  OBSERVATION_LIMIT,
+  type Observation,
+  REQUIREMENTS,
+  type RequirementId,
+  THRESHOLDS,
+} from '../src/index.ts';
+import { journeyOf, offer, planOf, productTimer, purchaseWith, reading, total } from './detectors/helpers.ts';
+import { demoJourney, makeJourney, makeObservation, rupees } from './fixtures/index.ts';
 
-const check = (purchase?: Journey) =>
-  unmet(REQUIREMENTS, { ...(purchase && { purchase }), answers: [], ledger: purchase ? readLedger(purchase) : null });
-const NEVER_FROM_A_PURCHASE = ['subscribe-recorded', 'cancel-recorded', 'person-needed'];
+const missing = (dossier: Partial<Dossier>) => unmet(REQUIREMENTS, evidenceOf({ answers: [], ...dossier }));
+const check = (purchase: Journey) => missing({ purchase });
+const NEVER_FROM_A_PURCHASE: RequirementId[] = ['subscribe-recorded', 'cancel-recorded', 'person-needed'];
+const alsoMissing = (purchase: Journey) => check(purchase).filter((name) => !NEVER_FROM_A_PURCHASE.includes(name));
+const editStep = (purchase: Journey, index: number, edit: Partial<Observation>): Journey => ({
+  ...purchase,
+  observations: purchase.observations.map((seen, at) => (at === index ? { ...seen, ...edit } : seen)),
+});
 
 test('a whole purchase meets everything a purchase can meet', () => {
   expect(check(demoJourney())).toEqual(NEVER_FROM_A_PURCHASE);
 });
 
 test('nothing recorded meets nothing, except that no timer was seen', () => {
-  expect(check()).toEqual(REQUIREMENTS.filter((requirement) => requirement !== 'timer-tried-twice'));
+  expect(missing({})).toEqual(REQUIREMENTS.filter((requirement) => requirement !== 'timer-tried-twice'));
+  expect(check(makeJourney([]))).toContain('recording-whole');
 });
 
-test('a collector that did not finish is a missing observation', () => {
-  const blind = makeJourney(demoJourney().observations.map((seen) => ({ ...seen, ran: ['rows'] })));
-  expect(check(blind)).toEqual([
-    'controls-read',
-    'dialogs-read',
-    'fields-read',
-    'timers-read',
-    ...NEVER_FROM_A_PURCHASE,
+describe('a collector that did not finish is a missing observation', () => {
+  test.each([
+    ['rows', 'totals-read'],
+    ['controls', 'controls-read'],
+    ['dialogs', 'dialogs-read'],
+    ['fields', 'fields-read'],
+    ['timers', 'timers-read'],
+    ['claims', 'timers-read'],
+    ['frames', 'frames-readable'],
+    ['items', 'recording-whole'],
+    ['notices', 'recording-whole'],
+  ] as const)('%s at one step', (collector, requirement) => {
+    const { ran } = makeObservation(0, 'cart');
+    const blind = editStep(demoJourney(), 2, { ran: ran.filter((name) => name !== collector) });
+    expect(alsoMissing(blind)).toEqual([requirement]);
+  });
+  test('a list as long as the limit was probably cut', () => {
+    const notices = Array.from({ length: LIST_LIMIT }, (_, index) => ({
+      id: `o3.n${index}`,
+      kind: 'sponsored' as const,
+      text: 'Sponsored',
+      origin: { from: 'page' as const },
+    }));
+    expect(alsoMissing(editStep(demoJourney(), 2, { notices }))).toEqual(['recording-whole']);
+  });
+});
+
+describe('a recording is whole only when nothing is missing', () => {
+  const steps = (count: number) =>
+    makeJourney(Array.from({ length: count }, (_, seq) => makeObservation(seq, 'other')));
+  test.each([
+    ['a gap in the order', editStep(demoJourney(), 2, { seq: 3 })],
+    ['an observation missing from the end', { ...demoJourney(), observations: demoJourney().observations.slice(0, 3) }],
+    ['a count that is too low', { ...demoJourney(), finished: { at: '2026-12-23T10:05:00.000Z', observations: 3 } }],
+    ['two observations with one id', editStep(demoJourney(), 2, { id: 'o2' })],
+    ['as many observations as can be kept', steps(OBSERVATION_LIMIT)],
+  ])('%s', (_name, journey) => {
+    expect(check(journey)).toContain('recording-whole');
+  });
+  test('one below the limit is whole', () => {
+    expect(check(steps(OBSERVATION_LIMIT - 1))).not.toContain('recording-whole');
+  });
+  test('an unfinished one is neither finished nor whole', () => {
+    expect(alsoMissing({ ...demoJourney(), finished: null })).toEqual(['recording-finished', 'recording-whole']);
+  });
+});
+
+describe('each step of the way', () => {
+  test('a journey that stops at the phone code never reached payment', () => {
+    const { observations } = demoJourney();
+    const stopped = makeJourney([...observations.slice(0, 3), makeObservation(3, 'otp')]);
+    expect(alsoMissing(stopped)).toEqual(['payment-seen']);
+  });
+  test('a product page seen only after the bag does not give the first price', () => {
+    const late = journeyOf([
+      { stage: 'cart', rows: [total(1299)] },
+      { stage: 'product', offer },
+      { stage: 'payment', rows: [total(1299)] },
+    ]);
+    expect(alsoMissing(late)).toEqual(['product-seen']);
+    expect(alsoMissing(journeyOf([{ stage: 'product', offer }]))).toEqual(['cart-seen', 'payment-seen']);
+  });
+  test('the bag and the payment step need a total', () => {
+    expect(alsoMissing(purchaseWith({ cart: { rows: [] } }))).toEqual(['totals-read']);
+    expect(alsoMissing(purchaseWith({ address: { rows: [] } }))).toEqual([]);
+  });
+});
+
+test('a bag too long to follow counts as unread', () => {
+  const bagOf = (count: number) => {
+    const lines = Array.from({ length: count }, (_, index) => ({
+      label: `Tea towel ${index}`,
+      amount: rupees(1),
+      region: 'cart-line' as const,
+    }));
+    return alsoMissing(purchaseWith({ cart: { rows: [...lines, total(count)] } }));
+  };
+  expect([bagOf(THRESHOLDS.bagLines), bagOf(THRESHOLDS.bagLines + 1)]).toEqual([[], ['totals-read']]);
+});
+
+describe('frames that could not be read', () => {
+  const framed = (...covers: number[]) =>
+    editStep(demoJourney(), 3, {
+      frames: covers.map((share) => ({
+        origin: 'http://localhost:4601',
+        rect: { x: 0, y: 0, w: 10, h: 10 },
+        covers: share,
+        readable: false,
+      })),
+    });
+  test.each([
+    [[60], ['frames-readable']],
+    [[9], []],
+    [[5, 5], ['frames-readable']],
+  ])('covering %s percent', (covers, expected) => {
+    expect(alsoMissing(framed(...covers))).toEqual(expected);
+  });
+});
+
+describe('a timer has been tested when a second visit settled it', () => {
+  const first = reading('t1', 'first-visit', { left: 600 });
+  const second = reading('t2', 'fresh-profile', { after: 60, left: 540, visit: 'v2' });
+  const withReadings = (...timerReadings: Journey['timerReadings']) =>
+    alsoMissing(purchaseWith({ product: { offer, timers: [productTimer] } }, { timerReadings }));
+
+  test.each([
+    ['a fixed end on a second visit', [first, second]],
+    ['a moved end on a second visit', [first, { ...second, remainingMs: 600_000 }]],
+    [
+      'a fixed end on another day',
+      [reading('t1', 'first-visit', { left: 200_000 }), reading('t2', 'another-day', { after: 86_400, left: 113_600 })],
+    ],
+  ])('%s', (_name, readings) => {
+    expect(withReadings(...readings)).toEqual([]);
+  });
+  test.each([
+    ['no reading at all', []],
+    ['one reading', [first]],
+    // Two readings used to be enough. Taken in the same moment they show the same thing for a false timer.
+    ['two readings in one moment', [first, reading('t2', 'fresh-profile', { after: 1, left: 599, visit: 'v2' })]],
+    ['a reload only', [first, { ...second, condition: 'reload' as const }]],
+    [
+      'another day with another end, which may be a new sale',
+      [reading('t1', 'first-visit', { left: 3600 }), reading('t2', 'another-day', { after: 86_400, left: 3600 })],
+    ],
+    ['readings from another page', [first, second].map((one) => ({ ...one, path: '/sale' }))],
+  ])('not by %s', (_name, readings) => {
+    expect(withReadings(...readings)).toEqual(['timer-tried-twice']);
+  });
+  test('two timers on one page need two tests', () => {
+    const two = [productTimer, { ...productTimer, id: 'o1.t2', text: 'Reserved for 05:00' }];
+    const purchase = purchaseWith({ product: { offer, timers: two } }, { timerReadings: [first, second] });
+    expect(alsoMissing(purchase)).toEqual(['timer-tried-twice']);
+    const other = [first, second].map((one, index) => ({ ...one, id: `t${index + 3}`, timer: 'reserved for' }));
+    expect(alsoMissing({ ...purchase, timerReadings: [first, second, ...other] })).toEqual([]);
+  });
+});
+
+test('a subscription and a cancellation have to reach the page they are about', () => {
+  const plan = (purpose: 'subscribe' | 'cancel') => planOf(purpose, [{}]);
+  expect(missing({ purchase: demoJourney(), subscribe: plan('subscribe'), cancel: plan('cancel') })).toEqual([
+    'person-needed',
   ]);
-});
-
-test('a timer seen on one visit only has not been tested', () => {
-  const timer = { id: 'o1.t1', text: 'Ends in 10:00', remainingMs: 600_000, origin: PAGE };
-  const reading = (id: string, visit: string) => ({
-    id,
-    timer: 'ends in',
-    path: '/product',
-    condition: 'first-visit' as const,
-    visit,
-    seenAt: '2026-12-23T10:00:00.000Z',
-    shiftMs: 0,
-    remainingMs: 600_000,
-    text: 'Ends in 10:00',
-    origin: PAGE,
+  const lost = (purpose: 'subscribe' | 'cancel') => ({
+    ...plan(purpose),
+    observations: [makeObservation(0, 'account')],
   });
-  const once = makeJourney([makeObservation(0, 'product', { timers: [timer] })], {
-    timerReadings: [reading('t1', 'v1')],
-  });
-  expect(check(once)).toContain('timer-tried-twice');
-  expect(check({ ...once, timerReadings: [reading('t1', 'v1'), reading('t2', 'v2')] })).not.toContain(
-    'timer-tried-twice',
+  expect(missing({ subscribe: lost('subscribe'), cancel: lost('cancel') })).toEqual(
+    expect.arrayContaining(['subscribe-recorded', 'cancel-recorded']),
   );
 });

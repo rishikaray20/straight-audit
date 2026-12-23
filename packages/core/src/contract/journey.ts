@@ -97,8 +97,8 @@ const control = object({
   amount: optional(paise()),
   rect,
   fontPx: decimal(),
-  /** Contrast ratio of text against what is behind it, 1 to 21. */
-  contrast: decimal(),
+  /** Contrast ratio of text against what is behind it, 1 to 21. Null over a picture, where it cannot be measured. */
+  contrast: nullable(decimal()),
   /** True when it could be seen without scrolling at the time. */
   inView: bool(),
   origin,

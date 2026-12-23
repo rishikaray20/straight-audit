@@ -72,9 +72,10 @@ describe('words', () => {
     expect(sayOrigin({ from: 'unknown', why: 'frame-closed' })).toContain('frame');
   });
   test('a finding reads as a sentence and says how to check it', () => {
-    const [finding] = assess({ purchase: demoJourney(), answers: [] }).findings;
+    const { findings } = assess({ purchase: demoJourney(), answers: [] });
+    const finding = findings.find(({ words }) => words.label === 'Platform fee');
     if (!finding) throw new Error('the demo has a finding');
-    expect(sayFinding(finding)).toBe('\u20b929 Platform fee, first shown at payment.');
+    expect(sayFinding(finding)).toBe('\u20b929 Platform fee, first shown at the last step.');
     expect(sayCheck(finding)).toContain('Platform fee');
     expect(sayFinding({ ...finding, say: 'nothing.known' })).toBe('nothing.known');
   });

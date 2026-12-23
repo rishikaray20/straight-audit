@@ -313,10 +313,14 @@ test.each([
   ['in a newer colour space', 'background:oklch(0 0 0);color:oklch(1 0 0)', 21],
   ['half see-through', 'color:rgba(0,0,0,.4)', 2.85],
   ['faded as a whole', 'color:#000;opacity:.4', 2.85],
-  ['over a picture, which cannot be measured', 'color:#fff;background:url(data:,x)', 21],
 ])('contrast %s', (_, style, ratio) => {
   const page = read(`<body style="background:#fff"><a role=button style="${style}">No thanks</a>`);
   expect(page.controls[0]?.contrast).toBeCloseTo(ratio, 1);
+});
+
+test('contrast over a picture is not measured, and not made up', () => {
+  const page = read('<div style="background:url(data:,x)"><a role=button>No thanks</a></div>');
+  expect(page.controls[0]?.contrast).toBeNull();
 });
 
 test('the size and colour chosen are read from lists and from buttons that look pressed', () => {

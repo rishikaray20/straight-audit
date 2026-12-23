@@ -75,11 +75,9 @@ interface Backdrop {
 }
 
 const PAPER: Backdrop = { colour: WHITE, opacity: 1 };
-/** The most a ratio can be. Also given when it cannot be measured, so that nothing is held against the words. */
-const HIGHEST = 21;
 
-/** Remembers what is behind each element, because buttons side by side stand on the same ground. */
-export const createContrast = (look: Look): ((element: Element) => number) => {
+/** Remembers what is behind each element, because buttons side by side stand on the same ground. Null over a picture. */
+export const createContrast = (look: Look): ((element: Element) => number | null) => {
   const known = new Map<Element, Backdrop>();
 
   const read = (element: Element): Backdrop => {
@@ -103,7 +101,7 @@ export const createContrast = (look: Look): ((element: Element) => number) => {
 
   return (element) => {
     const { colour, opacity } = behind(element);
-    if (colour === null) return HIGHEST;
+    if (colour === null) return null;
     const [r, g, b, a] = readColour(look.styleOf(element).color);
     return ratioOf(over([r, g, b, a * opacity], colour), colour);
   };

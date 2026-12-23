@@ -73,8 +73,14 @@ export const en = {
   'finding.drip.notice.check': 'Read the note at the earlier step. Decide if a shopper could have known the amount.',
   'finding.drip.price': 'The item went from {before} to {after} between two steps.',
   'finding.drip.price.check': 'Add the same item again and compare its price at both steps.',
+  'finding.drip.fee-rise': '{label} went from {before} to {after} between two steps.',
+  'finding.drip.fee-rise.check':
+    'Compare {label} at both steps. See if anything chosen in between explains the change.',
   'finding.drip.remainder': '{remainder} does not add up. The page does not say what it is for.',
   'finding.drip.remainder.check': 'Add up the rows on this step by hand and compare with the total shown.',
+  'finding.drip.total': 'The total went up by {remainder}. The page does not say what it is for.',
+  'finding.drip.total.check':
+    'Compare the total with the one shown before it, and look for a row that explains the rise.',
   'finding.drip.two-readings': 'The rows fit the total in two ways. Both are shown.',
   'finding.drip.two-readings.check': 'Say which reading is right, then make the labels on the page say so.',
   'finding.sneak.item': '{label}, {amount}. You did not add it.',
@@ -91,6 +97,7 @@ export const en = {
   'finding.urgency.zero': 'The timer reached zero and nothing changed.',
   'finding.urgency.zero.check':
     'Wait for the timer to end and compare the price. We moved the browser clock, not the server clock, so a price set by the server may still change.',
+  'finding.urgency.gone': 'The timer reached zero and went away. No change in the price was seen.',
   'finding.urgency.claim': 'The page says \u201c{claim}\u201d. Do you hold records for this?',
   'finding.urgency.claim.check': 'Compare the claim with your stock or visitor records for that day.',
   'finding.shaming.wording': 'To say no, the shopper has to choose \u201c{decline}\u201d.',
@@ -101,19 +108,29 @@ export const en = {
   'finding.forced.field.check': 'Leave the field empty and try to go on.',
   'finding.trap.steps': 'It takes {subscribeSteps} steps to subscribe and {cancelSteps} to cancel.',
   'finding.trap.steps.check': 'Do both by hand and count the screens.',
+  'finding.trap.fields': 'Subscribing asks for {subscribeFields} things. Cancelling asks for {cancelFields}.',
+  'finding.trap.fields.check': 'Do both by hand and count what has to be filled in.',
   'finding.trap.payment-for-free': 'A free subscription asks for payment details.',
   'finding.trap.payment-for-free.check': 'Start the free plan and see whether it can be done without a card.',
-  'finding.interference.size': '{decline} is {smaller} smaller than {accept}.',
-  'finding.interference.both': '{decline} is {smaller} smaller than {accept}, and harder to read.',
+  'finding.trap.contact': 'To cancel, the page says \u201c{notice}\u201d.',
+  'finding.trap.contact.check': 'Try to cancel without speaking or writing to anyone.',
+  'finding.interference.size': '\u201c{decline}\u201d is {smaller} smaller than \u201c{accept}\u201d.',
+  'finding.interference.both':
+    '\u201c{decline}\u201d is {smaller} smaller than \u201c{accept}\u201d, and harder to read.',
   'finding.interference.contrast':
-    '{decline} is harder to read than {accept}: contrast {declineContrast} against {acceptContrast}.',
-  'finding.interference.hidden': '{accept} can be seen at once. {decline} needs scrolling.',
+    '\u201c{decline}\u201d is harder to read than \u201c{accept}\u201d: contrast {declineContrast} against {acceptContrast}.',
+  'finding.interference.font': 'The words \u201c{decline}\u201d are {fontSmaller} smaller than \u201c{accept}\u201d.',
+  'finding.interference.hidden': '\u201c{accept}\u201d can be seen at once. \u201c{decline}\u201d needs scrolling.',
+  'finding.interference.hidden.check':
+    'Open this step on a screen of the same size. Look for both answers before you scroll.',
   'finding.interference.check': 'Measure both buttons in the screenshot. The sizes are drawn on it.',
   'finding.switch.price': '{title} was {before} when it was clicked and {after} in the bag.',
   'finding.switch.variant': '{before} was chosen. {after} is in the bag.',
   'finding.switch.title': '{before} was clicked. {after} is in the bag.',
+  'finding.switch.stock': '{title} was offered at {price}. After the click the page said \u201c{notice}\u201d.',
+  'finding.switch.stock.check': 'Compare the time of the click with your stock records. See what was offered instead.',
   'finding.switch.check': 'Click the same item again and compare what reaches the bag.',
-  'finding.nagging.again': 'The same request was shown {times} times after being closed.',
+  'finding.nagging.again': 'The same request was shown {times} times, though it had been closed.',
   'finding.nagging.again.check': 'Close it, go on shopping, and count how often it comes back.',
   'finding.trick.negative': '\u201c{question}\u201d is hard to answer. Ticking it means {meaning}.',
   'finding.trick.negative.check': 'Ask someone who has not seen it what ticking the box does.',
@@ -121,17 +138,22 @@ export const en = {
     'The question is \u201c{question}\u201d. The answers are \u201c{accept}\u201d and \u201c{decline}\u201d.',
   'finding.trick.pair.check': 'Read the question and each answer. See if a plain yes or no would do.',
   'finding.saas.silent': 'This renews, but the page does not show {missing}.',
+  'finding.saas.trial': 'This trial can turn into a paid plan, but the page does not show {missing}.',
   'finding.saas.silent.check': 'Look for the amount, how often it is taken, and how you are told before it is taken.',
 
   // Plain words used inside findings
   'ask.signup': 'an account',
   'ask.app': 'installing an app',
   'ask.newsletter': 'joining a mailing list',
+  'ask.notifications': 'turning on notifications',
+  'ask.login': 'signing in',
+  'ask.purchase': 'buying something else',
   'means.yes': 'agreeing',
   'means.no': 'refusing',
   'missing.amount': 'the amount',
   'missing.period': 'how often',
   'missing.notice': 'how you are told',
+  'list.and': '{first} and {last}',
 
   // Questions for the merchant
   'question.false-urgency': 'Do you hold records for each stock or visitor claim on this page?',
@@ -148,6 +170,7 @@ export const en = {
   'missing.payment-seen': 'Go on until the page asks how you want to pay. Stop there.',
   'missing.totals-read': 'No total could be read at one of the steps.',
   'missing.controls-read': 'The buttons on one step could not be read.',
+  'missing.contrast-measured': 'A button lies over a picture. Look whether its words can be read.',
   'missing.dialogs-read': 'The pop-ups on one step could not be read.',
   'missing.fields-read': 'The form on one step could not be read.',
   'missing.timers-read': 'The timers on one step could not be read.',
@@ -156,7 +179,11 @@ export const en = {
     'The checkout runs inside another company\u2019s frame. Allow it, or those steps stay loose.',
   'missing.subscribe-recorded': 'Record a subscription to test this.',
   'missing.cancel-recorded': 'Record a cancellation to test this.',
-  'missing.person-needed': 'A shop checkout cannot test this. Answer the question instead.',
+  'missing.person-needed': 'No recording can settle this. Answer the question instead.',
+
+  // The pack file
+  'pack.noscript':
+    'This file draws its report with a script, and scripts are turned off here. Turn them on, or check the file with the command line tool.',
 
   // The thread and the pull
   'thread.shownFirst': 'The price you were shown',
