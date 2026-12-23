@@ -63,6 +63,8 @@ export const en = {
   'origin.unknown.no-stack': 'The browser kept no record of what added this.',
   'origin.block': 'Shopify block {block}.',
   'origin.chain': 'Called by {chain}.',
+  'origin.inline': 'inline script on {path}',
+  'origin.built': 'script built in the page',
 
   // Findings
   'finding.drip.fee': '{amount} {label}, first shown at {step}.',

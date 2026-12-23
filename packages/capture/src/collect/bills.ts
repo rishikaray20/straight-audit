@@ -1,0 +1,89 @@
+// Sorts lines into bills. A bill is the lines that share a container with a total. Lines of the bag that
+// stand elsewhere on the page join it, because that is what the total adds up.
+import { encloses, parentOf } from '../page/dom.ts';
+import type { Entry } from './entries.ts';
+import { isBillWord, isTotal } from './words.ts';
+
+export interface Bills {
+  /** The group of each entry. Entries outside every bill are left out. */
+  readonly groupOf: ReadonlyMap<Entry, string>;
+}
+
+const LEVELS = 10;
+const nodeOf = (entry: Entry): Node => entry.prices[0]?.run.node ?? entry.box;
+
+/** The nearest element that also holds another line. */
+const sharedWith = (entry: Entry, others: readonly Entry[]): Element | null => {
+  let box: Element | null = entry.box;
+  for (let up = 0; box && up < LEVELS; up += 1) {
+    const around = box;
+    if (others.some((other) => other !== entry && encloses(around, nodeOf(other)))) return around;
+    box = parentOf(box);
+  }
+  return null;
+};
+
+interface Group {
+  readonly base: Element;
+  readonly totals: Entry[];
+}
+
+/** A second total far from any line of its own, such as a sticky bar, must not swallow the real bill. */
+const groupTotals = (totals: readonly Entry[], candidates: readonly Entry[]): Group[] => {
+  const groups: Group[] = [];
+  const bases = totals.map((entry) => ({ entry, base: sharedWith(entry, candidates) ?? entry.box }));
+  for (const { entry, base } of bases) {
+    const same = groups.find((group) => group.base === base);
+    const swallows = bases.some((other) => other.base !== base && encloses(base, other.base));
+    if (same && !swallows) same.totals.push(entry);
+    else groups.push({ base: swallows ? entry.box : base, totals: [entry] });
+  }
+  return groups;
+};
+
+/** The bill reached first when climbing from a line. */
+const nearestGroup = (entry: Entry, groups: readonly Group[]): Group | undefined => {
+  for (let box: Element | null = entry.box; box; box = parentOf(box)) {
+    const around = box;
+    const reached = groups.filter(({ base }) => encloses(around, base));
+    if (reached.length > 0) return reached[0];
+  }
+  return undefined;
+};
+
+export interface Sorting {
+  /** Lines of the bag, with a quantity or a way to remove them. */
+  readonly isBagLine: (entry: Entry) => boolean;
+  /** Whether an offer with a box to tick is ticked. Undefined for lines without a box. */
+  readonly isTaken: (entry: Entry) => boolean | undefined;
+  /** Prices in a header, a product card or a pop-up never belong to a bill. */
+  readonly isElsewhere: (entry: Entry) => boolean;
+}
+
+const costsTheSame = (one: Entry, other: Entry) => one.prices[0]?.amount === other.prices[0]?.amount;
+
+const nameGroup = (index: number) => (index === 0 ? 'bill' : `bill-${index + 1}`);
+
+export const sortBills = (entries: readonly Entry[], sorting: Sorting): Bills => {
+  const candidates = entries.filter((entry) => !sorting.isElsewhere(entry) && sorting.isTaken(entry) !== false);
+  const totals = candidates.filter(({ label, prices }) => prices.length > 0 && isTotal(label));
+  const groups = groupTotals(totals, candidates);
+  const members = new Map<Group, Entry[]>(groups.map((group) => [group, [...group.totals]]));
+  for (const entry of candidates) {
+    if (totals.includes(entry)) continue;
+    const inside = groups.find(({ base }) => encloses(base, nodeOf(entry)));
+    const joins = sorting.isBagLine(entry) || isBillWord(entry.label);
+    const group = inside ?? (joins ? nearestGroup(entry, groups) : undefined);
+    if (group) members.get(group)?.push(entry);
+  }
+  // A ticked offer is paid for. When the bill has no line for it, its own line stands in.
+  for (const entry of candidates.filter((one) => sorting.isTaken(one) && !totals.includes(one))) {
+    const group = nearestGroup(entry, groups);
+    const lines = (group && members.get(group)) ?? [];
+    if (!lines.includes(entry) && !lines.some((line) => !totals.includes(line) && costsTheSame(line, entry)))
+      lines.push(entry);
+  }
+  // The bill with the most lines comes first, so a sticky total beside it never takes its name.
+  const ranked = [...members.values()].sort((left, right) => right.length - left.length);
+  return { groupOf: new Map(ranked.flatMap((group, index) => group.map((entry) => [entry, nameGroup(index)]))) };
+};
