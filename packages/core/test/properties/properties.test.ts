@@ -1,44 +1,51 @@
 // The properties that must always hold. P1 to P4 live here; P5 to P8 need a browser and live with their hosts.
 import * as fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
-import { assess, buildPack, canonical, formatRupees, journey, readLedger, verifyPack } from '../../src/index.ts';
-import { demoJourney, makeJourney, makeObservation, rupees } from '../fixtures/index.ts';
+import {
+  assess,
+  buildPack,
+  canonical,
+  formatRupees,
+  journey,
+  ledger,
+  type PriceRow,
+  readLedger,
+  verifyPack,
+} from '../../src/index.ts';
+import { awkwardBill, besideIt, ordinaryBill, wrongBill } from '../fixtures/bills.ts';
+import { demoJourney, makeJourney, makeObservation } from '../fixtures/index.ts';
 import { sha256 } from '../fixtures/sha256.ts';
 
-const line = (label: string) =>
-  fc.integer({ min: 100, max: 5_000_000 }).map((amount) => ({ label, amount: rupees(amount / 100) }));
-const bill = fc
-  .tuple(
-    fc.array(line('Block print kurta'), { minLength: 1, maxLength: 4 }),
-    fc.option(line('Discount'), { nil: undefined }),
-    fc.option(line('Delivery'), { nil: undefined }),
-    fc.option(line('Platform fee'), { nil: undefined }),
-    fc.integer({ min: 0, max: 10_000_000 }),
-  )
-  .map(([items, discount, delivery, fee, total]) => ({
-    rows: [...items, discount, delivery, fee].filter((row) => row !== undefined),
-    total: rupees(total / 100),
-  }));
-
 describe('P1 conservation', () => {
-  test('rows plus the remainder equal the total shown, to the paisa', () => {
-    fc.assert(
-      fc.property(bill, ({ rows, total }) => {
-        const seen = makeObservation(0, 'payment', { rows: [...rows, { label: 'Total', amount: total }] });
-        for (const reading of readLedger(makeJourney([seen])).steps.flatMap((step) => step.readings)) {
+  const at = (rows: readonly PriceRow[]) => makeJourney([{ ...makeObservation(0, 'payment'), rows: [...rows] }]);
+  const page = fc.oneof(
+    { weight: 2, arbitrary: ordinaryBill.map(({ rows }) => ({ rows, isOrdinary: true })) },
+    { weight: 1, arbitrary: wrongBill.map(({ rows }) => ({ rows, isOrdinary: false })) },
+    { weight: 1, arbitrary: awkwardBill.map(({ rows }) => ({ rows, isOrdinary: false })) },
+    fc.tuple(ordinaryBill, awkwardBill).map(([bill, other]) => ({ rows: besideIt(bill, other), isOrdinary: true })),
+  );
+
+  test('on 10,000 bills, rows plus the remainder equal the total shown, to the paisa', {
+    timeout: 60_000,
+  }, async () => {
+    await fc.assert(
+      fc.property(page, ({ rows, isOrdinary }) => {
+        const { steps } = ledger.parse(readLedger(at(rows)));
+        for (const reading of steps.flatMap(({ readings }) => readings)) {
           const sum = reading.rows.reduce((acc, row) => acc + row.sign * row.amount, 0);
           expect(sum + reading.remainder).toBe(reading.total);
         }
+        if (isOrdinary) expect(steps).toMatchObject([{ state: 'balanced', readings: [{ remainder: 0, changes: 0 }] }]);
       }),
-      { numRuns: 1000 },
+      { numRuns: 10_000 },
     );
   });
 });
 
 describe('P2 no silent clean', () => {
-  test('a journey with any observation taken out has no section marked Straight', () => {
+  test('a journey with any observation taken out has no section marked Straight', async () => {
     const whole = demoJourney();
-    fc.assert(
+    await fc.assert(
       fc.property(fc.subarray(whole.observations, { maxLength: whole.observations.length - 1 }), (observations) => {
         const { sections } = assess({ purchase: { ...whole, observations }, answers: [] });
         expect(sections.filter(({ verdict }) => verdict === 'straight')).toEqual([]);
