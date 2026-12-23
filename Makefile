@@ -1,0 +1,47 @@
+# Gates. Independent parts run side by side; every part still runs every time.
+SHELL := /bin/bash
+BIN := node_modules/.bin
+JOBS ?= 2
+PACKAGES := core capture ui extension runner lab site
+.DEFAULT_GOAL := help
+.PHONY: help setup check-fast check full types lint unit deps text identity coverage duplication e2e bundle build results bench layout audit $(addprefix types-,$(PACKAGES))
+
+help: ## Show the targets
+	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "%-14s %s\n", $$1, $$2}'
+
+setup: ## Install packages, hooks and the test browser
+	npm ci --ignore-scripts --no-audit --no-fund
+	git config core.hooksPath .githooks
+	$(BIN)/playwright install chromium
+
+check-fast: ## Types, lint, unit tests, dependency direction, text and identity
+	@$(MAKE) --no-print-directory -j$(JOBS) --output-sync=target types lint deps text identity unit
+
+check: ## check-fast plus coverage, duplication, bundle and end-to-end tests
+	@$(MAKE) --no-print-directory -j$(JOBS) --output-sync=target types lint deps text identity duplication
+	@$(MAKE) --no-print-directory build
+	@$(MAKE) --no-print-directory -j$(JOBS) --output-sync=target coverage bundle
+	@$(MAKE) --no-print-directory e2e
+
+full: check ## check plus layout seeds, results, benchmark and site audit
+	@$(MAKE) --no-print-directory layout
+	@$(MAKE) --no-print-directory results
+	@$(MAKE) --no-print-directory bench
+	@$(MAKE) --no-print-directory audit
+
+types: $(addprefix types-,$(PACKAGES)) ; @$(BIN)/tsc -p tsconfig.json
+$(addprefix types-,$(PACKAGES)): types-%: ; @$(BIN)/tsc -p packages/$*/tsconfig.json
+lint: ; @$(BIN)/biome check --error-on-warnings .
+deps: ; @node scripts/check-deps.mjs
+text: ; @node scripts/check-text.mjs
+identity: ; @node scripts/check-identity.mjs
+unit: ; @$(BIN)/vitest run
+coverage: ; @$(BIN)/vitest run --coverage
+duplication: ; @$(BIN)/jscpd
+build: ; @node scripts/build.mjs
+bundle: ; @node scripts/check-bundle.mjs
+e2e: ; @$(BIN)/playwright test
+layout: ; @node scripts/layout.mjs
+results: ; @node scripts/results.mjs
+bench: ; @node scripts/bench.mjs
+audit: ; @node scripts/audit-site.mjs

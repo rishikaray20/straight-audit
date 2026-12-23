@@ -1,0 +1,10 @@
+{
+  "threshold": 3,
+  "minTokens": 50,
+  "minLines": 5,
+  "reporters": ["console"],
+  "path": ["packages", "scripts"],
+  "pattern": "**/*.{ts,tsx,mjs,css}",
+  "ignore": ["**/node_modules/**", "**/dist/**", "action/dist/**"],
+  "gitignore": true
+}

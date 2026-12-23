@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "types": ["node", "chrome", "vite/client"],
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact"
+  },
+  "include": [
+    "packages/*/test",
+    "packages/*/e2e",
+    "packages/*/bench",
+    "packages/*/src",
+    "test",
+    "*.config.ts",
+    "packages/*/*.config.ts"
+  ]
+}

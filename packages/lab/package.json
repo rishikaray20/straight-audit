@@ -1,0 +1,11 @@
+{
+  "name": "@straight-audit/lab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Kapas Lane, a fictional seeded shop with planted cases and honest twins.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "@straight-audit/extension",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Manifest V3 extension: records a journey and shows the report.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@straight-audit/capture": "0.1.0",
+    "@straight-audit/core": "0.1.0",
+    "@straight-audit/ui": "0.1.0"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "name": "straight-audit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Checks an online shop's own checkout for dark patterns and accounts for every rupee.",
+  "license": "MIT",
+  "author": "Rishika Ray (https://github.com/rishikaray20)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rishikaray20/straight-audit.git"
+  },
+  "bugs": "https://github.com/rishikaray20/straight-audit/issues",
+  "homepage": "https://rishikaray20.github.io/straight-audit/",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.12",
+    "@fontsource-variable/anek-devanagari": "5.3.1",
+    "@fontsource-variable/anek-latin": "5.3.1",
+    "@fontsource/rozha-one": "5.3.1",
+    "@playwright/test": "1.66.1",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@types/chrome": "0.3.10",
+    "@types/node": "26.6.12",
+    "@vitest/browser-playwright": "5.1.2",
+    "@vitest/coverage-v8": "5.1.2",
+    "esbuild": "0.28.2",
+    "fast-check": "5.0.1",
+    "jscpd": "5.4.4",
+    "lighthouse": "13.9.1",
+    "subset-font": "2.10.0",
+    "tesseract.js": "7.0.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  }
+}

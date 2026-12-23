@@ -1,0 +1,13 @@
+{
+  "name": "@straight-audit/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pure functions: money, ledger, detectors, pack and diff.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./copy": "./src/copy/index.ts",
+    "./fixtures": "./test/fixtures/index.ts"
+  }
+}

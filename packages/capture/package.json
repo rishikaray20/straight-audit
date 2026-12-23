@@ -1,0 +1,14 @@
+{
+  "name": "@straight-audit/capture",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Page-side collector: snapshot, redaction and the attribution hook.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@straight-audit/core": "0.1.0"
+  }
+}

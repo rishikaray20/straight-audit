@@ -1,0 +1,19 @@
+{
+  "name": "@straight-audit/runner",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Command line, replay, timer experiments and the GitHub Action.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "bin": {
+    "straight-audit": "./src/cli.ts"
+  },
+  "dependencies": {
+    "@straight-audit/capture": "0.1.0",
+    "@straight-audit/core": "0.1.0",
+    "@straight-audit/ui": "0.1.0"
+  }
+}
