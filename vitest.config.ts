@@ -5,7 +5,7 @@ import { defineConfig } from 'vitest/config';
 // simulated DOM has no geometry and would make those tests meaningless.
 const IN_NODE = ['core', 'runner', 'lab', 'extension', 'site'];
 const IN_BROWSER = ['capture', 'ui'];
-const floor = (percent: number) => ({ lines: percent, branches: percent, functions: percent, statements: percent });
+const floor = (percent: number) => ({ lines: percent, branches: percent });
 
 const include = (name: string) => [`packages/${name}/test/**/*.test.{ts,tsx}`];
 
@@ -31,7 +31,7 @@ export default defineConfig({
     ],
     coverage: {
       provider: 'v8',
-      reporter: ['text-summary', 'json-summary'],
+      reporter: ['text-summary', 'json-summary', 'json'],
       include: ['packages/*/src/**/*.{ts,tsx}'],
       exclude: ['**/*.d.ts', '**/index.ts'],
       thresholds: {

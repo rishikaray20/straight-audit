@@ -38,7 +38,10 @@ const ROUTES: Readonly<Record<string, readonly [string, string]>> = {
 
 export const startLab = async (port = 0): Promise<Lab> => {
   const server = createServer((request, response) => {
-    const [type, body] = ROUTES[(request.url ?? '').split('?')[0] ?? ''] ?? ['text/plain', 'Not in this shop.'];
+    const [type, body] = ROUTES[new URL(request.url ?? '/', 'http://localhost').pathname] ?? [
+      'text/plain',
+      'Not in this shop.',
+    ];
     response.setHeader('content-type', `${type}; charset=utf-8`);
     response.end(body);
   });
