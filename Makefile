@@ -35,7 +35,8 @@ lint: ; @$(BIN)/biome check --error-on-warnings .
 deps: ; @node scripts/check-deps.mjs
 text: ; @node scripts/check-text.mjs
 identity: ; @node scripts/check-identity.mjs
-unit: ; @$(BIN)/vitest run
+# The walks play every journey of the lab in a browser. They run with the coverage in `make check`.
+unit: ; @$(BIN)/vitest run --exclude 'packages/lab/test/walk.test.ts' --exclude 'packages/lab/test/timers.test.ts'
 coverage: ; @$(BIN)/vitest run --coverage
 duplication: ; @$(BIN)/jscpd
 build: ; @node scripts/build.mjs

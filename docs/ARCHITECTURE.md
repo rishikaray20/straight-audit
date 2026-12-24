@@ -91,7 +91,8 @@ Exit codes: 0 done and nothing new found, 1 something new was found or a check f
 `lab`
 
 ```ts
-startLab(port?: number): Promise<{ url: string; close(): Promise<void> }>
+startLab(port?: number, options?: { now?: () => number }): Promise<{ url: string; frameUrl: string; close(): Promise<void> }>
+seededShop(seed: number): SeededShop            // a repeatable mix, with what is planted listed as truth
 CASES: readonly LabCase[]                      // planted and honest cases, each with what is expected
 ```
 

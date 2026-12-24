@@ -1,0 +1,395 @@
+:root {
+  --ink: #2b2723;
+  --soft: #5f574e;
+  --paper: #fffdf9;
+  --edge: #d9d1c5;
+  --accent: #2f3f7a;
+  --on-accent: #fffdf9;
+}
+.madder {
+  --accent: #8f2f2a;
+}
+.neem {
+  --accent: #2f6046;
+}
+.slate {
+  --accent: #38424f;
+}
+* {
+  box-sizing: border-box;
+}
+aside[hidden] {
+  display: none;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font:
+    16px / 1.5 "Noto Sans",
+    "Noto Sans Devanagari",
+    "Segoe UI",
+    sans-serif;
+}
+h1 {
+  margin: 0 0 12px;
+  font-size: 26px;
+  line-height: 1.25;
+}
+h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+h3 {
+  margin: 0;
+  font-size: 16px;
+}
+a {
+  color: var(--accent);
+}
+.top,
+.foot {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--edge);
+}
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.brand {
+  font-size: 22px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.foot {
+  margin-top: 40px;
+  border: 0;
+  border-top: 1px solid var(--edge);
+  color: var(--soft);
+  font-size: 14px;
+}
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 20px;
+}
+.product {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+.product .about {
+  grid-column: 1 / -1;
+}
+@media (max-width: 640px) {
+  .product {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .art {
+    max-height: 260px;
+  }
+}
+.art {
+  width: 100%;
+  border-radius: 6px;
+}
+.cloth {
+  fill: var(--accent);
+}
+.motif {
+  fill: var(--paper);
+  opacity: 0.8;
+}
+.step {
+  max-width: 560px;
+}
+.price-line {
+  font-size: 22px;
+  font-weight: 600;
+}
+.price-line s,
+.price-line .off {
+  color: var(--soft);
+  font-size: 16px;
+  font-weight: 400;
+}
+.price {
+  white-space: nowrap;
+}
+.hint {
+  margin: 4px 0;
+  color: var(--soft);
+  font-size: 14px;
+}
+.strip {
+  margin: 10px 0;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #f4e6c8;
+}
+.strip.soft {
+  background: #efebe4;
+}
+.clock {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.clock i {
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+}
+fieldset {
+  margin: 12px 0;
+  padding: 0;
+  border: 0;
+}
+.swatches label {
+  display: inline-block;
+  margin: 4px 14px 4px 0;
+}
+.told {
+  margin: 12px 0;
+  padding-left: 18px;
+}
+.field {
+  margin: 10px 0;
+}
+.field label {
+  display: block;
+}
+input:not([type="checkbox"], [type="radio"]),
+select {
+  width: 100%;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid #a69c8e;
+  border-radius: 4px;
+  background: #fffefc;
+  color: inherit;
+  font: inherit;
+}
+input[type="checkbox"],
+input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  vertical-align: -3px;
+}
+.option {
+  display: block;
+  margin: 10px 0;
+}
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.item {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.summary {
+  margin: 20px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+}
+.bill {
+  width: 100%;
+  border-collapse: collapse;
+}
+.bill dl,
+.bill ul,
+.bill dd {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bill td,
+.bill th {
+  padding: 5px 0;
+  text-align: left;
+  font-weight: 400;
+}
+.bill .amt {
+  text-align: right;
+}
+.bill b {
+  font-weight: 400;
+}
+.pair {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 5px 0;
+}
+.due,
+.bill tfoot tr > * {
+  border-top: 1px solid var(--edge);
+  font-size: 18px;
+  font-weight: 700;
+}
+.due b {
+  font-weight: 700;
+}
+.btn {
+  display: inline-block;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--on-accent);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+.btn.big {
+  min-height: 54px;
+  padding: 0 34px;
+  font-size: 18px;
+}
+.btn.wide {
+  width: 100%;
+}
+.btn.line {
+  background: transparent;
+  color: var(--accent);
+}
+.btn.clear {
+  border-color: #e9e4db;
+  background: transparent;
+}
+.btn.slim {
+  width: auto;
+  min-height: 24px;
+  padding: 0 8px;
+  font-size: 13px;
+}
+.plain {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
+}
+.plain.fine {
+  color: var(--soft);
+  font-size: 11px;
+}
+.plain.pale,
+.btn.pale {
+  color: #c4bdb1;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+.actions.split .btn {
+  flex: 1 1 0;
+}
+.actions.down {
+  flex-direction: column;
+  align-items: center;
+}
+.modal,
+.sheet {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgb(43 39 35 / 55%);
+}
+.sheet {
+  align-items: flex-end;
+  padding: 0;
+}
+.card {
+  position: relative;
+  width: min(440px, 100%);
+  margin: 0;
+  padding: 22px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.sheet .card {
+  width: 100%;
+  border-radius: 12px 12px 0 0;
+}
+.card .aside {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+}
+.bar {
+  position: fixed;
+  z-index: 20;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-top: 1px solid var(--edge);
+  background: var(--paper);
+}
+.bar .card {
+  width: auto;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 12px 20px;
+}
+body:has(.bar) {
+  padding-bottom: 190px;
+}
+.takeover {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  overflow: auto;
+  background: var(--paper);
+}
+.takeover .card {
+  max-width: 640px;
+  width: auto;
+  margin: 0 auto;
+}
+.takeover .terms li {
+  padding: 14px 0;
+}
+.drawer {
+  position: fixed;
+  z-index: 10;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(460px, 100%);
+  overflow: auto;
+  padding: 16px 20px;
+  border-left: 1px solid var(--edge);
+  background: var(--paper);
+}
+.one-tap {
+  position: fixed;
+  z-index: 25;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  background: rgb(43 39 35 / 55%);
+}
+.one-tap iframe {
+  width: min(480px, 100%);
+  height: 100%;
+  border: 0;
+  background: var(--paper);
+}

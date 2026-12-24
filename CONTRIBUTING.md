@@ -9,7 +9,7 @@ make setup
 make check-fast
 ```
 
-`make check-fast` takes a few seconds. Run it before each commit. `make check` adds coverage, duplication, the bundle and the browser tests. `make full` adds the layout seeds, the results, the benchmark and the site audit.
+`make check-fast` is for before each commit. `make check` adds coverage, duplication, the bundle, a walk through every lab shop and the browser tests. `make full` adds the layout seeds, the results, the benchmark and the site audit.
 
 ## Standards
 
