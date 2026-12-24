@@ -34,9 +34,23 @@ const DRAW: Readonly<Record<Place, (scene: Scene) => El>> = {
   leave: (scene) => screen(scene, 'leave'),
 };
 
+/** The same tree with one more element at the end of the one that has this id. */
+const withPiece = (tree: El, into: string, piece: El): El => ({
+  ...tree,
+  kids: [
+    ...tree.kids.map((kid) => (typeof kid === 'string' ? kid : withPiece(kid, into, piece))),
+    ...(tree.attrs.id === into ? [piece] : []),
+  ],
+});
+
+const mainOf = (scene: Scene): El =>
+  scene.shop.pieces
+    .filter(({ at, by }) => at === scene.place && by.how === 'page')
+    .reduce((tree, { into, tree: draw }) => withPiece(tree, into, draw(scene)), DRAW[scene.place](scene));
+
 export const viewOf = (scene: Scene): View => ({
   title: `${titleOf(scene.shop)} | Kapas Lane`,
-  main: DRAW[scene.place](scene),
+  main: mainOf(scene),
   popups: popupsHere(scene),
 });
 

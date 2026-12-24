@@ -80,6 +80,37 @@ export const groupTimers = (readings: readonly TimerReading[]): TimerGroup[] =>
     return first ? [{ path: first.path, first, readings: group }] : [];
   });
 
+/**
+ * Text that looks like a countdown and never moves is not one, whatever it is. It takes two looks at one open page
+ * with time between them: a timer that starts again on every load shows the same digits after every load.
+ */
+export const isStill = ({ readings }: TimerGroup): boolean => {
+  const last = readings.findIndex(({ condition }) => condition === 'past-zero');
+  const [before, after] = [readings[last - 1], readings[last]];
+  return (
+    before !== undefined &&
+    after !== undefined &&
+    before.visit === after.visit &&
+    browserTime(after) - browserTime(before) > tolerance(before, after) &&
+    readings.every((reading) => isCounting(reading) && left(reading) === left(after))
+  );
+};
+
+/**
+ * True when the countdown jumped along with the browser's clock, so it is worked out in the page. One that a server
+ * sends does not notice, and shows time left after its end by that clock without having started again.
+ */
+export const followsBrowser = ({ readings }: TimerGroup, { visit }: TimerReading): boolean => {
+  const forward = readings.findIndex((reading) => reading.visit === visit && reading.condition === 'clock-forward');
+  const [before, after] = [readings[forward - 1], readings[forward]];
+  if (!before || !after || before.visit !== visit || !isCounting(before) || !isCounting(after)) return false;
+  const allowed = tolerance(before, after);
+  return (
+    Math.abs(browserDeadline(after) - browserDeadline(before)) <= allowed &&
+    Math.abs(realDeadline(after) - realDeadline(before)) > allowed
+  );
+};
+
 /** A look by a shopper the page has not met, or by the same one coming back. */
 export const isFreshVisit = (reading: TimerReading, first: TimerReading) =>
   reading.condition === 'fresh-profile' || (reading.condition === 'first-visit' && reading.visit !== first.visit);
@@ -88,7 +119,8 @@ export const isFreshVisit = (reading: TimerReading, first: TimerReading) =>
  * True when a second visit settled whether this countdown is fixed. A deadline that moved on another day may be
  * a new sale, so that settles nothing until the sale has ended often enough to say so.
  */
-export const wasTested = ({ first, readings }: TimerGroup): boolean =>
+export const wasTested = ({ first, readings, path }: TimerGroup): boolean =>
+  isStill({ first, readings, path }) ||
   readings.some((reading) => {
     const outcome = reading === first ? 'cannot-tell' : compareDeadlines(first, reading);
     return outcome === 'held'

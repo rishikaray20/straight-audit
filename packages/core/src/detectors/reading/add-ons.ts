@@ -4,7 +4,7 @@ import type { Component, Control, Evidence, Origin } from '../../contract/index.
 import { THRESHOLDS } from '../thresholds.ts';
 import { type Line, linesOf, namesIn, offersOf, wasNamed } from './bag.ts';
 import { mentions, type Name, nameOf, sameThing } from './names.ts';
-import { placesOf, type Seen, seenIn, signAt } from './places.ts';
+import { type Place, placesOf, type Seen, seenIn, signAt } from './places.ts';
 
 export interface Sneaked {
   readonly label: string;
@@ -38,7 +38,23 @@ interface Box extends Seen<Control> {
   readonly name: Name;
 }
 
+const isChoice = ({ part: { kind } }: Seen<Control>) => kind === 'checkbox' || kind === 'radio';
 const isPaid = ({ amount, text }: Control) => (amount ?? 0) > 0 && !IS_SAVING.test(text) && !IS_CONSENT.test(text);
+
+const INSTALMENT = /\bemi\b|\bmonths?\b|\binstal|\bmahine\b|\/ ?mo\b|किस्त|महीने/i;
+/** Where the product itself is chosen, or a plan, a dearer option is another size of it and not an extra. */
+const isPastProduct = ({ purpose, observation }: Place) => purpose === 'purchase' && observation.stage !== 'product';
+
+/**
+ * One option of several that was picked before the shopper came, though another costs less or nothing. The group
+ * is one question, such as how fast to deliver, so an option with no price adds nothing to the bill.
+ */
+const isDearerPick = (place: Place, { group, amount, text }: Control): boolean =>
+  isPastProduct(place) &&
+  !INSTALMENT.test(text) &&
+  place.observation.controls.some(
+    (other) => other.kind === 'radio' && other.group === group && !other.checked && (other.amount ?? 0) < (amount ?? 0),
+  );
 
 /** One box for each thing, however many steps showed it, and none the shopper had already touched or named. */
 const tickedBoxes = (evidence: Evidence): Box[] => {
@@ -47,12 +63,13 @@ const tickedBoxes = (evidence: Evidence): Box[] => {
   const asked: Name[] = [];
   for (const place of placesOf(evidence)) {
     asked.push(...namesIn(place.observation.actions));
-    for (const seen of seenIn([place], 'controls').filter(({ part }) => part.kind === 'checkbox')) {
+    for (const seen of seenIn([place], 'controls').filter(isChoice)) {
       const label = withoutPrice(seen.part.text);
       const name = nameOf(label);
       if (seen.part.touched) touched.add(name.joined);
       const isKnown = touched.has(name.joined) || boxes.has(name.joined) || boxes.size >= THRESHOLDS.bagLines;
-      if (seen.part.checked && !isKnown && isPaid(seen.part) && !wasNamed(asked, name))
+      const isTicked = seen.part.checked && (seen.part.kind === 'checkbox' || isDearerPick(place, seen.part));
+      if (isTicked && !isKnown && isPaid(seen.part) && !wasNamed(asked, name))
         boxes.set(name.joined, { ...seen, label, name });
     }
   }
@@ -128,7 +145,9 @@ export const extrasOf = (evidence: Evidence): Extras => {
     .map((one) => ({ ...one, box: boxes.find((box) => isFor(box, one)) }))
     .filter(
       ({ component, name, box }) =>
-        box !== undefined || (isExtra(component) && !offers.some((offered) => sameThing(offered, name))),
+        box !== undefined ||
+        component.shownBefore === 'offer' ||
+        (isExtra(component) && !offers.some((offered) => sameThing(offered, name))),
     );
   const matched = new Set(unasked.map(({ box }) => box));
   const known = [...offers, ...priced.map(({ name }) => name), ...boxes.map(({ name }) => name)];

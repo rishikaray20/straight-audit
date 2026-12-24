@@ -25,6 +25,8 @@ describe('a box that is hard to answer', () => {
     ['agreeing', 'Uncheck this box if you would not like updates'],
     ['agreeing', 'I don\u2019t want to go without cover'],
     ['agreeing', 'Nahi chahiye to tick mat karein'],
+    ['agreeing', 'Agar email na chahiye to yahan tick na lagayein'],
+    ['agreeing', 'अगर संदेश न चाहिए तो इसे न चुनें'],
   ])('ticking it means %s: %s', (meaning, text) => {
     expect(box(text)).toEqual([`needs-eyes: \u201c${text}\u201d is hard to answer. Ticking it means ${meaning}.`]);
   });
@@ -32,6 +34,8 @@ describe('a box that is hard to answer', () => {
     'I agree to the terms',
     'Send me offers by email',
     'Do not ring the bell',
+    'Parcel guard ko na dein',
+    'घंटी न बजाएं',
     'My billing address is not the same',
     'Add a gift box without a card',
     'No, thank you',

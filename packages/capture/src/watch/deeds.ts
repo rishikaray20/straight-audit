@@ -11,6 +11,8 @@ export interface Deed {
   readonly element: Element;
   /** For a choice from a list about the shop, such as a size: the words chosen. */
   readonly chose?: string;
+  /** The second press of a double click. */
+  readonly again?: boolean;
 }
 
 const inputType = (element: Element): string => (attributeOf(element, 'type') ?? 'text').toLowerCase();

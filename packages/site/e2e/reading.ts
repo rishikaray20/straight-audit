@@ -55,11 +55,14 @@ const findWords = (page: Page): Promise<Words[]> =>
 const photograph = async (page: Page) => (await page.screenshot({ scale: 'css' })).toString('base64');
 
 const photographWithoutWords = async (page: Page) => {
-  const style = await page.addStyleTag({
-    content: '*, *::before, *::after { color: transparent !important; transition: none !important }',
+  // Made by a program, because the policy of the page refuses a style element.
+  await page.evaluate(() => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync('*, *::before, *::after { color: transparent !important; transition: none !important }');
+    document.adoptedStyleSheets.push(sheet);
   });
   const picture = await photograph(page);
-  await style.evaluate((element) => (element as HTMLElement).remove());
+  await page.evaluate(() => void document.adoptedStyleSheets.pop());
   return picture;
 };
 

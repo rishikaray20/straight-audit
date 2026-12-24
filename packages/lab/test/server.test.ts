@@ -35,8 +35,9 @@ const visitor = async (shop: string, site = lab.url) => {
 
 describe('the shop at the plain address', () => {
   test('serves the shop and says so when a page is not part of it', async () => {
-    const [product, missing] = await Promise.all(['/product', '/nothing'].map((path) => read(path)));
+    const [front, product, missing] = await Promise.all(['', '/product', '/nothing'].map((path) => read(path)));
     expect(product).toContain('Block print kurta');
+    expect(front).toBe(product);
     expect(missing).toBe('Not in this shop.');
     expect((await fetch(`${lab.url}/nothing`)).status).toBe(404);
     expect((await fetch(`${lab.url}/assets/nothing.js`)).status).toBe(404);

@@ -68,8 +68,11 @@ export const component = object({
   firstRow: ref(),
   firstStep: ref(),
   lastStep: ref(),
-  /** Whether the amount, or only a notice, was shown at a step before it became payable. */
-  shownBefore: oneOf('amount', 'notice', 'no'),
+  /**
+   * What an earlier step had said about it: the amount, that it is there to take or leave and was left, that
+   * something would come, or nothing.
+   */
+  shownBefore: oneOf('amount', 'offer', 'notice', 'no'),
   chosen: bool(),
   /** True when it is the price first shown for the product the shopper picked. */
   advertised: bool(),
@@ -113,6 +116,8 @@ const measure = object({
 });
 export type Measure = Infer<typeof measure>;
 
+export const RECORD_LIMIT = 60;
+
 export const finding = object({
   id: text(60),
   pattern: oneOf(...PATTERNS),
@@ -123,7 +128,7 @@ export const finding = object({
   /** Words quoted from the page. Always untrusted: render as text. */
   words: record(text(300), 12),
   measures: list(measure, 12),
-  records: list(ref(), 60),
+  records: list(ref(), RECORD_LIMIT),
   /** The observation to show, and the element inside it to draw a line around. */
   at: ref(),
   origin,
@@ -145,7 +150,9 @@ export const REQUIREMENTS = [
   'timer-tried-twice',
   'frames-readable',
   'subscribe-recorded',
+  'subscribe-ended',
   'cancel-recorded',
+  'cancel-ended',
   'person-needed',
 ] as const;
 export type RequirementId = (typeof REQUIREMENTS)[number];

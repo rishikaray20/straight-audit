@@ -1,5 +1,5 @@
 import type { Finding, Ledger, RequirementId } from './assessment.ts';
-import type { Answer, Journey } from './journey.ts';
+import { type Answer, type Journey, PURPOSES } from './journey.ts';
 import type { PatternId } from './patterns.ts';
 
 /** Everything recorded for one audit: at most one journey of each purpose. */
@@ -9,6 +9,10 @@ export interface Dossier {
   readonly cancel?: Journey;
   readonly answers: readonly Answer[];
 }
+
+/** The journeys there are, always in the same order. */
+export const journeysOf = (dossier: Omit<Dossier, 'answers'>): Journey[] =>
+  PURPOSES.map((purpose) => dossier[purpose]).filter((journey) => journey !== undefined);
 
 /** A dossier with its ledger already worked out, so no detector works it out again. */
 export interface Evidence extends Dossier {

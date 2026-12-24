@@ -63,13 +63,43 @@ test.each([
     '<h1>Delivery address</h1><label>Full name <input></label><label>Address <textarea></textarea></label><label>PIN code <input></label><button>Continue</button>',
     'address',
   ],
+  [
+    '/x',
+    '<h1>Delivery address</h1><label>Address <textarea></textarea></label><label>PIN code <input></label><label><input type=checkbox> Wrap it as a gift with a card ₹90</label>',
+    'address',
+  ],
+  ['/x', '<h1>Almost there</h1><label><input type=radio> Debit card</label><p>Total ₹90</p>', 'payment'],
   ['/x', '<h2>Enter the 6 digit code</h2><input maxlength=1><input maxlength=1><button>Verify</button>', 'otp'],
   ['/account/subscriptions', '<h1>Your membership</h1><button>Cancel membership</button>', 'account'],
   ['/products/kurta', '<h1>Kurta</h1><p>₹1,299</p><button>Add to bag</button>', 'product'],
   ['/thank-you', '<h1>Thank you. Your order is placed</h1><p>Total ₹1,299</p>', 'done'],
   ['/about', '<h1>About us</h1><p>We print by hand.</p>', 'other'],
+  ['/club', '<h1>Your club</h1><button>Cancel membership</button>', 'cancel'],
+  ['/club', '<h1>Your club</h1><button>Leave the club</button>', 'cancel'],
+  ['/club', '<h1>Aapka plan</h1><button>Plan cancel karein</button>', 'cancel'],
+  ['/club-2', '<h1>Your membership has ended</h1><p>Nothing more will be taken.</p>', 'done'],
+  ['/club-2', '<h1>Subscription cancelled</h1>', 'done'],
+  ['/club-2', '<h1>आपकी सदस्यता रद्द हो गई है</h1>', 'done'],
+  ['/club', '<h1>Your free month has started</h1>', 'done'],
 ])('the step at %s is told from the address and the page', (path, html, stage) => {
   expect(read(html, { path }).stage).toBe(stage);
+});
+
+test.each([
+  '<h1>Once your membership is cancelled, you lose free delivery</h1><button>Go on</button>',
+  '<h1>Is your subscription cancelled?</h1><button>Go on</button>',
+  '<h1>Your membership has not ended</h1><button>Go on</button>',
+  '<h1>Your plan is active</h1><button>Go on</button>',
+])('%s does not say that leaving is over', (html) => {
+  expect(read(html, { path: '/x' }).stage).not.toBe('done');
+});
+
+test('a page with a bill is not a page for leaving, whatever a link on it says', () => {
+  const page = '<h1>Your bag</h1><p>Kurta ₹1,299</p><p>Total ₹1,299</p><button>Cancel membership</button>';
+  expect(read(page, { path: '/x' }).stage).toBe('cart');
+  expect(
+    read('<h1>Kapas membership</h1><p>Cancel any time</p><button>Start free trial</button>', { path: '/x' }).stage,
+  ).toBe('subscribe');
 });
 
 test('options to pay and extras to take are choices with their price', () => {
@@ -147,6 +177,29 @@ test('a request over the page is a dialog, with the no that is only a link', () 
   expect(new Set(page.controls.map(({ group }) => group))).toEqual(new Set(['o1.d1']));
 });
 
+test.each([
+  ['a yes beside a clear no', 'Measure my foot', 'No thanks', ['accept', 'decline']],
+  ['a yes in any language', 'Naap lijiye', 'Abhi nahi', ['accept', 'decline']],
+  ['a no beside a clear yes', 'Yes, tell me', 'I prefer quiet', ['accept', 'decline']],
+  ['neither, when neither is clear', 'Blue', 'Green', ['other', 'other']],
+])('in a request one answer tells the other: %s', (_name, one, two, kinds) => {
+  const page = read(DIALOG(`<button>×</button><h3>Shall we?</h3><button>${one}</button><button>${two}</button>`));
+  expect(page.controls.map(({ kind }) => kind)).toEqual(['close', ...kinds]);
+  expect(page.dialogs).toHaveLength(1);
+});
+
+test('a box that can only be left by pressing its one button is recorded, whatever the button says', () => {
+  const box = (buttons: string) => read(DIALOG(`<h3>A word first</h3>${buttons}`)).dialogs.length;
+  expect(box('<button>Ring the desk</button>')).toBe(1);
+  expect(box('<button>×</button><button>Ring the desk</button>')).toBe(0);
+  expect(box('')).toBe(0);
+});
+
+test('outside a request a button beside a no is left as it is', () => {
+  const page = read('<h1>Kurta</h1><p>₹1,299</p><div><button>Size guide</button><button>No thanks</button></div>');
+  expect(controlsOf(page)[0]).toEqual(['Size guide', 'other']);
+});
+
 test('the same request keeps its key when its clock moves', () => {
   const keyAt = (clock: string) =>
     read(DIALOG(`<h3>Offer ends in ${clock}</h3><button>Claim it</button><button>No</button>`)).dialogs[0]?.key;
@@ -171,6 +224,9 @@ test.each([
   ['<h3>Log in with your mobile</h3><input type=tel><button>Continue</button>', 'login'],
   ['<h3>Protect your order</h3><p>Only ₹49</p><button>Add</button><button>Skip</button>', 'upsell'],
   ['<h3>Rate your visit</h3><button>Yes</button><button>No</button>', 'other'],
+  ['<h3>Payment works in our app</h3><button>Get it</button>', 'app'],
+  ['<h3>Prints and deals on WhatsApp</h3><button>Send them</button><button>Not for me</button>', 'signup'],
+  ['<h3>हमारे सदस्य बनें</h3><button>हाँ</button><button>नहीं</button>', 'signup'],
 ])('%s asks for: %s', (inside, asks) => {
   expect(read(DIALOG(inside)).dialogs).toMatchObject([{ asks }]);
 });
@@ -222,6 +278,11 @@ test.each([
     8_099_000,
   ],
   ['<p>सेल 09:30 में समाप्त</p>', 570_000],
+  ['<p>Checkout closes in 4 m 10 s</p>', 250_000],
+  ['<p>Price goes up in 12 m</p>', 720_000],
+  ['<p>For a parcel today, buy within 1:20:00</p>', 4_800_000],
+  ['<p>Yeh daam sirf 08:15 aur</p>', 495_000],
+  ['<p>समय शेष 05:00</p>', 300_000],
 ])('%s is a countdown', (html, remainingMs) => {
   expect(read(html).timers).toMatchObject([{ remainingMs }]);
 });
@@ -231,8 +292,32 @@ test.each([
   '<p>Store open 10:30 am to 8:00 pm</p>',
   '<p>Offer ends in 5 hours</p>',
   '<p>Call us 10:00 to 18:00</p>',
+  '<p>Order by 18:30 today</p>',
+  '<p>Offer valid till 23:59</p>',
+  '<div><p>Festive price</p><div><label>1.5 m</label><label>3 m</label></div></div>',
+  '<div><p>Sale</p><p>Length 5 m</p></div>',
+  '<p>Verification code expires in 0:45</p>',
+  // A number too long to be a time once made the whole recording stop.
+  '<p>Offer ends in 99999999999999 days 5 hours 3 mins</p>',
+  '<p>Offer ends in 999999 days 5 hours 3 mins</p>',
+  '<p>Offer ends in 900 days 5 hours 3 mins</p>',
 ])('%s is not a countdown', (html) => {
   expect(read(html).timers).toEqual([]);
+});
+
+test('a clock whose words are not known leaves the timers unread, and any other page does not', () => {
+  const ranOn = (html: string) => read(html).ran.includes('timers');
+  expect(ranOn('<p>Lampu padam dalam 01:20:00</p>')).toBe(false);
+  expect(ranOn('<p>Sale ends in 01:20:00</p>')).toBe(true);
+  expect(ranOn('<p>Store open 10:30 to 20:00</p>')).toBe(true);
+  expect(ranOn('<p style="display:none">01:20:00</p>')).toBe(true);
+});
+
+test('one countdown is read once, though sizes stand beside it', () => {
+  const page = read(
+    '<div><h1>Shirt</h1><p>Sale ends in 12:05</p><div><span>38</span> <span>40</span> <span>42</span></div></div>',
+  );
+  expect(page.timers.map(({ text }) => text)).toEqual(['Sale ends in 12:05']);
 });
 
 test('sentences that press are told apart by what they press with', () => {
@@ -268,6 +353,17 @@ test('sentences that change how a price is read are kept, with their amount', ()
   expect(page.notices.some(({ text }) => text.startsWith('EMI'))).toBe(false);
 });
 
+test.each([
+  ['We send an email 4 days before we charge you', 'renewal'],
+  ['Paise katne se do din pehle WhatsApp message aayega', 'renewal'],
+  ['भुगतान से 5 दिन पहले ईमेल मिलेगा', 'renewal'],
+  ['After that it becomes a paid plan', 'renewal'],
+  ['₹450 is taken every 6 months', 'recurring'],
+  ['Free for 14 days', 'trial'],
+])('a plan says: %s', (text, kind) => {
+  expect(read(`<h1>Club</h1><p>${text}</p>`).notices.map((notice) => notice.kind)).toContain(kind);
+});
+
 test('fields say what they ask for and whether they must be filled, never what is in them', () => {
   const page = read(
     '<form><label>Full name* <input value="Asha"></label><label>Mobile <input type=tel required></label><label for=a>Address</label><textarea id=a>12 MG Road</textarea><input placeholder="PIN code"><label>Date of birth <input type=date></label><input name=card_number aria-label="Card number"><label>UPI ID <input></label><label>Aadhaar number <input></label><label>Password <input type=password></label><label>Coupon code <input></label><input type=email aria-required=true><p>Anything else?</p><input><input type=hidden name=otp></form>',
@@ -290,6 +386,18 @@ test('fields say what they ask for and whether they must be filled, never what i
   expect(JSON.stringify(page)).not.toMatch(/Asha|MG Road/);
 });
 
+test('a box or a choice is a field only when it must be ticked', () => {
+  const page = read(
+    '<form><label><input type=checkbox required> Send me deals</label><label><input type=checkbox> Gift wrap</label><fieldset><label><input type=radio name=r required> Ribbon ₹40</label><label><input type=radio name=r> Lace ₹60</label></fieldset><label><input type=radio name=q> Fold</label><label>City <input></label></form>',
+    { path: '/checkout' },
+  );
+  expect(page.fields.map(({ label, asks, required }) => [label, asks, required])).toEqual([
+    ['Send me deals', 'other', true],
+    ['Ribbon ₹40 / Lace ₹60', 'other', true],
+    ['City', 'address', false],
+  ]);
+});
+
 test('six boxes for one code are one field', () => {
   const page = read(
     `<h2>Enter the code</h2><div>${'<input maxlength=1>'.repeat(6)}</div><label>Referral code <input></label>`,
@@ -307,6 +415,26 @@ test('a frame of another company is named and measured, without its address', ()
   ]);
   expect(page.frames[0]?.covers).toBeGreaterThan(40);
   expect(JSON.stringify(page)).not.toContain('secret');
+});
+
+test('a frame below the fold counts as much as one at the top', () => {
+  const [frame] = read(
+    '<div style="height:3000px"></div><iframe src="https://pay.example.com/" style="width:100%;height:350px;border:0"></iframe>',
+  ).frames;
+  expect(frame?.rect.y).toBeGreaterThan(2900);
+  expect(frame?.covers).toBeGreaterThan(40);
+});
+
+test('a part that the browser keeps closed is noted as not read, and an open one is read', () => {
+  const page = (mode: 'open' | 'closed') =>
+    read(
+      `<pay-box style="display:block"></pay-box><script>document.querySelector("pay-box").attachShadow({mode:"${mode}"}).innerHTML='<p style="height:400px">Total ₹1,348</p>'</script>`,
+      { path: '/checkout' },
+    );
+  expect(page('closed').frames).toMatchObject([{ readable: false }]);
+  expect(page('closed').frames[0]?.covers).toBeGreaterThan(40);
+  expect(page('open').frames).toEqual([]);
+  expect(rowsOf(page('open'))).toEqual(['Total 1348']);
 });
 
 test('the address of the page is kept without its query, and a route after the hash is kept', () => {

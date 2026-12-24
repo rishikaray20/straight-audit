@@ -1,5 +1,5 @@
 export * from './attribution/index.ts';
-export { paysWhenPressed } from './collect/kinds.ts';
+export { addsToBag, paysWhenPressed } from './collect/kinds.ts';
 export { privateAreas } from './privacy/areas.ts';
 export type { TypedValues } from './privacy/needles.ts';
 export { type Painted, paintOut } from './privacy/paint.ts';

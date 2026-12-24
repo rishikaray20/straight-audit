@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
+import type { Control } from '../../src/index.ts';
 import { rupees } from '../fixtures/index.ts';
-import { control, dialog, field, look, notice, planOf, told } from './helpers.ts';
+import { action, control, dialog, field, look, notice, planOf, told } from './helpers.ts';
 
 const screens = (count: number) => Array.from({ length: count }, () => ({}));
 const join = planOf('subscribe', screens(2));
@@ -8,21 +9,49 @@ const join = planOf('subscribe', screens(2));
 describe('subscription trap', () => {
   const trap = (cancel: ReturnType<typeof planOf>, subscribe = join) =>
     told(look('subscription-trap', { subscribe, cancel }));
+  /** Pages that ask something, and then the one that says it is over. */
+  const leaving = (pages: Parameters<typeof planOf>[1]) =>
+    planOf('cancel', [...pages.map((page) => ({ stage: 'cancel' as const, ...page })), { path: '/over' }]);
 
   test('counts the screens each way takes', () => {
-    expect(trap(planOf('cancel', screens(5)))).toEqual(['needs-eyes: It takes 2 steps to subscribe and 5 to cancel.']);
+    expect(trap(leaving(screens(5)))).toEqual(['needs-eyes: It takes 2 steps to subscribe and 5 to cancel.']);
   });
   test('allows one more screen, such as being asked if you are sure', () => {
-    expect(trap(planOf('cancel', screens(3)))).toEqual([]);
-    expect(trap(planOf('cancel', screens(2)))).toEqual([]);
+    expect(trap(leaving(screens(3)))).toEqual([]);
+    expect(trap(leaving(screens(2)))).toEqual([]);
   });
   test('counts a new question on the same page, and not the same page seen twice', () => {
     const page = { path: '/account' };
     const ask = (key: string) => ({ ...page, dialogs: [dialog('o1.d1', 'other', key, { key })] });
-    expect(trap(planOf('cancel', [page, page, page, page, page]))).toEqual([]);
-    expect(trap(planOf('cancel', [page, ask('why'), ask('stay'), ask('sure')]))).toHaveLength(1);
+    expect(trap(leaving([page, page, page, page, page]))).toEqual([]);
+    expect(trap(leaving([page, ask('why'), ask('stay'), ask('sure')]))).toHaveLength(1);
     const step = (text: string) => ({ ...page, controls: [control('o1.c1', 'next', text)] });
-    expect(trap(planOf('cancel', ['a', 'b', 'c', 'd'].map(step)))).toHaveLength(1);
+    expect(trap(leaving(['a', 'b', 'c', 'd'].map(step)))).toHaveLength(1);
+  });
+  test('counts an offer again each time it comes back after it was closed', () => {
+    const offered = { path: '/leave', dialogs: [dialog('o1.d1', 'offer', 'Stay for \u20b999', { key: 'stay' })] };
+    const back = { ...offered, actions: [action('o1.a1', 'dismiss', 'No thanks')] };
+    expect(trap(leaving([offered, offered, offered, offered]))).toEqual([]);
+    expect(trap(leaving([offered, back, back, back]))).toEqual([
+      'needs-eyes: It takes 2 steps to subscribe and 4 to cancel.',
+    ]);
+  });
+  test('does not count the page that says it is over, since joining is recorded without one', () => {
+    const over = { stage: 'done' as const, path: '/over' };
+    expect(trap(planOf('cancel', [...screens(3), over]))).toEqual([]);
+    expect(trap(planOf('cancel', [...screens(4), over]))).toEqual([
+      'needs-eyes: It takes 2 steps to subscribe and 4 to cancel.',
+    ]);
+  });
+  test('reports a request to talk first that cannot be turned down', () => {
+    const talk = (kinds: Control['kind'][]) => ({
+      dialogs: [dialog('o1.d1', 'other', 'Speak to our team before you go', { controls: ['o1.c1', 'o1.c2'] })],
+      controls: kinds.map((kind, index) => control(`o1.c${index + 1}`, kind, `Button ${index}`)),
+    });
+    expect(trap(planOf('cancel', [talk(['accept'])]))).toEqual([
+      'needs-eyes: To cancel, the page says \u201cSpeak to our team before you go\u201d.',
+    ]);
+    expect(trap(planOf('cancel', [talk(['accept', 'decline'])]))).toEqual([]);
   });
   test('counts what has to be filled in, each thing once', () => {
     const asks = [
@@ -87,6 +116,11 @@ describe('saas billing', () => {
   });
   test.each([
     ['one sentence', saying('Renews every month at \u20b9199. We remind you 3 days before.')],
+    [
+      'a message before the money goes',
+      saying('\u20b9450 every 6 months. An email reaches you 5 days before we charge you.'),
+    ],
+    ['the same in Hinglish', saying('Har mahine \u20b999 renew hota hai. Do din pehle WhatsApp message milega.')],
     ['the same price again', saying('Renews each year at the same price', 'We will notify you by SMS')],
     [
       'a line of the bill',

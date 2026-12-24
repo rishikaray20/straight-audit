@@ -1,4 +1,4 @@
-import type { Component, Notice, Observation, Offer, PriceRow, Role } from '../contract/index.ts';
+import type { Component, Control, Notice, Observation, Offer, PriceRow, Role } from '../contract/index.ts';
 import { findPrices } from '../money/price.ts';
 import { roleOf } from './roles.ts';
 import { type Saying, saying, speaksOf, type Thing, thingOf } from './thing.ts';
@@ -24,13 +24,18 @@ interface SaidPrice {
 interface Announcement extends SaidPrice {
   readonly role: Role;
 }
+/** Something the shopper may take or leave. Its price is no charge as long as it is left. */
+interface Option extends SaidPrice {
+  readonly isTaken: boolean;
+}
 
 /** Everything one step showed that could have told the shopper a price, worked out once. */
 export interface ShownPrices {
   readonly rows: readonly Thing[];
   readonly offer: SaidPrice | null;
-  /** Controls and dialogs that name a price. */
-  readonly offered: readonly SaidPrice[];
+  /** Controls and dialogs that name a price without asking whether the shopper wants it. */
+  readonly told: readonly SaidPrice[];
+  readonly options: readonly Option[];
   readonly announced: readonly Announcement[];
 }
 
@@ -41,19 +46,59 @@ const isCharge = (row: PriceRow, role: Role) =>
 
 const offerPrice = (offer: Offer): SaidPrice => ({ said: saying(offer.title), amounts: [offer.price] });
 
-export const shownPrices = ({ rows, offer, controls, dialogs, notices }: Observation): ShownPrices => ({
-  rows: rows.flatMap((row) => {
+/**
+ * A radio that is not picked was left only when another one of its group was picked. Shops draw their own radios,
+ * and when none looks picked, the page does not say which one is.
+ */
+const isLeft = ({ kind, checked, group }: Control, controls: readonly Control[]): boolean =>
+  kind === 'checkbox' ? !checked : !checked && controls.some((other) => other.group === group && other.checked);
+const isChoice = ({ kind }: Control) => kind === 'checkbox' || kind === 'radio';
+
+/** The price of a box to tick is often a line of its own, which looks like a line of the bill. */
+const optionRow = (row: PriceRow, controls: readonly Control[]): Option => {
+  const thing = thingOf(row, roleOf(row), row.amount);
+  const own = controls.filter((control) => isChoice(control) && speaksOf(saying(control.text), thing));
+  return {
+    said: saying(row.label),
+    amounts: [row.amount],
+    isTaken: own.length === 0 || own.some((control) => !isLeft(control, controls)),
+  };
+};
+
+const optionsIn = ({ rows, controls, dialogs }: Observation): Option[] => [
+  ...controls
+    .filter((control) => isChoice(control) || control.kind === 'accept')
+    .map((control) => ({
+      said: saying(control.text),
+      amounts: control.amount === undefined ? [] : [control.amount],
+      isTaken: isChoice(control) && !isLeft(control, controls),
+    })),
+  ...dialogs
+    .filter(({ asks }) => asks === 'upsell')
+    .map(({ text }) => ({ said: saying(text), amounts: pricesIn(text), isTaken: false })),
+  ...rows.filter((row) => row.region === 'option' && isCharge(row, roleOf(row))).map((row) => optionRow(row, controls)),
+];
+
+const toldIn = ({ controls, dialogs }: Observation): SaidPrice[] => [
+  ...controls
+    .filter((control) => !isChoice(control) && control.kind !== 'accept')
+    .flatMap(({ text, amount }) => (amount === undefined ? [] : [{ said: saying(text), amounts: [amount] }])),
+  ...dialogs
+    .filter(({ asks }) => asks !== 'upsell')
+    .map(({ text }) => ({ said: saying(text), amounts: pricesIn(text) })),
+];
+
+const hasPrice = ({ amounts }: SaidPrice) => amounts.length > 0;
+
+export const shownPrices = (seen: Observation): ShownPrices => ({
+  rows: seen.rows.flatMap((row) => {
     const role = roleOf(row);
-    return isCharge(row, role) ? [thingOf(row, role, row.amount)] : [];
+    return isCharge(row, role) && row.region !== 'option' ? [thingOf(row, role, row.amount)] : [];
   }),
-  offer: offer ? offerPrice(offer) : null,
-  offered: [
-    ...controls.flatMap(({ text, amount }) =>
-      amount === undefined ? [] : [{ said: saying(text), amounts: [amount] }],
-    ),
-    ...dialogs.map(({ text }) => ({ said: saying(text), amounts: pricesIn(text) })),
-  ].filter(({ amounts }) => amounts.length > 0),
-  announced: notices.flatMap(({ kind, text, amount }) => {
+  offer: seen.offer ? offerPrice(seen.offer) : null,
+  told: toldIn(seen).filter(hasPrice),
+  options: optionsIn(seen).filter(hasPrice),
+  announced: seen.notices.flatMap(({ kind, text, amount }) => {
     const role = TO_COME[kind];
     const amounts = amount === undefined ? pricesIn(text) : [amount, ...pricesIn(text)];
     return role === undefined ? [] : [{ said: saying(text), amounts, role }];
@@ -66,6 +111,9 @@ export const shownPrices = ({ rows, offer, controls, dialogs, notices }: Observa
  */
 const rowShows = (thing: Thing, row: Thing): boolean => {
   if (thing.role === 'tax-added') return row.role === 'tax-added';
+  // "On small orders ₹40 is charged" and "Small order charge ₹40" are one fee: its own words, and its amount.
+  if (thing.role === 'fee' && row.amount === thing.amount && thing.feeWords.size > 0 && speaksOf(row, thing))
+    return true;
   const isSame = row.key === thing.key || (thing.role === 'item' && likeness(row, thing) > 0);
   return isSame && row.amount * thing.pieces >= thing.amount;
 };
@@ -86,14 +134,27 @@ const isAnnounced = (thing: Thing, { said, role }: Announcement): boolean => {
 const isSameFee = (thing: Thing, { role, amounts }: Announcement) =>
   role === 'fee' && thing.role === 'fee' && amounts.includes(thing.amount);
 
-const showsAmount = (thing: Thing, { rows, offer, offered, announced }: ShownPrices): boolean =>
+const showsAmount = (thing: Thing, { rows, offer, told, announced }: ShownPrices): boolean =>
   rows.some((row) => rowShows(thing, row)) ||
   (offer !== null && offerShows(thing, offer)) ||
-  offered.some((price) => speaksOf(price.said, thing) && covers(thing, price)) ||
+  told.some((price) => speaksOf(price.said, thing) && covers(thing, price)) ||
   announced.some((notice) => isSameFee(thing, notice) || (isAnnounced(thing, notice) && covers(thing, notice)));
 
-/** Whether an earlier step showed the amount, only said that something was coming, or said nothing. */
+/** How the option for this very thing stood when it was last seen, or nothing when there was none. */
+const lastOption = (thing: Thing, earlier: readonly ShownPrices[]): 'taken' | 'left' | undefined => {
+  const prices = [thing.amount, Math.round(thing.amount / thing.pieces)];
+  const own = earlier
+    .map(({ options }) =>
+      options.filter(({ said, amounts }) => speaksOf(said, thing) && prices.some((one) => amounts.includes(one))),
+    )
+    .findLast((options) => options.length > 0);
+  if (!own) return undefined;
+  return own.some(({ isTaken }) => isTaken) ? 'taken' : 'left';
+};
+
 export const shownBefore = (thing: Thing, earlier: readonly ShownPrices[]): Component['shownBefore'] => {
-  if (earlier.some((step) => showsAmount(thing, step))) return 'amount';
+  const option = lastOption(thing, earlier);
+  if (option === 'taken' || earlier.some((step) => showsAmount(thing, step))) return 'amount';
+  if (option === 'left') return 'offer';
   return earlier.some(({ announced }) => announced.some((notice) => isAnnounced(thing, notice))) ? 'notice' : 'no';
 };

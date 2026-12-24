@@ -6,9 +6,11 @@ import {
   assessment,
   DETECTORS,
   evidenceOf,
+  finding,
   LIST_LIMIT,
   PATTERN_RULES,
   PATTERNS,
+  RECORD_LIMIT,
   THRESHOLDS,
 } from '../../src/index.ts';
 import { PAGE } from '../fixtures/index.ts';
@@ -33,6 +35,18 @@ describe('the registry', () => {
       expect(requires).toContain('person-needed');
     }
   });
+});
+
+test('a finding never holds more records than a pack may carry', () => {
+  const records = Array.from({ length: RECORD_LIMIT + 5 }, (_, index) => `o1.r${index + 1}`);
+  const draft = {
+    ...{ strength: 'found' as const, say: 'finding.drip.fee' as const, check: 'finding.drip.fee.check' as const },
+    ...{ words: {}, measures: [], records, at: 'o1', origin: PAGE },
+  };
+  const long = defineDetector({ pattern: 'drip-pricing', requires: [], look: () => [draft] });
+  const [found] = long.run(evidenceOf({ answers: [] }));
+  expect(found?.records).toEqual(records.slice(0, RECORD_LIMIT));
+  expect(() => finding.parse(found)).not.toThrow();
 });
 
 describe('no finding is stronger than its pattern allows', () => {

@@ -40,7 +40,8 @@ export const partsOf = ({ stake: _, ...parts }: Made): Omit<Made, 'stake'> => pa
 export const withLook = (base: Look, ...changes: (Partial<Look> | undefined)[]): Look =>
   Object.assign({ ...base }, ...changes);
 
-const purposes = (recipe: Recipe, shop: Shop): LabJourney['purpose'][] => {
+const purposes = (recipe: Recipe, shop: Shop): readonly LabJourney['purpose'][] => {
+  if (recipe.purposes) return recipe.purposes;
   if (!shop.plan) return ['purchase'];
   return recipe.pattern === 'subscription-trap' ? ['purchase', 'subscribe', 'cancel'] : ['purchase', 'subscribe'];
 };
@@ -66,14 +67,15 @@ export interface Stocked {
   readonly shop: Shop;
 }
 
-export const stock = (recipe: Recipe, kind: LabCase['kind']): Stocked => {
+/** `shelf` comes before the pattern in the id of a case that is kept apart from the others. */
+export const stock = (recipe: Recipe, kind: LabCase['kind'], shelf = ''): Stocked => {
   const side = recipe[kind];
-  const goods: Product = GOODS[recipe.goods];
+  const goods: Product = typeof recipe.goods === 'string' ? GOODS[recipe.goods] : recipe.goods;
   const kit = kitFor(recipe, side, goods);
   const made = side.make(kit);
-  const id = idOf(recipe, kind);
+  const id = `${shelf}${idOf(recipe, kind)}`;
   // Both sides take their look from the planted name, so they are the same shop to the eye.
-  const look = lookFrom(dice(hashOf(idOf(recipe, 'planted'))));
+  const look = lookFrom(dice(hashOf(`${shelf}${idOf(recipe, 'planted')}`)));
   const shop: Shop = {
     ...NO_PARTS,
     ...partsOf(made),
@@ -93,7 +95,7 @@ export const stock = (recipe: Recipe, kind: LabCase['kind']): Stocked => {
     injection: arrival(recipe.style, side.at ?? recipe.at, kit.by).injection,
     journeys: purposes(recipe, shop).map((purpose) => journeyOf(shop, purpose)),
     expect: expectation(recipe, kind, recipe.style, made.stake),
-    twin: idOf(recipe, kind === 'planted' ? 'honest' : 'planted'),
+    twin: `${shelf}${idOf(recipe, kind === 'planted' ? 'honest' : 'planted')}`,
     also: kind === 'planted' ? (side.also ?? []) : [],
   };
   return { entry, shop };

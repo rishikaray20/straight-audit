@@ -103,11 +103,41 @@ test('a view that is about to go is kept before the press that ends it', async (
   expect(seen[2]?.actions.map(say)).toEqual([['dismiss', 'button', 'Not now', 'Get our app Not now']]);
 });
 
+test('a double click on a refusal is one refusal', async () => {
+  start(
+    `${BILL}<div role=dialog style="position:fixed;inset:20%;background:#fff"><h3>Get our app</h3><button id=no>Not now</button></div>`,
+  );
+  await reported(1);
+  await userEvent.dblClick(byId('no'));
+  expect(done.filter(({ did }) => did === 'dismiss')).toHaveLength(1);
+});
+
 test('the Escape key dismisses a request', async () => {
   start(`${BILL}<div role=dialog style="position:fixed;inset:20%;background:#fff"><h3>Allow notifications?</h3></div>`);
   await reported(1);
   await userEvent.keyboard('{Escape}');
   expect(done.at(-1)).toMatchObject({ did: 'dismiss', target: { role: 'dialog' } });
+});
+
+test('a request that comes back after it was sent away is another view, although it looks the same', async () => {
+  const ASK =
+    '<div id=ask role=dialog aria-modal=true style="position:fixed;inset:100px;background:#fff"><h2>Get 10% off</h2><button id=yes>Yes</button><button id=no>No, thanks</button></div>';
+  start(BILL + ASK);
+  document.body.addEventListener('click', ({ target }) => {
+    if ((target as Element).id !== 'no') return;
+    byId('ask').remove();
+    if (done.length < 3) document.body.insertAdjacentHTML('beforeend', ASK);
+  });
+  await reported(1);
+  await userEvent.click(byId('no'));
+  await reported(2);
+  await userEvent.click(byId('no'));
+  await reported(3);
+  expect(seen.map(({ dialogs }) => dialogs.length)).toEqual([1, 1, 1]);
+  expect(seen[2]?.actions.map(({ did }) => did)).toEqual(['dismiss']);
+  await userEvent.click(byId('no'));
+  await reported(4);
+  expect(seen[3]?.dialogs).toEqual([]);
 });
 
 test('typing is told without what was typed, and the page’s echo of it is masked and covered', async () => {

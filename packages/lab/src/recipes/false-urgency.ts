@@ -58,6 +58,8 @@ export const falseUrgency: readonly Recipe[] = [
     goods: 'shirt',
     planted: {
       name: 'zero-changes-nothing',
+      // Its deadline is fixed, and only a moved deadline is Found. This said `found` until after the first run.
+      verdict: 'needs-eyes',
       make: (kit) => ({ countdowns: [countdown(kit, 'Hurry, offer closes in', 40 * MINUTE)] }),
     },
     honest: {

@@ -11,6 +11,7 @@ import type { Shop } from './shop.ts';
 import { h, toHtml } from './tree.ts';
 import { summaryParts } from './views/summary.ts';
 import { newVisit, type Scene, take, type Visit } from './visit.ts';
+import { pathIn } from './walk.ts';
 import { WORDS } from './words.ts';
 
 export interface Lab {
@@ -147,6 +148,8 @@ const answer = async (memory: Memory, role: Role, request: IncomingMessage, resp
   const { pathname, searchParams } = new URL(request.url ?? '/', 'http://localhost');
   if (pathname === '/pay-pressed') return send(response, 'text/plain', String(memory.pressed));
   const { shop, rest } = findShop(pathname);
+  // The address that is printed when the shop opens. Its first page is the product.
+  if (rest === '') return redirect(response, pathIn(shop, { place: 'product', index: 0 }));
   const call = { memory, role, shop, request, response, visitId: visitIdOf(memory, shop, request, response) };
   if (rest.startsWith('assets/')) return sendAsset(call, rest.slice('assets/'.length));
   if (rest === 'thanks') return sendView(call, sceneOf(call, { place: 'payment', index: 0 }), thanks(shop));

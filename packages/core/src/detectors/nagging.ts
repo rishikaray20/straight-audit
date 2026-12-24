@@ -9,6 +9,15 @@ type Dialog = Observation['dialogs'][number];
 /** Dialogs that ask for something. Any other, such as a bag or a size chart, opens because the shopper opens it. */
 const REQUESTS = new Set<Dialog['asks']>(['signup', 'app', 'notifications', 'cookies', 'offer', 'upsell', 'login']);
 
+/** Its words may be unknown, in any language. A question over the page, with a yes and a no under it, still asks. */
+const isRequest = ({ part, observation }: Seen<Dialog>) => {
+  const kinds = observation.controls.filter(({ id }) => part.controls.includes(id)).map(({ kind }) => kind);
+  return (
+    REQUESTS.has(part.asks) ||
+    (part.blocking && /[?\uff1f]/.test(part.text) && kinds.includes('accept') && kinds.includes('decline'))
+  );
+};
+
 interface Request {
   readonly showings: Seen<Dialog>[];
   /** Closed since it was last shown. Shown again without that, it was only never answered. */
@@ -66,7 +75,7 @@ const requestsIn = (places: readonly Place[]): Request[] =>
 
 const toDraft = (evidence: Evidence, { showings }: Request): Draft[] => {
   const last = showings.at(-1);
-  if (!last || showings.length < THRESHOLDS.naggingAsk || !REQUESTS.has(last.part.asks)) return [];
+  if (!last || showings.length < THRESHOLDS.naggingAsk || !isRequest(last)) return [];
   const refs = showings.map(({ ref }) => ref);
   return [
     {

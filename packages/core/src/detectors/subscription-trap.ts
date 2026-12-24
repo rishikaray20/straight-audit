@@ -1,10 +1,9 @@
-import type { Evidence, Observation } from '../contract/index.ts';
+import type { Evidence } from '../contract/index.ts';
 import { type Draft, defineDetector, quote } from './define.ts';
 import { measure } from './measures.ts';
-import { type Place, placesOf, type Seen, seenIn } from './reading/places.ts';
+import { contactNotices } from './reading/contact.ts';
+import { type Place, placesOf, seenIn } from './reading/places.ts';
 import { THRESHOLDS } from './thresholds.ts';
-
-type Notice = Observation['notices'][number];
 
 const refsOf = (places: readonly Place[]) => places.map(({ at }) => at);
 
@@ -29,7 +28,7 @@ const comparison = (
       ...sentence,
       words: {},
       measures: [toSubscribe, toCancel],
-      records: [...new Set([last.at, first.at, ...refsOf(cancel)])].slice(0, 60),
+      records: [...new Set([last.at, first.at, ...refsOf(cancel)])],
       at: last.at,
       origin: { from: 'page' },
     },
@@ -64,12 +63,9 @@ const paymentForFree = (evidence: Evidence): Draft[] => {
   ];
 };
 
-const BY_CONTACT = /\b(?:call|phone|ring|write to|e-?mail|visit|contact|speak to|chat with)\b|फोन|फ़ोन|कॉल|संपर्क|ईमेल/i;
-
 /** Cancelling that has to go through a person is not as easy as subscribing was. */
 const byContact = (cancel: readonly Place[]): Draft[] =>
-  seenIn(cancel, 'notices')
-    .filter(({ part }: Seen<Notice>) => part.kind === 'cancel-help' && BY_CONTACT.test(part.text))
+  contactNotices(cancel)
     .slice(0, 1)
     .map(({ part, ref, at }) => ({
       strength: 'needs-eyes',
@@ -88,7 +84,9 @@ export const subscriptionTrap = defineDetector({
     'recording-finished',
     'recording-whole',
     'subscribe-recorded',
+    'subscribe-ended',
     'cancel-recorded',
+    'cancel-ended',
     'controls-read',
     'dialogs-read',
     'fields-read',

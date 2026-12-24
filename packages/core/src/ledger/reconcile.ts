@@ -82,15 +82,21 @@ const describe = (entries: readonly Entry[]) =>
     .join('\n');
 
 /**
+ * Readings of one layout share nearly all of their lines, each at the same place. Only the others are worth
+ * describing: a long bill can be read in hundreds of ways.
+ */
+const unshared = (entries: readonly Entry[], other: readonly Entry[]): readonly Entry[] =>
+  entries.length === other.length ? entries.filter((entry, index) => entry !== other[index]) : entries;
+
+/**
  * Two readings are the same bill when the shopper pays for the same things. When one of them sums the goods
  * up and the other lists them, the goods are compared by what they cost after reductions.
  */
 const isSameBill = (left: Fit, right: Fit): boolean => {
-  const [one, two] = [left.entries.filter(isPaid), right.entries.filter(isPaid)];
-  const isSummedUp = one.some(isStandIn) || two.some(isStandIn);
-  if (!isSummedUp) return describe(one) === describe(two);
-  const charges = (entries: readonly Entry[]) => describe(entries.filter((entry) => !isForGoods(entry)));
-  return charges(one) === charges(two);
+  const isSummedUp = [left, right].some(({ entries }) => entries.some((entry) => isStandIn(entry) && isPaid(entry)));
+  const paidFor = ({ entries }: Fit, other: Fit) =>
+    describe(unshared(entries, other.entries).filter((one) => isPaid(one) && !(isSummedUp && isForGoods(one))));
+  return paidFor(left, right) === paidFor(right, left);
 };
 
 /** Of several readings with as few changes, the likelier misreadings come first, then the plan tried first. */

@@ -1,5 +1,6 @@
 // The arithmetic behind the drawings: where labels go, what is left out, and how a picture is cut.
-import type { Paise } from '@straight-audit/core';
+import { assess, type Paise } from '@straight-audit/core';
+import { makeJourney, makeObservation, rupees } from '@straight-audit/core/fixtures';
 import * as fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
 import { fitAmount, writeAmount } from '../../src/report/fitted-amount.tsx';
@@ -106,16 +107,47 @@ describe('a narrow thread', () => {
 
 describe('the story of a price', () => {
   test('has no numbers without a bill', () => {
-    expect(priceStory(null)).toEqual({ first: null, last: null, added: null, scripts: 0 });
+    expect(priceStory({ ledger: null, findings: [] })).toEqual({ first: null, last: null, added: null, scripts: 0 });
   });
   test('names scripts only when they explain all of it', () => {
-    const { ledger } = richReport().assessment;
+    const { ledger, findings } = richReport().assessment;
     if (!ledger) throw new Error('the fixture has a ledger');
     const late = ledger.components.filter(({ advertised, chosen }) => !advertised && !chosen);
     expect(late.length).toBeGreaterThan(0);
-    expect(priceStory(ledger)).toMatchObject({ added: 13_100, scripts: 0 });
+    expect(priceStory({ ledger, findings })).toMatchObject({ added: 13_100, scripts: 0 });
     const last = (ledger.first ?? 0) + sum(late.map(({ amount }) => amount));
-    expect(priceStory({ ...ledger, last: last as Paise }).scripts).toBeGreaterThan(0);
+    expect(priceStory({ ledger: { ...ledger, last: last as Paise }, findings }).scripts).toBeGreaterThan(0);
+  });
+});
+
+describe('what was added after the product page', () => {
+  const line = (label: string, amount: number, region: 'cart-line' | 'summary' = 'summary') => ({
+    ...{ label, amount: rupees(amount), region },
+  });
+  const kurta = { title: 'Block print kurta', price: rupees(1299), inStock: true };
+  const storyOf = (...steps: ReturnType<typeof line>[][]) => {
+    const seen = steps.map((rows, index) => makeObservation(index + 1, index === 0 ? 'cart' : 'payment', { rows }));
+    const purchase = makeJourney([makeObservation(0, 'product', { offer: kurta }), ...seen]);
+    return priceStory(assess({ purchase, answers: [] })).added;
+  };
+  const one = line('Block print kurta', 1299, 'cart-line');
+  const fee = line('Platform fee', 29);
+
+  test('is not the second piece the shopper asked for', () => {
+    const two = { ...line('Block print kurta', 2598, 'cart-line'), quantity: 2 };
+    expect(storyOf([two, line('Total', 2598)], [two, fee, line('Total', 2627)])).toBe(2900);
+  });
+  test('is not made smaller by a coupon', () => {
+    const coupon = { ...line('Coupon', 100), minus: true };
+    expect(storyOf([one, line('Total', 1299)], [one, coupon, fee, line('Total', 1228)])).toBe(2900);
+  });
+  test('holds a price that went up, and a total that nothing explains', () => {
+    const dearer = line('Block print kurta', 1399, 'cart-line');
+    expect(storyOf([dearer, line('Total', 1399)], [dearer, line('Total', 1399)])).toBe(10_000);
+    expect(storyOf([one, line('Total', 1299)], [line('Total', 1350)])).toBe(5100);
+  });
+  test('is nothing in an honest shop', () => {
+    expect(storyOf([one, line('Total', 1299)], [one, line('Total', 1299)])).toBe(0);
   });
 });
 

@@ -74,21 +74,100 @@ export interface Described {
   readonly variant?: string | undefined;
 }
 
-const disjoint = (left: readonly string[], right: readonly string[]) =>
-  left.length > 0 && right.length > 0 && !left.some((word) => right.includes(word));
+/** Words that make less of a thing than its name says, or something that goes with it: "quilt cover", "frame only". */
+const LESS = new Set(
+  (
+    'cover case sleeve lid strap refill sample tester trial spare replacement replica copy used refurbished empty only without ' +
+    'khol namoona bina sirf kewal keval khali कवर खोल नमूना सैंपल बिना सिर्फ सिर्फ़ केवल खाली'
+  ).split(' '),
+);
+const COMES_WITH = /^(?:with|and|plus|free|includes?|including|saath|aur|muft|और|साथ|मुफ्त|मुफ़्त)$/;
 
-const sizesIn = (words: readonly string[], kind: RegExp) => words.filter((word) => kind.test(word));
-
-const describe = ({ name, variant }: Described, other: Described) => {
-  const { words, core } = nameOf(variant ?? '');
-  // What a shop says about size and colour is often only in the title, so words the other title lacks count.
-  const extra = name.words.filter((word) => !other.name.words.includes(word));
-  return { said: [...words, ...extra], all: [...words, ...name.words], core };
+/** Whether a longer title names less than the shorter one it holds. A thing that comes with a cover is still the thing. */
+export const isLessOf = (line: Name, whole: Described): boolean => {
+  const known = new Set([...whole.name.words, ...nameOf(whole.variant ?? '').words]);
+  return line.words.some(
+    (word, at) =>
+      LESS.has(word) &&
+      !known.has(word) &&
+      !line.words.slice(Math.max(0, at - 2), at).some((one) => COMES_WITH.test(one)),
+  );
 };
 
-/** Size is compared with size and colour with colour, so "M" against "Madder red" is not a difference. */
+/** "Indigo / M" and "Sand, 38" have two parts. "1/2 m" and "1,000 ml" have one. */
+const BETWEEN = /\s*(?:[|·]|(?<!\d)[,/]|[,/](?!\d))\s*|\s+-\s+/;
+/** Numbers whole, "2XL" whole, and everything else word by word. */
+const TOKEN = /\d?x{1,4}[sl](?!\p{L})|\d+(?:\.\d+)?|[\p{L}\p{M}]+/gu;
+const RANGE = /(\d)\s*(?:to|se|से|[-\u2013])\s*(?=\d)/g;
+const IS_NUMBER = /^\d+(?:\.\d+)?$/;
+
+/** One thing said about a variant, such as its colour or its length. */
+interface Part {
+  /** The part with its numbers left out: "4 to 5 years" and "6-7 years" are the same frame. */
+  readonly frame: string;
+  readonly numbers: string;
+  readonly letters: string | undefined;
+}
+
+/** How many there are is not a size, so "x 2" is taken out before the numbers are looked at. */
+const tokensOf = (text: string): string[] =>
+  (text.normalize('NFKC').toLowerCase().replace(QUANTITY, ' ').replace(RANGE, '$1 ').match(TOKEN) ?? [])
+    .map((word) => (Object.hasOwn(SPELLINGS, word) ? (SPELLINGS[word] ?? word) : word))
+    .filter((word) => !NOISE.has(word));
+
+const toPart = (tokens: readonly string[]): Part => ({
+  frame: tokens.map((word) => (IS_NUMBER.test(word) ? '#' : word)).join(' '),
+  numbers: tokens.filter((word) => IS_NUMBER.test(word)).join(' '),
+  // The "m" of "6.3 m" is a length and not a size.
+  letters: tokens.find((word, at) => LETTER_SIZE.test(word) && !IS_NUMBER.test(tokens[at - 1] ?? '')),
+});
+
+export const partsOf = (variant = ''): string[] => variant.split(BETWEEN).filter((part) => part.trim() !== '');
+
+/** Two answers to one question: two sizes in letters, or the same words around other numbers. */
+const isOtherSize = (one: Part, other: Part): boolean => {
+  if (one.letters !== undefined && other.letters !== undefined) return one.letters !== other.letters;
+  return one.numbers !== '' && one.frame === other.frame && one.numbers !== other.numbers;
+};
+
+/** Grey and gray are one colour. */
+const isNearly = (one: string, other: string): boolean =>
+  one.length > 3 && one.length === other.length && [...one].filter((letter, at) => letter !== other[at]).length < 2;
+
+/** What one says that the other does not. A size is often only in the title: "Kurta, 38" or "Linen shirt (Sand, 38)". */
+const unmatched = (one: Described, other: Described): { readonly parts: Part[]; readonly inTitle: Part[] } => {
+  const title = tokensOf(other.title);
+  const said = new Set([...title, ...tokensOf(other.variant ?? '')]);
+  const isNew = (token: string) => !said.has(token);
+  return {
+    parts: partsOf(one.variant)
+      .map(tokensOf)
+      .filter((tokens) => tokens.some(isNew))
+      .map(toPart),
+    inTitle: one.title
+      .split(/[()[\]]/)
+      .flatMap(partsOf)
+      .map((text) => tokensOf(text).filter((token) => !title.includes(token)))
+      .filter((tokens) => tokens.some(isNew))
+      .map(toPart),
+  };
+};
+
+const isWord = ({ letters, numbers }: Part) => letters === undefined && numbers === '';
+
+/**
+ * True when the two answer one question differently: size against size, and colour against colour when it is
+ * the only thing that does not agree. A line of the bag also says other things, such as where it was made, and
+ * those say nothing about a colour. So "M" against "Madder red" is not a difference.
+ */
 export const variantsDiffer = (one: Described, other: Described): boolean => {
-  const [left, right] = [describe(one, other), describe(other, one)];
-  if ([LETTER_SIZE, NUMBER].some((kind) => disjoint(sizesIn(left.said, kind), sizesIn(right.said, kind)))) return true;
-  return !isWithin(left.core, right.all) && !isWithin(right.core, left.all);
+  const [left, right] = [unmatched(one, other), unmatched(other, one)];
+  const all = [...right.parts, ...right.inTitle];
+  if ([...left.parts, ...left.inTitle].some((part) => all.some((against) => isOtherSize(part, against)))) return true;
+  const [mine, yours] = [left.parts[0], right.parts[0]];
+  const isLone = left.parts.length === 1 && right.parts.length === 1;
+  const isAligned = partsOf(one.variant).length === partsOf(other.variant).length;
+  return (
+    !!mine && !!yours && isLone && isAligned && isWord(mine) && isWord(yours) && !isNearly(mine.frame, yours.frame)
+  );
 };

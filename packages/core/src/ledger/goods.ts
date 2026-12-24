@@ -65,12 +65,36 @@ export const nameGoods = (
   );
 
 /**
+ * The bill lists its goods at the price after a discount, and also shows the sum before it: "Kurta 899, Total MRP
+ * 1,199, Discount 300". When the lines agree with what is left, that discount is already in them and is a note.
+ */
+export const discountedAlready = (
+  entries: readonly Entry[],
+  stands: readonly Entry[],
+): readonly (readonly Entry[])[] => {
+  const goods = sumOf(entries.filter(isGoods));
+  return picksOf(entries.filter(isDiscount))
+    .filter((pick) => pick.length > 0 && stands.some(({ amount }) => amount + sumOf(pick) === goods))
+    .map((pick) => entries.map((entry) => (pick.includes(entry) ? asNote(entry) : entry)));
+};
+
+/**
  * A row that stands for the goods may be less than they were listed at, or a whole number of them when a page
  * does not say how many there are. If it is anything more, money was added to it that no row names.
  */
-export const isWithinListed = (entries: readonly Entry[], listed: readonly number[]): boolean => {
-  const net = netGoods(entries);
-  return (
-    listed.length === 0 || listed.some((sum) => net <= sum || (sum > 0 && net % sum === 0 && net / sum <= MOST_PIECES))
-  );
+export const isWithinListed = (entries: readonly Entry[], listed: readonly number[]): boolean =>
+  isWithin(netGoods(entries), listed);
+
+const isWithin = (net: number, listed: readonly number[]): boolean =>
+  listed.length === 0 || listed.some((sum) => net <= sum || (sum > 0 && net % sum === 0 && net / sum <= MOST_PIECES));
+
+/**
+ * One row sums up the goods the bag already had, and what was added since has a row of its own: "Total MRP 1,199,
+ * Discount 300, Gift box 80". The sum has to be one that the earlier goods allow.
+ */
+export const sumAndAdded = (entries: readonly Entry[], stand: Entry, earlier: readonly number[]): readonly Entry[] => {
+  const net = stand.amount + sumOf(entries.filter(isDiscount));
+  return earlier.length > 0 && isWithin(net, earlier)
+    ? entries.map((entry) => (entry === stand ? { ...entry, sign: 1 as const } : entry))
+    : [];
 };

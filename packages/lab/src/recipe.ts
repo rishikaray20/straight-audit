@@ -1,6 +1,6 @@
 // A recipe is one planted case and its honest twin: the same shop, told apart only by what matters.
 import type { GoodsId, Product } from './goods.ts';
-import type { Injection, LabVerdict, Style, TestablePattern } from './lab-case.ts';
+import type { Injection, LabJourney, LabVerdict, Style, TestablePattern } from './lab-case.ts';
 import type { Look } from './look.ts';
 import {
   type Box,
@@ -48,9 +48,12 @@ export interface Recipe {
   readonly how: Injection;
   readonly file: string;
   readonly at: Place;
-  readonly goods: GoodsId;
+  /** Something the shop always sells, or something only this recipe has. */
+  readonly goods: GoodsId | Product;
   readonly language?: Language;
   readonly look?: Partial<Look>;
+  /** Only when the errands differ from what the pattern itself needs. */
+  readonly purposes?: readonly LabJourney['purpose'][];
   readonly planted: Side;
   readonly honest: Side;
 }

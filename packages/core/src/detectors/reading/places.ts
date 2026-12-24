@@ -36,9 +36,6 @@ export interface Seen<T> extends Place {
   readonly ref: string;
 }
 
-export const journeysOf = ({ purchase, subscribe, cancel }: Evidence): Journey[] =>
-  [purchase, subscribe, cancel].filter((journey) => journey !== undefined);
-
 export const placesOf = (evidence: Evidence, purposes: readonly Purpose[] = PURPOSES): Place[] =>
   purposes.flatMap((purpose) =>
     (evidence[purpose]?.observations ?? []).map((observation) => ({

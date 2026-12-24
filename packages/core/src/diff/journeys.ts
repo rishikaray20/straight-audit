@@ -1,7 +1,4 @@
-import { type Dossier, type Journey, refIn } from '../contract/index.ts';
-
-export const journeysOf = ({ purchase, subscribe, cancel }: Dossier): readonly Journey[] =>
-  [purchase, subscribe, cancel].filter((journey) => journey !== undefined);
+import { type Dossier, journeysOf, refIn } from '../contract/index.ts';
 
 /** Every observation of a dossier with a way to name its parts across journeys. */
 export const observationsOf = (dossier: Dossier) =>

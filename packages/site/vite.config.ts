@@ -3,7 +3,9 @@ import { fileURLToPath } from 'node:url';
 import { say } from '@straight-audit/core/copy';
 import { defineConfig, type Plugin } from 'vite';
 import { BASE, PAGES, pageFor, robots, sitemap, webManifest } from './plugin/pages.ts';
+import { pagePolicy } from './plugin/policy.ts';
 import { fillPage } from './plugin/template.ts';
+import { fewerWords } from './plugin/words.ts';
 
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
@@ -43,7 +45,8 @@ export default defineConfig(({ mode }) => {
     root: here('.'),
     base: BASE,
     logLevel: 'warn',
-    plugins: [pages()],
+    // The preview cards show the words of every page.
+    plugins: scenes ? [pages(), pagePolicy()] : [pages(), pagePolicy(), fewerWords()],
     resolve: { alias: scenes ? [{ find: /^\.\/live\.ts$/, replacement: here('scenes/live.ts') }] : [] },
     build: {
       outDir: here(scenes ? 'scenes/dist' : 'dist'),

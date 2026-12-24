@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { unmet } from '../src/detectors/requirements.ts';
 import {
+  type Control,
   type Dossier,
   evidenceOf,
   type Journey,
@@ -11,7 +12,19 @@ import {
   type RequirementId,
   THRESHOLDS,
 } from '../src/index.ts';
-import { journeyOf, offer, planOf, productTimer, purchaseWith, reading, total } from './detectors/helpers.ts';
+import {
+  action,
+  control,
+  dialog,
+  journeyOf,
+  notice,
+  offer,
+  planOf,
+  productTimer,
+  purchaseWith,
+  reading,
+  total,
+} from './detectors/helpers.ts';
 import { demoJourney, makeJourney, makeObservation, rupees } from './fixtures/index.ts';
 
 const missing = (dossier: Partial<Dossier>) => unmet(REQUIREMENTS, evidenceOf({ answers: [], ...dossier }));
@@ -27,8 +40,10 @@ test('a whole purchase meets everything a purchase can meet', () => {
   expect(check(demoJourney())).toEqual(NEVER_FROM_A_PURCHASE);
 });
 
-test('nothing recorded meets nothing, except that no timer was seen', () => {
-  expect(missing({})).toEqual(REQUIREMENTS.filter((requirement) => requirement !== 'timer-tried-twice'));
+test('nothing recorded meets nothing, except what asks about something that was seen', () => {
+  // Whether a journey ended is only asked of one that was recorded.
+  const met = ['timer-tried-twice', 'subscribe-ended', 'cancel-ended'];
+  expect(missing({})).toEqual(REQUIREMENTS.filter((requirement) => !met.includes(requirement)));
   expect(check(makeJourney([]))).toContain('recording-whole');
 });
 
@@ -57,6 +72,14 @@ describe('a collector that did not finish is a missing observation', () => {
     }));
     expect(alsoMissing(editStep(demoJourney(), 2, { notices }))).toEqual(['recording-whole']);
   });
+});
+
+test('a request that was closed more often than it was seen came back while nobody looked', () => {
+  const no = (id: string) => action(id, 'dismiss', 'No thanks');
+  const asked = editStep(demoJourney(), 1, { dialogs: [dialog('o2.d1', 'offer', 'Our letter?')] });
+  expect(alsoMissing(editStep(asked, 2, { actions: [no('o3.a1')] }))).toEqual([]);
+  expect(alsoMissing(editStep(asked, 2, { actions: [no('o3.a1'), no('o3.a2')] }))).toEqual(['dialogs-read']);
+  expect(alsoMissing(editStep(demoJourney(), 2, { actions: [no('o3.a1')] }))).toEqual(['dialogs-read']);
 });
 
 describe('a recording is whole only when nothing is missing', () => {
@@ -168,6 +191,15 @@ describe('a timer has been tested when a second visit settled it', () => {
     const other = [first, second].map((one, index) => ({ ...one, id: `t${index + 3}`, timer: 'reserved for' }));
     expect(alsoMissing({ ...purchase, timerReadings: [first, second, ...other] })).toEqual([]);
   });
+  test('two clocks under one name are never settled, and one clock drawn twice is', () => {
+    const beside = (remainingMs: number) => {
+      const twin = { ...productTimer, id: 'o1.t2', remainingMs };
+      const timers = [productTimer, twin];
+      return alsoMissing(purchaseWith({ product: { offer, timers } }, { timerReadings: [first, second] }));
+    };
+    expect(beside(productTimer.remainingMs + 90_000)).toEqual(['timer-tried-twice']);
+    expect(beside(productTimer.remainingMs + 1000)).toEqual([]);
+  });
 });
 
 test('a subscription and a cancellation have to reach the page they are about', () => {
@@ -182,4 +214,27 @@ test('a subscription and a cancellation have to reach the page they are about', 
   expect(missing({ subscribe: lost('subscribe'), cancel: lost('cancel') })).toEqual(
     expect.arrayContaining(['subscribe-recorded', 'cancel-recorded']),
   );
+});
+
+describe('a plan has to be followed to where it begins or ends', () => {
+  const ended = (cancel: Parameters<typeof planOf>[1]) =>
+    !missing({ cancel: planOf('cancel', cancel) }).includes('cancel-ended');
+  const joined = (subscribe: Parameters<typeof planOf>[1]) =>
+    !missing({ subscribe: planOf('subscribe', subscribe) }).includes('subscribe-ended');
+  const button = (kind: Control['kind'], text: string) => ({ controls: [control('o1.c1', kind, text)] });
+
+  test('a button that leaves is not yet the end, because nobody saw what comes after it', () => {
+    expect(ended([{ stage: 'cancel', ...button('next', 'Cancel membership') }])).toBe(false);
+    expect(ended([{ stage: 'cancel' }, { stage: 'done' }])).toBe(true);
+  });
+  test('a page that sends the shopper to a person is as far as anybody can go', () => {
+    const help = (text: string) => [{ stage: 'account' as const, notices: [notice('o1.n1', 'cancel-help', text)] }];
+    expect(ended(help('To cancel, ring us on a working day'))).toBe(true);
+    expect(ended(help('Cancel any time'))).toBe(false);
+  });
+  test('joining goes as far as the money, or begins without any', () => {
+    expect(joined([{ stage: 'subscribe', ...button('next', 'See the plans') }])).toBe(false);
+    expect(joined([{ stage: 'subscribe', ...button('pay', 'Pay and join') }])).toBe(true);
+    expect(joined([{ stage: 'subscribe' }, { stage: 'done' }])).toBe(true);
+  });
 });

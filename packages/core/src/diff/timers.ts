@@ -1,6 +1,6 @@
-import { type Change, type Dossier, refIn } from '../contract/index.ts';
+import { type Change, type Dossier, journeysOf, refIn } from '../contract/index.ts';
 import { plain } from '../ledger/words.ts';
-import { firstOf, journeysOf, observationsOf } from './journeys.ts';
+import { firstOf, observationsOf } from './journeys.ts';
 
 /** Countdowns show whole seconds, some whole minutes, and pages take time to load. */
 const SLACK_MS = 60_000;

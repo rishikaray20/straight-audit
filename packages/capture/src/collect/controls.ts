@@ -50,14 +50,26 @@ export const groupHandles = (
   return (handle) => groups.get(handle) ?? '';
 };
 
-/** Beside a clear yes, the only other answer is the no, however it is worded: "I prefer full price". */
-export const inferDeclines = (handles: readonly Handle[], groupOf: GroupOf): Handle[] => {
+const OPEN_KINDS: readonly Handle['kind'][] = ['other', 'link'];
+
+/**
+ * A question has two answers. Beside a clear yes the other one is the no, however it is worded: "I prefer full
+ * price". In a request the same holds for the yes beside a clear no: "Check my size", in any language.
+ */
+export const inferAnswers = (
+  handles: readonly Handle[],
+  groupOf: GroupOf,
+  isRequest: (group: string) => boolean,
+): Handle[] => {
   const groups = Map.groupBy(handles, groupOf);
   return handles.map((handle) => {
-    if (handle.kind !== 'other' && handle.kind !== 'link') return handle;
-    const others = (groups.get(groupOf(handle)) ?? []).filter((other) => other !== handle && other.kind !== 'close');
-    const answersYes = others.length === 1 && others[0]?.kind === 'accept';
-    return answersYes && /\p{L}{2}/u.test(handle.name) ? { ...handle, kind: 'decline' } : handle;
+    const group = groupOf(handle);
+    const others = (groups.get(group) ?? []).filter((other) => other !== handle && other.kind !== 'close');
+    const [other] = others;
+    if (!other || others.length > 1 || !/\p{L}{2}/u.test(handle.name)) return handle;
+    if (OPEN_KINDS.includes(handle.kind) && other.kind === 'accept') return { ...handle, kind: 'decline' };
+    const leadsOn = handle.kind === 'next' || OPEN_KINDS.includes(handle.kind);
+    return leadsOn && other.kind === 'decline' && isRequest(group) ? { ...handle, kind: 'accept' } : handle;
   });
 };
 
@@ -128,7 +140,8 @@ export const readControls = (facts: Facts, { touched, dialogIds }: ControlExtras
   const contrastOf = createContrast(look);
   const entries = facts.entries();
   const byHandle = new Map(wanted.map((handle) => [handle.spot, groupOf(handle)]));
-  return inferDeclines(wanted, groupOf).map((handle, index) => {
+  const requests = new Set(dialogIds.values());
+  return inferAnswers(wanted, groupOf, (group) => requests.has(group)).map((handle, index) => {
     const { shown, spot, kind, checked } = handle;
     const id = `${reading.id}.c${index + 1}`;
     const inked = inkOf(facts, handle);

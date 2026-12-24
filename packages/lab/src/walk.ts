@@ -73,7 +73,7 @@ const popupSteps = (shop: Shop, stops: readonly Stop[], index: number): LabStep[
     const accepts = popup.shopper === 'accepts';
     if (popup.shopper === 'ignores') return [];
     const css = `#${popup.name} [name="${accepts ? 'yes' : 'no'}"]`;
-    const target = control('button', accepts ? popup.accept : popup.decline, css);
+    const target = { ...control('button', accepts ? popup.accept : popup.decline, css), ...popup.target };
     const answer: LabStep = accepts ? { do: 'click', target } : { do: 'dismiss', target };
     const open = popup.opener === undefined ? [] : [press(popup.opener, `#${popup.name}-link`)];
     return Array.from({ length: openings(shop, popup, stops, index) }).flatMap(() => [...open, answer]);

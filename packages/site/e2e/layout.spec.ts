@@ -63,12 +63,13 @@ const clipped = (page: Page, selector: string) =>
 /** Rows and script names on the lifted sheets that something else is lying over, or that are out of sight. */
 const coveredOnSheets = (page: Page) =>
   page.evaluate(() => {
-    const reach = document.createElement('style');
+    // The policy of the page refuses a style element, and lets a sheet made by a program through.
+    const reach = new CSSStyleSheet();
     // Only what is painted counts. The boxes the sheets hang in are as large as the whole page.
-    reach.textContent = `
+    reach.replaceSync(`
       .world :is(.kapas, .sheet-paper), .world :is(.kapas, .sheet-paper) * { pointer-events: auto !important }
-      .cords, .labels, .apart-lede { visibility: hidden !important }`;
-    document.head.append(reach);
+      .cords, .labels, .apart-lede { visibility: hidden !important }`);
+    document.adoptedStyleSheets.push(reach);
     const covered = [...document.querySelectorAll('.sheet')].flatMap((sheet) =>
       [...sheet.querySelectorAll('.sheet-row b, .sheet-paper > *, .kapas-row:not([data-lifted]) dd')]
         .filter((element) => {
@@ -78,7 +79,7 @@ const coveredOnSheets = (page: Page) =>
         })
         .map((element) => element.textContent),
     );
-    reach.remove();
+    document.adoptedStyleSheets.pop();
     return covered;
   });
 

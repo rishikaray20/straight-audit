@@ -108,6 +108,18 @@ test.describe('shared files', () => {
       expect(existsSync(`${DIST}${src.slice(BASE.length)}`), src).toBe(true);
   });
 
+  test('every page may load only its own files, and says so before it loads any', () => {
+    for (const file of [...PAGES.map((page) => page.file), 'shop/index.html']) {
+      const html = read(file);
+      const at = html.indexOf('http-equiv="Content-Security-Policy"');
+      expect(at, file).toBeGreaterThan(0);
+      expect(html.search(/<(?:script|link|style|title)\b/), file).toBeGreaterThan(at);
+      const [, policy = ''] = /Content-Security-Policy" content="([^"]*)"/.exec(html) ?? [];
+      expect(policy, file).toContain("default-src 'none'; script-src 'self'; style-src 'self';");
+      expect(policy, file).not.toMatch(/https?:|\*|unsafe-eval/);
+    }
+  });
+
   test('the first page describes the program, and claims no ratings', () => {
     const json = read('index.html').match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
     const about = JSON.parse(json ?? '{}');

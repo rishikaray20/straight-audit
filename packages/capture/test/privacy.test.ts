@@ -68,13 +68,36 @@ test.each([
   '<div><h3>Delivery address</h3><p>Asha Rao</p><p>12 MG Road, Asha Nagar</p><button>Change</button></div>',
   '<div><p>Name</p><p>Asha Rao</p></div>',
   '<p>Hi, Asha</p>',
+  '<p>Hi Asha, your kurta is waiting for you</p>',
+  '<title>Hi Asha, your bag</title>',
+  '<button aria-label="Deliver to Asha Rao, 12 MG Road">Change</button>',
+  '<div><h3>Delivery address</h3><h4>Asha Rao</h4><p>12 MG Road, Asha Nagar</p></div>',
+  '<div><p>Delivery address</p><h3>Asha Rao</h3><p>12 MG Road</p></div>',
+  '<div><h2>Select a delivery address</h2><label><input type=radio name=a> Asha Rao, 12 MG Road</label></div>',
+  '<div><h2>Where should we deliver?</h2><p>Asha Rao</p><p>12 MG Road</p></div>',
+  '<p>Bengaluru 560038</p>',
+  '<p>PIN code: 560 038</p>',
   '<p>OTP sent to <b>+91 91234 56780</b></p>',
   '<p>Paid with asha@okbank</p>',
   '<p>Card **** **** **** 4321</p>',
 ])('on the page after the form, what announces a person hides them: %s', (html) => {
   const seen = JSON.stringify(read(`<h1>Payment</h1>${html}<p>Total ₹1,299</p>`, { path: '/checkout/payment' }));
-  expect(seen).not.toMatch(/asha|mg road|91234|56780|4321/i);
+  expect(seen).not.toMatch(/asha|mg road|91234|56780|4321|560 ?038/i);
   expect(seen).toContain('129900');
+});
+
+test('the part after an address, a button that changes it, and a price in lakhs are read as before', () => {
+  const page = read(
+    `<h1>Your order</h1><div><p>Delivery address</p><p>Asha Rao</p><h3>Your bag</h3><p>Silk saree ₹1,29,900</p></div>
+     <div><button>Change address</button><p>Total</p><p>₹129900</p></div><p>Tax included Rs. 129900</p>`,
+    { path: '/checkout' },
+  );
+  expect(JSON.stringify(page)).not.toMatch(/asha/i);
+  expect(page.rows.map(({ label, amount }) => [label, amount / 100])).toEqual([
+    ['Silk saree', 129900],
+    ['Total', 129900],
+    ['Tax included', 129900],
+  ]);
 });
 
 test('an address that carries a name or a number loses it', () => {
@@ -139,6 +162,105 @@ test('areas are cut to the screen, and with too many of them everything is cover
   expect(privateAreas(page.doc, new Set())).toEqual([{ x: 0, y: 0, w: expect.any(Number), h: expect.any(Number) }]);
   const all = privateAreas(page.doc, new Set(['Asha']));
   expect(all).toEqual([{ x: 0, y: 0, w: page.doc.documentElement.clientWidth, h: 700 }]);
+});
+
+const field =
+  '<input id=field value="Meenakshi" style="position:absolute;left:100px;top:100px;width:300px;height:40px">';
+const sheet = (style: string, inside = '') =>
+  `<div id=sheet style="position:fixed;left:300px;top:0;width:300px;height:400px;background:#fff;${style}">${inside}</div>`;
+/** Where the field is under the sheet, and where it is not. */
+const isCovered = (areas: readonly Rect[], x: number) =>
+  areas.some((area) => area.x <= x && x < area.x + area.w && area.y <= 120 && 120 < area.y + area.h);
+
+test('a field is covered up to the edge of a solid drawer that lies over it, and the drawer is left alone', () => {
+  const areas = privateAreas(openPage(`${field}${sheet('z-index:5')}`).doc, typed);
+  expect([90, 98, 200, 299].map((x) => isCovered(areas, x))).toEqual([false, true, true, true]);
+  expect([300, 350, 399].map((x) => isCovered(areas, x))).toEqual([false, false, false]);
+});
+
+test('a drawer under a dimmed page still hides the field, and so does an echo of a name under a pop-up', () => {
+  const dimmed = '<div style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9"></div>';
+  expect(isCovered(privateAreas(openPage(`${field}${sheet('z-index:5')}${dimmed}`).doc, typed), 350)).toBe(false);
+  const echo = '<p style="position:absolute;left:310px;top:110px;margin:0">Meenakshi</p>';
+  expect(isCovered(privateAreas(openPage(`${echo}${sheet('z-index:5')}`).doc, typed), 320)).toBe(false);
+  expect(isCovered(privateAreas(openPage(echo).doc, typed), 320)).toBe(true);
+});
+
+test.each([
+  ['is see-through', 'background:rgba(255,255,255,.95)'],
+  ['has no ground', 'background:none'],
+  ['is a picture', 'background:url(data:,)'],
+  ['is fading in', 'opacity:.9'],
+  ['lets light through', 'filter:opacity(50%)'],
+  ['is mixed with the page', 'mix-blend-mode:multiply'],
+  ['is cut into a shape', 'clip-path:circle(50%)'],
+  ['is masked', 'mask-image:linear-gradient(#000,transparent)'],
+  ['is turned', 'transform:rotate(3deg)'],
+  ['is turned in the new way', 'rotate:3deg'],
+  ['is round', 'border-radius:50%'],
+  ['paints only its words', 'background-clip:text'],
+  ['lies below the field', 'z-index:-1'],
+  ['is part of the page', 'position:relative;z-index:auto;margin-left:300px;left:0'],
+  ['is masked by a picture', '-webkit-mask-box-image:linear-gradient(transparent,transparent)'],
+])('a field stays covered under a sheet that %s', (_, style) => {
+  expect(isCovered(privateAreas(openPage(`${field}${sheet(style)}`).doc, typed), 350)).toBe(true);
+});
+
+test('a field stays covered when it is in the sheet, and when it does not say where it lies', () => {
+  const inside = sheet('z-index:5', field.replace('left:100px', 'left:10px'));
+  expect(isCovered(privateAreas(openPage(inside).doc, typed), 350)).toBe(true);
+  const below = field.replace('left:100px', 'left:10px;z-index:-1');
+  expect(isCovered(privateAreas(openPage(sheet('z-index:5', below)).doc, typed), 350)).toBe(true);
+  const silent = field.replace('left:100px', 'left:100px;z-index:9;pointer-events:none');
+  expect(isCovered(privateAreas(openPage(`${silent}${sheet('z-index:5')}`).doc, typed), 350)).toBe(true);
+});
+
+test('typed words on a ground of their own, and a sheet of several lines, hide nothing', () => {
+  const box = 'position:absolute;left:100px;top:100px;width:300px;height:40px';
+  const own = `<div id=field contenteditable=true style="${box}"><span style="position:relative;z-index:1;background:#fff;display:block">Meenakshi</span></div>`;
+  expect(isCovered(privateAreas(openPage(own).doc, typed), 200)).toBe(true);
+  const lines = `<div style="position:absolute;left:100px;top:80px;width:300px;font:16px/40px serif"><span style="position:relative;z-index:5;background:#fff">${'words and '.repeat(20)}</span></div>`;
+  expect(isCovered(privateAreas(openPage(`${field}${lines}`).doc, typed), 200)).toBe(true);
+});
+
+test('a field with a reflection covers the whole picture, because the reflection may be anywhere', () => {
+  const mirrored = field.replace('style="', 'style="-webkit-box-reflect:below 40px;');
+  const [area] = privateAreas(openPage(mirrored).doc, typed);
+  expect(area).toMatchObject({ x: 0, y: 0, h: 700 });
+});
+
+test('a picture written into the page is no words to search', () => {
+  const page = openPage(`<img alt="Kurta" width=40 height=40 src="data:image/svg+xml,${'x'.repeat(2_000_000)}">`);
+  const started = performance.now();
+  expect(privateAreas(page.doc, typed)).toEqual([]);
+  expect(performance.now() - started).toBeLessThan(500);
+});
+
+test('words that a style sheet prints stay covered, because they may stand outside their box', () => {
+  const printed =
+    '<style>#p::after{content:attr(data-who);position:absolute;left:0;z-index:9;pointer-events:none}</style><p id=p data-who="Meenakshi" style="position:absolute;left:310px;top:110px;width:80px;height:20px;margin:0"></p>';
+  expect(isCovered(privateAreas(openPage(`${printed}${sheet('z-index:5')}`).doc, typed), 350)).toBe(true);
+});
+
+test('the round corner of a sheet hides nothing', () => {
+  const corner = sheet('z-index:5;top:110px;border-radius:20px');
+  const areas = privateAreas(openPage(`${field}${corner}`).doc, typed);
+  expect(isCovered(areas, 305)).toBe(true);
+  expect(isCovered(areas, 350)).toBe(false);
+});
+
+test('after an address, the ways to pay are read again, and a saved address among choices is not', () => {
+  const pay = (name: string) => `<label><input type=radio name=pay> ${name}</label>`;
+  const page = read(
+    `<h1>Payment</h1><div><p>Deliver to</p><p>Asha Rao</p><p>12 MG Road</p>
+     <p>Choose how to pay</p>${['UPI', 'Credit or debit card', 'Cash on delivery'].map(pay).join('')}</div><p>Total ₹1,299</p>`,
+  );
+  expect(page.controls.map(({ text }) => text)).toEqual(['UPI', 'Credit or debit card', 'Cash on delivery']);
+  expect(JSON.stringify(page)).not.toMatch(/asha|mg road/i);
+  const saved = read(
+    `<div><p>Deliver to</p>${['Asha Rao, 12 MG Road', 'Payal Rao, 9 Card Lane'].map(pay).join('')}</div>`,
+  );
+  expect(JSON.stringify(saved)).not.toMatch(/asha|payal|lane/i);
 });
 
 const picture = async (w: number, h: number): Promise<Blob> => {

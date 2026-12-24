@@ -13,15 +13,18 @@ type Asks = Dialog['asks'];
 
 // The first match wins. An app offer often mentions a discount, and a sign-up form often mentions both.
 const ASKS: readonly (readonly [Asks, RegExp])[] = [
-  ['cookies', /\bcookies?\b|\btracking\b|\bprivacy preferences\b/iu],
-  ['notifications', /\bnotifications?\b|\b(?:alerts?|updates) on (?:your )?(?:phone|browser|desktop)\b/iu],
+  ['cookies', /\bcookies?\b|\btracking\b|\bprivacy preferences\b|\u0915\u0941\u0915\u0940/iu],
+  [
+    'notifications',
+    /\bnotifications?\b|\b(?:alerts?|updates) on (?:your )?(?:phone|browser|desktop)\b|\u0928\u094b\u091f\u093f\u092b/iu,
+  ],
   [
     'app',
-    /\b(?:install|download|get|open|use|try|switch to|continue (?:in|on))\b.{0,40}\bapp\b|\bapp (?:only|store|exclusive)\b|\bplay ?store\b|\bapp (?:pe|par|mein)\b/iu,
+    /\b(?:install|download|get|open|use|try|switch to|continue (?:in|on))\b.{0,40}\bapp\b|\bapp (?:only|store|exclusive)\b|\bplay ?store\b|\bapp (?:is|pe|par|mein)\b|\b(?:in|on|with) (?:our|the) app\b|(?<!\p{L})\u0910\u092a(?![\p{L}\p{M}])/iu,
   ],
   [
     'signup',
-    /\bsign ?up\b|\bcreate (?:an |your )?account\b|\bregister\b|\bsubscribe\b|\bnewsletter\b|\bmailing list\b|\bjoin (?:us|the|our|now|free)\b|\bbecome a member\b|\bwhats ?app updates\b/iu,
+    /\bsign ?up\b|\bcreate (?:an |your )?account\b|\bregister\b|\bsubscribe\b|\bnewsletter\b|\bmailing list\b|\bjoin (?:us|the|our|now|free)\b|\bbecome a member\b|\bwhats ?app updates\b|\bwhats ?app\b.{0,60}\b(?:messages?|offers?|news|prints?|deals?)\b|\b(?:on|par) whats ?app\b|whats ?app \u092a\u0930|\u0938\u093e\u0907\u0928 ?\u0905\u092a|\u0938\u0926\u0938\u094d\u092f \u092c\u0928\u0947|\u0916\u093e\u0924\u093e \u092c\u0928\u093e|\u091c\u0941\u0921\u093c?\u0947\u0902/iu,
   ],
   [
     'login',
@@ -33,7 +36,7 @@ const ASKS: readonly (readonly [Asks, RegExp])[] = [
   ],
   [
     'offer',
-    /\b(?:offer|discount|coupon|% ?off|\boff\b|deal|sale|spin|win|save|unlock|reward|cashback|free)\b|\u20b9/iu,
+    /\b(?:offer|discount|coupon|% ?off|\boff\b|deal|sale|spin|win|save|unlock|reward|cashback|free)\b|\u20b9|\u0911\u092b\u093c?\u0930|\u091b\u0942\u091f|\u0915\u0942\u092a\u0928/iu,
   ],
 ];
 
@@ -83,9 +86,28 @@ export const findDialogs = (facts: Facts): OpenDialog[] => {
 
 /** Not every box on the page is a request: a size guide has no answer to give, and a menu only leads on. */
 const isAsking = (facts: Facts, { element, blocking }: Overlay): boolean =>
-  blocking &&
-  element.querySelector('nav') === null &&
-  facts.handles().some(({ kind, spot }) => /accept|decline|next/.test(kind) && encloses(element, spot.element));
+  blocking && element.querySelector('nav') === null && hasAnswers(facts, element);
+
+/**
+ * A yes or a no by its words. Where the words are not known, a question with two answers, or a box that can only be
+ * left by pressing what it wants.
+ */
+const hasAnswers = (facts: Facts, element: Element): boolean => {
+  const kinds = facts
+    .handles()
+    .filter(({ spot }) => encloses(element, spot.element))
+    .map(({ kind }) => kind);
+  if (kinds.some((kind) => /accept|decline|next/.test(kind))) return true;
+  const unclear = kinds.filter((kind) => kind === 'other');
+  return kinds.includes('close')
+    ? unclear.length === 2 && facts.reading.lines.some(isQuestionIn(element))
+    : unclear.length > 0;
+};
+
+const isQuestionIn =
+  (element: Element) =>
+  ({ runs: [first], text }: Reading['lines'][number]) =>
+    /\?\s*$/.test(text) && first !== undefined && encloses(element, first.node);
 
 export const readDialogs = (facts: Facts, open: readonly OpenDialog[], controls: readonly ReadControl[]): Dialog[] =>
   open.map(({ overlay, id, text, asks }) => {

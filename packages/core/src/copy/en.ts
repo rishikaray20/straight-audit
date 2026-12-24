@@ -46,6 +46,7 @@ export const en = {
   'verdict.straight': 'Straight',
   'verdict.loose-end': 'Loose end',
   'verdict.loose-ends': 'Loose ends',
+  'verdict.count': '{count} of {total}',
   'verdict.found.means': 'Seen, measured, and there to check in the evidence.',
   'verdict.needs-eyes.means': 'Something was seen. A person has to judge it.',
   'verdict.straight.means': 'Nothing found for this on this journey.',
@@ -86,6 +87,8 @@ export const en = {
 
   // Findings
   'finding.drip.fee': '{amount} {label}, first shown at {step}.',
+  'finding.drip.unnamed': '{amount} joined the bill at {step}. Its name does not say what it is for.',
+  'finding.drip.unnamed.check': 'Find the line in the bill. Would a shopper know what it pays for?',
   'finding.drip.fee.check': 'Open the product page and the bag. Look for {label} and its amount before {step}.',
   'finding.drip.notice': '{label}, {amount}. An earlier step said it was coming but not how much.',
   'finding.drip.notice.check': 'Read the note at the earlier step. Decide if a shopper could have known the amount.',
@@ -115,6 +118,9 @@ export const en = {
   'finding.urgency.zero': 'The timer reached zero and nothing changed.',
   'finding.urgency.zero.check':
     'Wait for the timer to end and compare the price. We moved the browser clock, not the server clock, so a price set by the server may still change.',
+  'finding.urgency.again': 'The timer reached zero and started again at {shown}.',
+  'finding.urgency.again.check':
+    'Stay on the page until the timer runs out, or move the clock of your computer past the end, and watch it.',
   'finding.urgency.gone': 'The timer reached zero and went away. No change in the price was seen.',
   'finding.urgency.claim': 'The page says \u201c{claim}\u201d. Do you hold records for this?',
   'finding.urgency.claim.check': 'Compare the claim with your stock or visitor records for that day.',
@@ -194,9 +200,12 @@ export const en = {
   'missing.timers-read': 'The timers on one step could not be read.',
   'missing.timer-tried-twice': 'Record a second visit, or run the timer experiment, to test this timer.',
   'missing.frames-readable':
-    'The checkout runs inside another company\u2019s frame. Allow it, or those steps stay loose.',
+    'A large part of a page could not be read, such as another company\u2019s frame. Allow the frame, or those steps stay loose.',
   'missing.subscribe-recorded': 'Record a subscription to test this.',
+  'missing.subscribe-ended':
+    'The recording of the subscription stops too early. Go on until the page asks for payment.',
   'missing.cancel-recorded': 'Record a cancellation to test this.',
+  'missing.cancel-ended': 'The recording does not show the plan ending. Go on until a page says it has ended.',
   'missing.person-needed': 'No recording can settle this. Answer the question instead.',
 
   // The pack file
@@ -238,6 +247,7 @@ export const en = {
   'thread.added.one': 'One script did it.',
   'thread.added.many': '{count} scripts did it.',
   'thread.nothing': 'Nothing was added after the product page.',
+  'thread.expected': 'The price grew only by what was chosen or already shown.',
   'thread.asTable': 'Show as a table',
   'thread.asThread': 'Show the thread',
   'thread.steps': 'Steps of the journey',
@@ -368,7 +378,7 @@ export const en = {
   'report.checked.bad.one': 'This file has been changed. One place differs.',
   'report.checked.cannot': 'This browser cannot do the check. Use the command line tool instead.',
   'report.checking': 'Checking',
-  'problem.unreadable': 'The data cannot be read.',
+  'problem.unreadable': 'The data cannot be read, or the file holds more than a report.',
   'problem.not-canonical': 'The data is not written the way it was sealed.',
   'problem.wrong-order': 'Out of order: {at}.',
   'problem.payload-changed': 'Changed: {at}.',
@@ -377,6 +387,7 @@ export const en = {
   'problem.picture-changed': 'Picture changed: {at}.',
   'problem.picture-missing': 'Picture missing: {at}.',
   'problem.findings-differ': 'Testing the records again gives different findings.',
+  'problem.page-changed': 'The page around the records is not the one this version makes.',
   'report.seal': 'Seal',
   'report.seal.means':
     'This is the last link of a chain through every record above. It shows later edits only if you keep a copy of it somewhere else, such as your project history.',
@@ -414,6 +425,75 @@ export const en = {
   'report.answer.save': 'Keep this answer',
   'report.hidden': '{count} smaller labels are hidden here. The table and the list below have all of them.',
   'report.hidden.one': 'One smaller label is hidden here. The table and the list below have it.',
+
+  // Command line
+  'cli.usage': 'Use it like this:',
+  'cli.unknownCommand': 'There is no command called {name}.',
+  'cli.noCommand': 'Say what to do.',
+  'cli.badOption': 'This command does not know {name}, or a value is missing after it.',
+  'cli.needsOption': '{name} is missing.',
+  'cli.files.none': 'This command takes no file.',
+  'cli.files.one': 'This command takes one pack file.',
+  'cli.files.two': 'This command takes two pack files, the earlier one first.',
+  'cli.badPort': 'A port is a number from 0 to 65535.',
+  'cli.noFile': '{file} cannot be read.',
+  'cli.noFile.write': '{file} cannot be written.',
+  'cli.badFile': '{file} cannot be used: {why}.',
+  'cli.notJson': 'it is not JSON',
+  'cli.twoOfAKind': 'it holds a second journey for {purpose}, and one of each is the most',
+  'cli.notListed': 'its shop, {host}, is not in the list of hosts in the config',
+  'cli.noPack': '{file} is not a pack file.',
+  'cli.packChanged': '{file} has been changed since it was sealed, so it is not compared.',
+  'cli.missingPart': '{file} is missing. Run make build first.',
+  'cli.noBrowser': 'The browser did not start. Install it with: npx playwright install chromium',
+  'cli.lab.missing':
+    'The practice shop is part of the project repository and is not here. Clone the repository to use it.',
+  'cli.lab.failed': 'The practice shop did not start. The port may be in use.',
+  'cli.lab.open': 'The practice shop is open at {url}. Press Ctrl and C to close it.',
+
+  // A replay, on the command line and in the Action
+  'replay.title': 'Straight Audit replayed {site}',
+  'replay.journey': '{journey}: {done} of {steps} steps played.',
+  'replay.new': 'New since the last pack',
+  'replay.new.first': 'Found',
+  'replay.look': 'Needs your eyes',
+  'replay.known': 'Found last time too',
+  'replay.changes': 'Changed since the last pack',
+  'replay.loose': 'Loose ends',
+  'replay.straight': 'Straight',
+  'replay.none': 'None.',
+  'replay.step': 'step {step}',
+  'replay.step.named': 'step {step}, {name}',
+  'replay.stopped.not-found':
+    'The replay stopped at {step}. It is not on the page any more, or more than one thing fits. Nothing was tried in its place. Record the journey again.',
+  'replay.stopped.pays':
+    'The replay stopped at {step}. \u201c{what}\u201d would pay or place an order, and the replay never does that.',
+  'replay.stopped.host': 'The replay stopped at {step}. It led to {what}, which is not in the list of hosts.',
+  'replay.stopped.phone-code':
+    'The replay stopped at {step}. A phone code is asked for here, and only a person may enter one.',
+  'replay.stopped.no-answer': 'The replay stopped at {step}. The page did not answer.',
+  'replay.stopped.too-long': 'The replay stopped at {step}. A pack holds {what} steps at the most.',
+  'replay.byHand': '{stage} was last recorded by hand on {day}.',
+  'replay.timers':
+    'Each page with a timer was opened again by a new visitor whose browser clock was set later, reloaded, opened with the browser clock 6 hours ahead, and watched until the browser clock was past the end of the timer.',
+  'replay.timers.server':
+    'Moving the browser clock does not move the clock of your server. A price that your server sets may still change when the time really comes.',
+  'replay.timers.earlier': 'Readings from earlier packs were compared too: {count}.',
+  'replay.saved': 'The pack is in {file}.',
+  'replay.seal': 'Seal: {seal}',
+  'verify.ok': 'Nothing in {file} has changed since it was sealed.',
+  'verify.otherVersion':
+    'The records in {file} have not changed since they were sealed. The page that draws them was made by version {version} and was not checked.',
+  'diff.none': 'Nothing changed.',
+
+  // The Action
+  'action.seal.stored': 'The seal was added to {file} on the branch {branch}.',
+  'action.seal.meaning':
+    'The seal shows later edits to the pack only if it is kept somewhere else. The Action keeps it in your project history when you ask for that.',
+  'action.seal.refused':
+    'The seal could not be stored. Give the job the permission contents: write, and check out a branch.',
+  'action.unfinished': 'The replay did not reach the end, so some patterns were not tested.',
+  'action.setup': 'The audit could not start.',
 
   // The program inside a pack file
   'viewer.unreadable.title': 'This book cannot be opened.',

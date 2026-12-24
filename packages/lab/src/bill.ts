@@ -39,13 +39,14 @@ export const priceNow = ({ shop, now, opened }: Scene) => {
 const clicked = (scene: Scene): Line => {
   const { shop, visit } = scene;
   const unit = shop.inBag?.price ?? priceNow(scene);
-  return {
+  const line = {
     title: shop.inBag?.title ?? titleOf(shop),
     variant: shop.inBag?.variant ?? `${visit.colour}, ${visit.size}`,
     quantity: visit.quantity,
     amount: unit * visit.quantity,
     mrp: Math.max(unit, shop.product.mrp) * visit.quantity,
   };
+  return shop.inBag?.line?.(scene, line) ?? line;
 };
 
 export const linesOf = (scene: Scene): Line[] => [

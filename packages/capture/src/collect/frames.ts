@@ -1,7 +1,6 @@
 // Frames, and whether they could be read. A checkout step inside one that could not is a loose end.
-import { type FrameNote, LIST_LIMIT, type Rect } from '@straight-audit/core';
+import { type FrameNote, LIST_LIMIT, shareOfWindow } from '@straight-audit/core';
 import { attributeOf, tagOf } from '../page/dom.ts';
-import type { Look } from '../page/look.ts';
 import { cut } from '../page/text.ts';
 import { readableDocument, type Spot } from '../page/walk.ts';
 import { isSpotSeen, type Reading } from './reading.ts';
@@ -18,14 +17,9 @@ const siteOf = ({ element, scene }: Spot): string => {
 export const isReadableFrame = ({ element }: Spot): boolean =>
   tagOf(element) === 'iframe' && Boolean(readableDocument(element as HTMLIFrameElement)?.documentElement);
 
-const shareInView = ({ x, y, w, h }: Rect, { view }: Look): number => {
-  const across = Math.max(0, Math.min(x + w, view.w) - Math.max(x, 0));
-  const down = Math.max(0, Math.min(y + h, view.h) - Math.max(y, 0));
-  return Math.round((100 * across * down) / Math.max(1, view.w * view.h));
-};
-
+/** A closed part of the page is noted beside the frames: what is in it was not read either. */
 export const readFrames = (reading: Reading): FrameNote[] =>
-  reading.page.spots.frame
+  [...reading.page.spots.frame, ...reading.page.closed]
     .filter((spot) => isSpotSeen(reading, spot))
     .slice(0, LIST_LIMIT)
     .map((spot) => {
@@ -33,7 +27,7 @@ export const readFrames = (reading: Reading): FrameNote[] =>
       return {
         origin: cut(siteOf(spot), 200),
         rect,
-        covers: shareInView(rect, reading.look),
+        covers: shareOfWindow(rect, reading.look.view),
         readable: isReadableFrame(spot),
       };
     });

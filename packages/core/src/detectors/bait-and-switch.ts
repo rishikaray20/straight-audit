@@ -1,4 +1,4 @@
-import type { Evidence } from '../contract/index.ts';
+import type { Evidence, Measure, Paise } from '../contract/index.ts';
 import { type Draft, defineDetector, firstOfEach, quote, WHOLE_PURCHASE } from './define.ts';
 import { measure } from './measures.ts';
 import {
@@ -7,15 +7,27 @@ import {
   isMultiple,
   type Line,
   linesOf,
+  namesIn,
   type Offered,
   offersOf,
-  wordsOf,
+  wasNamed,
 } from './reading/bag.ts';
-import { compareNames, nameOf, sameThing, variantsDiffer } from './reading/names.ts';
-import { type Place, placesOf, seenIn } from './reading/places.ts';
+import {
+  compareNames,
+  type Described,
+  isLessOf,
+  mentions,
+  nameOf,
+  sameThing,
+  variantsDiffer,
+} from './reading/names.ts';
+import { hasRefused, type Wanted, wantedOf, wasPressed } from './reading/picks.ts';
+import { type Place, partAt, placesOf, seenIn, stepAt } from './reading/places.ts';
 
 interface Arrival {
   readonly offered: Offered;
+  /** The same product, in the size and colour the shopper went on to choose. */
+  readonly wanted: Wanted;
   readonly place: Place;
   readonly index: number;
   readonly lines: readonly Line[];
@@ -40,52 +52,80 @@ const arrivals = (evidence: Evidence): Arrival[] => {
     );
     const place = places[index];
     if (!place || !wasAdded(evidence, offered, index)) return [];
-    return [{ offered, place, index, lines: linesOf(evidence, place) }];
+    const wanted = wantedOf(evidence, offered, index);
+    return [{ offered, wanted, place, index, lines: linesOf(evidence, place) }];
   });
 };
 
 const pieceOf = ({ ref, at, origin }: Line) => ({ records: [ref], at, origin });
 
-const otherThing = (evidence: Evidence, { offered, lines }: Arrival): Draft[] => {
+/** What was asked for one piece, what the bag asks, and how much more that is. Nothing when it is not more. */
+const riseIn = (evidence: Evidence, { offered }: Arrival, { ref, price }: Line): Measure[] =>
+  price === undefined || price <= offered.offer.price || isMultiple(offered.offer.price, price)
+    ? []
+    : [
+        measure(evidence, 'before', 'amount', [offered.at]),
+        measure(evidence, 'after', 'amount', [ref]),
+        measure(evidence, 'rise', 'difference', [ref, offered.at]),
+      ];
+
+/** An extra that is offered on this page, or that the shopper reached for, came beside the thing and not in its place. */
+const isBeside = (evidence: Evidence, { place, index }: Arrival, { name }: Line): boolean =>
+  wasNamed(namesIn(actionsBetween(evidence, -1, index)), name) ||
+  place.observation.controls.some(
+    ({ kind, text }) => (kind === 'checkbox' || kind === 'radio') && mentions(nameOf(text), name),
+  );
+
+/** What the bill asks for a line, for all its pieces. */
+const paidFor = (evidence: Evidence, { ref, price = 0 as Paise }: Line): number => {
+  const item = partAt(evidence, 'items', ref);
+  return item ? (item.line ?? price * item.quantity) : price;
+};
+
+/** What the total asks beyond these lines. When it is the price of what was clicked, that is still in the bag. */
+const restOfBill = (evidence: Evidence, { place }: Arrival, strangers: readonly Line[]): number => {
+  const total = stepAt(evidence, place.at)?.readings[0]?.total ?? 0;
+  return total - strangers.reduce((sum, line) => sum + paidFor(evidence, line), 0);
+};
+
+const otherThing = (evidence: Evidence, arrival: Arrival): Draft[] => {
+  const { offered, wanted, lines } = arrival;
   const others = offersOf(evidence).filter(({ name }) => !sameThing(name, offered.name));
-  const strangers = lines.filter((line) => !others.some(({ name }) => sameThing(name, line.name)));
+  const strangers = lines.filter(
+    (line) => !others.some(({ name }) => sameThing(name, line.name)) && !isBeside(evidence, arrival, line),
+  );
   const [line] = strangers;
-  if (!line) return [];
-  const isClear = strangers.length === 1 && compareNames(line.name, offered.name) === 'different';
+  const rest = restOfBill(evidence, arrival, strangers);
+  if (!line || (rest > 0 && isMultiple(offered.offer.price, rest))) return [];
+  const isNamed = compareNames(line.name, offered.name) === 'different' || isLessOf(line.name, wanted);
+  // With this much more on the bill, what was clicked may be on a line that could not be read.
+  const isClear = isNamed && rest < offered.offer.price;
   return [
     {
       ...pieceOf(line),
-      strength: isClear ? 'found' : 'needs-eyes',
+      strength: strangers.length === 1 && isClear ? 'found' : 'needs-eyes',
       say: 'finding.switch.title',
       check: 'finding.switch.check',
       words: { before: quote(offered.title), after: quote(line.title) },
-      measures: [],
+      measures: riseIn(evidence, arrival, line),
       records: [line.ref, offered.at],
     },
   ];
 };
 
-/** The shopper may pick another size after the product page was recorded. */
-const wasPicked = (evidence: Evidence, { offered, index }: Arrival, line: Line) => {
-  const wanted = nameOf(line.variant ?? line.title).words;
-  return actionsBetween(evidence, offered.index, index).some(
-    (action) => action.did === 'choose' && nameOf(wordsOf(action)).words.some((word) => wanted.includes(word)),
-  );
-};
+const isOther = (wanted: Wanted, line: Line) => variantsDiffer(wanted, line) || hasRefused(wanted, line);
 
-const otherVariant = (evidence: Evidence, arrival: Arrival, line: Line): Draft[] => {
-  const { offered } = arrival;
-  if (!variantsDiffer(offered, line) || wasPicked(evidence, arrival, line)) return [];
+const fullName = ({ title, variant }: Described) => quote([title, variant].filter(Boolean).join(', '));
+
+const otherVariant = (evidence: Evidence, { offered, wanted, index }: Arrival, line: Line): Draft[] => {
+  if (!wanted.isKnown || !isOther(wanted, line) || wasPressed(evidence, offered, index, line)) return [];
   return [
     {
       ...pieceOf(line),
       strength: 'found',
       say: 'finding.switch.variant',
       check: 'finding.switch.check',
-      words: {
-        before: quote([offered.title, offered.variant].filter(Boolean).join(', ')),
-        after: quote([line.title, line.variant].filter(Boolean).join(', ')),
-      },
+      words: { before: fullName(wanted), after: fullName(line) },
       measures: [],
       records: [line.ref, offered.at],
     },
@@ -98,10 +138,11 @@ const isMarketplace = (evidence: Evidence, upTo: number) =>
   );
 
 const dearer = (evidence: Evidence, arrival: Arrival, line: Line): Draft[] => {
-  const { offered, index } = arrival;
+  const { offered, wanted, index } = arrival;
   const { price } = offered.offer;
   if (line.price === undefined || line.price <= price || isMultiple(price, line.price)) return [];
-  const isOtherSize = variantsDiffer(offered, line) && wasPicked(evidence, arrival, line);
+  // The price was read before the choice was made, and another size may cost more.
+  const isOtherSize = wanted.isChanged || wasPressed(evidence, offered, index, line);
   const isOpen = isOtherSize || isMarketplace(evidence, index);
   return [
     {
@@ -110,18 +151,18 @@ const dearer = (evidence: Evidence, arrival: Arrival, line: Line): Draft[] => {
       say: 'finding.switch.price',
       check: 'finding.switch.check',
       words: { title: quote(offered.title) },
-      measures: [measure(evidence, 'before', 'amount', [offered.at]), measure(evidence, 'after', 'amount', [line.ref])],
+      measures: riseIn(evidence, arrival, line),
       records: [line.ref, offered.at],
     },
   ];
 };
 
 const compareArrival = (evidence: Evidence, arrival: Arrival): Draft[] => {
-  const { offered, lines } = arrival;
-  const alike = lines.filter((line) => sameThing(line.name, offered.name));
+  const { offered, wanted, lines } = arrival;
+  const alike = lines.filter(({ name }) => sameThing(name, offered.name) && !isLessOf(name, wanted));
   if (alike.length === 0) return otherThing(evidence, arrival);
-  // Two lines of one product are two sizes of it. If either is what was offered, nothing was switched.
-  const line = alike.find((one) => !variantsDiffer(offered, one)) ?? alike[0];
+  // Two lines of one product are two sizes of it. If either is what was asked for, nothing was switched.
+  const line = alike.find((one) => !isOther(wanted, one)) ?? alike[0];
   return line ? [...otherVariant(evidence, arrival, line), ...dearer(evidence, arrival, line)] : [];
 };
 

@@ -269,6 +269,22 @@ describe('money in a total that no row explains', () => {
   });
 });
 
+describe('a line that the bill needs, with a name that does not say it is a charge', () => {
+  const withRow = (label: string) => ({ rows: [bagLine, { label, amount: rupees(50) }, total(1349)] });
+  test.each(['EMI interest', 'Pay later interest', ''])('is a question: "%s"', (label) => {
+    const findings = look('drip-pricing', purchaseWith({ payment: withRow(label) }));
+    expect(told(findings)).toEqual([
+      'needs-eyes: \u20b950 joined the bill at the last step. Its name does not say what it is for.',
+    ]);
+    expect(findings[0]).toMatchObject({ at: 'o4', records: ['o4.r2'] });
+  });
+  test('is none when the bag showed it already', () => {
+    const row = withRow('EMI interest');
+    expect(look('drip-pricing', purchaseWith({ address: row, payment: row }))).toHaveLength(1);
+    expect(look('drip-pricing', purchaseWith({ cart: row, address: row, payment: row }))[0]?.at).toBe('o2');
+  });
+});
+
 test('a bill that can be read in two ways is shown once, as a question', () => {
   const evidence = withLedger(purchaseWith(), PLAIN, [kurta]);
   const steps = evidence.ledger?.steps.map((step) =>

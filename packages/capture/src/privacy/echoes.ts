@@ -100,6 +100,9 @@ const SHAPES: readonly RegExp[] = [
   /(?:\+?91[\s-]?|\b0)?(?<!\d)[6-9]\d{4}[\s-]?\d{5}(?!\d)/g,
   // A card or an identity number, in groups of four.
   /\b\d{4}[ -]?\d{4}[ -]?\d{4}(?:[ -]?\d{1,7})?\b/g,
+  // A PIN code: six digits that are no part of a price or a longer number.
+  /(?<![\d,.#-]|\u20b9\s?|\brs\.?\s?|\binr\s?)[1-9]\d{5}(?![\d,.]*\d)/gi,
+  /(?<=\bpin(?:[ -]?code)?\W{0,3})[1-9]\d{2} ?\d{3}(?!\d)/gi,
   // "Card ending 1111".
   /(?<=\bending\s(?:in\s|with\s)?)\d{2,4}\b/gi,
 ];

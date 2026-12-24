@@ -30,6 +30,7 @@ export const boxLabel = (shop: Shop, box: Box): Nested[] => [
 ];
 
 export const boxTree = (scene: Scene, box: Box): El =>
+  box.draw?.(scene, box) ??
   h(
     'label',
     { class: 'option' },
@@ -49,7 +50,7 @@ export const choiceLabel = (shop: Shop, { label, amount }: { label: string; amou
   amount > 0 && [' ', price(shop.look.bagPrice, amount)],
 ];
 
-export const pickerTree = ({ shop, visit }: Scene, picker: Picker): El =>
+const radioSet = ({ shop, visit }: Scene, picker: Picker): El =>
   h(
     'fieldset',
     { class: 'picker' },
@@ -78,6 +79,8 @@ export const askSetTree = (shop: Shop, { list }: AskSet): El =>
     { class: 'fields' },
     list.map((ask) => field(shop, ask)),
   );
+
+export const pickerTree = (scene: Scene, picker: Picker): El => picker.draw?.(scene, picker) ?? radioSet(scene, picker);
 
 /** The product page stays under an open drawer, so its options need a name of their own. */
 export const optionsSlot = (place: Place) => (place === 'product' ? 'product-options' : 'options');

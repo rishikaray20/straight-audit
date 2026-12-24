@@ -35,12 +35,13 @@ export const readItems = (facts: Facts): CartItem[] => {
     .map((entry, index) => {
       const id = `${reading.id}.i${index + 1}`;
       const title = facts.isBagLine(entry) ? titleToken(facts, entry) : undefined;
-      const variant = variantIn(entry.words);
+      const name = clean(title?.text ?? entry.label);
+      const variant = variantIn(entry.words, name);
       const quantity = quantityOf(entry.words, facts.quantityFields(entry)) ?? 1;
       reading.keep(id, entry.card);
       return {
         id,
-        title: cut(withoutQuantity(clean(title?.text ?? entry.label)), 300),
+        title: cut(withoutQuantity(name), 300),
         ...(variant !== '' && { variant: cut(variant, 200) }),
         quantity,
         ...pricesOf(entry, quantity),

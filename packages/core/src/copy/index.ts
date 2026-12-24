@@ -1,4 +1,4 @@
-import type { Finding, Measure, Origin, Paise } from '../contract/index.ts';
+import type { Change, Finding, Measure, Origin, Paise } from '../contract/index.ts';
 import { formatRupees } from '../money/format.ts';
 import { type CopyKey, en } from './en.ts';
 import { inLine } from './in-line.ts';
@@ -43,6 +43,21 @@ const sayAny = (key: string, values: Values, deck?: Deck) => (isCopyKey(key) ? s
 
 export const sayFinding = (finding: Finding, deck?: Deck): string => sayAny(finding.say, valuesOf(finding), deck);
 export const sayCheck = (finding: Finding, deck?: Deck): string => sayAny(finding.check, valuesOf(finding), deck);
+
+const shown = (value: number | undefined, unit: Change['unit']): string | null => {
+  if (value === undefined) return null;
+  return unit ? showMeasure({ unit, value }) : String(value);
+};
+
+/** A difference between two packs. Without its numbers it has a sentence of its own, so that no gap is printed. */
+export const sayChange = ({ kind, label, before, after, unit }: Change, deck?: Deck): string => {
+  const from = shown(before, unit);
+  const to = shown(after, unit);
+  const isTold = to !== null && (from !== null || !/^(?:amount|prominence)-changed$/.test(kind));
+  const bare = `change.${kind}.bare`;
+  const key = !isTold && isCopyKey(bare) ? bare : (`change.${kind}` as const);
+  return say(key, { label, before: from ?? '', after: to ?? '' }, deck);
+};
 
 /** Names the first file that is not a library. When all are libraries, the first is still the honest answer. */
 export const culprit = (origin: Origin): string | null =>

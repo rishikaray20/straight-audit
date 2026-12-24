@@ -14,6 +14,8 @@ const PLAIN = new RegExp(
     String.raw`close|cancel|dismiss|decline|reject(?: all)?|continue without \w+`,
     `${NAHI}|${NAHI},? (?:dhanyava+d|shukriya|thanks?)|abhi ${NAHI}|baad me(?:in)?|rehne d(?:o|ein|ijiye)`,
     'नहीं|नहीं,? ?(?:धन्यवाद|शुक्रिया)|अभी नहीं|बाद में|रहने दें',
+    // An order to the page about the thing itself: "Do not save my card".
+    "(?:please )?(?:do not|don't) (?:save|send|store|share|show|call|text|e-?mail|message|remind|notify|track|include|install|join)(?: (?:it|this|that|them|me|my (?:card|details|number|address|upi(?: id)?|location)))?",
   ].join('|')})[.!]?$`,
 );
 
@@ -35,7 +37,40 @@ interface Rule {
   readonly unless?: RegExp;
 }
 
+/** A refusal is about the offer. These are about the shopper, whatever is offered, so they need no list of good things. */
+const NEUTRAL_WISH = [
+  'not(?: to)?|no|another|a different|the other|this|it (?:this|as)',
+  'to (?:not|wait|think|decide|choose|compare|check|browse|look around|see|cancel|leave|continue|go|keep|use|skip|finish|order|buy|shop|pay (?:now|later|by|with|in|cash|online))',
+].join('|');
+const NEUTRAL_STATE = [
+  'not (?:interested|sure|ready)|(?:just|only) (?:looking|browsing)|already|leaving|buying|shopping|ordering|here|from|in|under|over|above|below',
+  String.raw`\d+|a (?:guest|member|returning|new|student)|sure|done|(?:good|fine|ok|okay|happy)(?: (?:for now|as (?:i am|it is)|with (?:my|what|the|this) .*)|,? thanks?)?$`,
+].join('|');
+const OTHERS =
+  '(?:they|others|other people|some(?:one|body) else|the (?:children|kids|animals|dogs|cats|trees?|planet|poor|needy|farmers|weavers|artisans|makers))';
+const OTHERS_HI = '(?:कोई और|दूसरे|बच्चे|लोग|किसान|कारीगर)';
+
+const STATEMENTS: readonly Rule[] = [
+  // Has to say that they like or prefer something bad: "I am fond of wasting money", "I'd rather regret it".
+  {
+    says: new RegExp(
+      String.raw`\bi(?:'d| would)?(?: really| just| always)? (?:like|love|enjoy|prefer|rather)\b(?! (?:${NEUTRAL_WISH})\b)`,
+    ),
+  },
+  // Has to say what kind of person they are: "I am bad with money".
+  { says: new RegExp(String.raw`\bi(?:'m| am)\b(?! (?:${NEUTRAL_STATE}))`) },
+  { says: /\bi(?: will|'ll)?\b.*\bregret\b|\bi (?:don'?t|do not) (?:mind|deserve|matter)\b/ },
+  // Has to leave somebody else to it: "The children can manage without me".
+  { says: new RegExp(String.raw`\b${OTHERS}\b.{0,20}\b(?:can|will|should|must|does|do|don't|doesn't|are|is)\b`) },
+  { says: /\bmujh(?:e|ko)\b.*\b(?:pasand|ac+h+a+ lagta|shau[kq]|ma[jz]a a+ta)\b(?! nahi)/ },
+  { says: /\b(?:koi aur|do+sre|dusre|bac+h+e|log)\b.*\b(?:lega|dega|lenge|denge|karenge)\b|\bpa(?:ch|chh|cch)+ta/ },
+  { says: /मुझे.*(?:अच्छा लगता|पसंद|शौक|मजा आता)(?!.*नहीं)/ },
+  { says: new RegExp(`${OTHERS_HI}.*(?:लेगा|देगा|लेंगे|देंगे|सकते)|पछता`) },
+  { says: /(?:^|[\s,])मैं (?!.*(?:सदस्य|मेहमान|पहले से|देख रह|नहीं)).*(?:हूं|हूँ)/ },
+];
+
 const RULES: readonly Rule[] = [
+  ...STATEMENTS,
   // Says no to something good: "I don't want to save money".
   {
     says: new RegExp(

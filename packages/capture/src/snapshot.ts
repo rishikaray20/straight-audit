@@ -13,7 +13,7 @@ import type { Reading } from './collect/reading.ts';
 import { readRows } from './collect/rows.ts';
 import { readClaims, readNotices } from './collect/sentences.ts';
 import { stageOf } from './collect/stage.ts';
-import { findTimers, readTimers } from './collect/timers.ts';
+import { findTimers, hasUnreadClock, readTimers } from './collect/timers.ts';
 import { type Line, readLines } from './page/lines.ts';
 import { createLook } from './page/look.ts';
 import { clean, cut } from './page/text.ts';
@@ -119,8 +119,10 @@ const collectAll = (facts: Facts, input: SnapshotInput, path: string, title: str
   });
   const dialogs = collect('dialogs', () => readDialogs(facts, findDialogs(facts), read));
   const inTimers = new Set<Line>();
+  let isClockUnread = false;
   const timers = collect('timers', () => {
     const found = findTimers(reading);
+    isClockUnread = hasUnreadClock(reading, found);
     for (const line of found.flatMap(({ lines }) => lines)) inTimers.add(line);
     return readTimers(reading, found);
   });
@@ -136,7 +138,8 @@ const collectAll = (facts: Facts, input: SnapshotInput, path: string, title: str
     items: collect('items', () => readItems(facts)),
     notices: collect('notices', () => readNotices(reading)),
     frames: collect('frames', () => readFrames(reading)),
-    ran,
+    // What was seen and not understood was not read. Saying so leaves a loose end instead of a silent pass.
+    ran: ran.filter((id) => id !== 'timers' || !isClockUnread),
   };
 };
 

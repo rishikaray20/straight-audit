@@ -48,6 +48,7 @@ const evidence: Evidence = {
     { fields: [field('o1.f1', 'phone', 'Phone'), field('o1.f2', 'other', 'Reason', false)] },
     {},
     {},
+    {},
   ]),
 };
 const work = (how: Measure['how'], ...from: string[]) => remeasure({ how, from }, evidence);
@@ -63,6 +64,7 @@ test.each<[number, Measure['how'], string[]]>([
   [5_000, 'difference', ['o2.r3', 'o2.r1', 'o2.r2']],
   [2, 'count', ['o1', 'o2', 'o2']],
   [3, 'steps', ['cancel:o1', 'cancel:o2', 'cancel:o3']],
+  [3, 'steps', ['cancel:o1', 'cancel:o2', 'cancel:o3', 'cancel:o4']],
   [1, 'fields', ['cancel:o1', 'cancel:o2']],
   [88, 'area-ratio', ['o2.c2', 'o2.c1']],
   [31, 'font-ratio', ['o2.c2', 'o2.c1']],

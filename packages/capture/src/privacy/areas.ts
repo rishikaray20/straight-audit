@@ -10,6 +10,7 @@ import { LONGEST_RUN, type Page, type Run, type Scene, walkPage } from '../page/
 import type { Echo } from './echoes.ts';
 import { createPrivacy, echoesOf, type Privacy } from './mask.ts';
 import type { TypedValues } from './needles.ts';
+import { isReflected, uncovered } from './sheets.ts';
 
 /** Covers the edge of a letter that leans out of its box, and the glow of a focused field. */
 const MARGIN = 4;
@@ -20,17 +21,19 @@ const SHOWS_NOTHING = /^(?:checkbox|radio|submit|button|image|reset|hidden|range
 interface Placed {
   readonly box: Pick<DOMRect, 'left' | 'top' | 'right' | 'bottom'>;
   readonly scene: Scene;
+  /** Left out when no sheet may be trusted to hide it. */
+  readonly element?: Element;
 }
 type Spotted = { readonly element: Element; readonly scene: Scene };
 
-const boxed = ({ element, scene }: Spotted): Placed => ({ box: boxOf(element), scene });
+const boxed = ({ element, scene }: Spotted): Placed => ({ box: boxOf(element), scene, element });
 
 const placesOf = ({ piece: { node, scene, parent }, start, end }: Echo<Run>): Placed[] => {
   const range = scene.doc.createRange();
   range.setStart(node, start);
   range.setEnd(node, end);
   const boxes = [...range.getClientRects()];
-  return (boxes.length > 0 ? boxes : [boxOf(parent)]).map((box) => ({ box, scene }));
+  return (boxes.length > 0 ? boxes : [boxOf(parent)]).map((box) => ({ box, scene, element: parent }));
 };
 
 const SHOWS_ATTRIBUTES = new Set(['input', 'img', 'option', 'optgroup', 'track', 'meter', 'progress']);
@@ -42,7 +45,9 @@ const isPrinted = (element: Element): boolean =>
 
 /** Drawings are not read as text, so their words are looked at here. */
 const isRepeating = (element: Element, { scrub }: Privacy): boolean => {
-  const differs = (text: string | null) => text !== null && scrub(text) !== text;
+  // A picture in the address of an image can be a million letters long, and is never shown as words.
+  const differs = (text: string | null) =>
+    text !== null && !text.startsWith('data:') && (text.length > LONGEST_RUN || scrub(text) !== text);
   if (tagOf(element) === 'svg') return differs(textContentOf(element));
   if (!hasAttributes(element)) return false;
   return attributeNamesOf(element).some((name) => differs(attributeOf(element, name))) && isPrinted(element);
@@ -55,7 +60,14 @@ const repeating = ({ roots }: Page, privacy: Privacy): Spotted[] =>
       .map((element) => ({ element, scene })),
   );
 
-const toRect = (look: Look, { box, scene: { frame } }: Placed): Rect[] => {
+/** A page with thousands of fields must not keep the shopper waiting. The rest is covered without a look. */
+const MOST_LOOKS = 100;
+
+/** An input draws its words in its own box. A style sheet can print them anywhere, so there no sheet is trusted. */
+const placedWords = (spot: Spotted): Placed =>
+  SHOWS_ATTRIBUTES.has(tagOf(spot.element)) ? boxed(spot) : { box: boxOf(spot.element), scene: spot.scene };
+
+const toRects = (look: Look, { box, scene: { frame }, element }: Placed, mayLook: boolean): Rect[] => {
   const port = frame && look.rectOf(frame.element, frame.scene);
   const across = port ? port.x + frame.element.clientLeft : 0;
   const down = port ? port.y + frame.element.clientTop : 0;
@@ -64,7 +76,11 @@ const toRect = (look: Look, { box, scene: { frame } }: Placed): Rect[] => {
   const right = Math.min(look.view.w, Math.ceil(box.right + across + MARGIN));
   const bottom = Math.min(look.view.h, Math.ceil(box.bottom + down + MARGIN));
   const isEmpty = box.right <= box.left || box.bottom <= box.top;
-  return isEmpty || right <= left || bottom <= top ? [] : [{ x: left, y: top, w: right - left, h: bottom - top }];
+  if (isEmpty || right <= left || bottom <= top) return [];
+  const area = { x: left, y: top, w: right - left, h: bottom - top };
+  if (element && mayLook && isReflected(look, element)) return [{ x: 0, y: 0, ...look.view }];
+  if (!mayLook || frame || !element) return [area];
+  return uncovered(look, element, { x: box.left, y: box.top, w: box.right - box.left, h: box.bottom - box.top }, area);
 };
 
 const covers = (outer: Rect, inner: Rect): boolean =>
@@ -97,10 +113,10 @@ export const privateAreas = (doc: Document, typed: TypedValues): Rect[] => {
     ...page.runs
       .filter(({ node }) => node.length > LONGEST_RUN)
       .map(({ parent, scene }) => boxed({ element: parent, scene })),
-    ...repeating(page, privacy).map(boxed),
+    ...repeating(page, privacy).map(placedWords),
   ];
   return tidy(
-    places.flatMap((place) => toRect(look, place)),
+    places.flatMap((place, index) => toRects(look, place, index < MOST_LOOKS)),
     look.view,
   );
 };

@@ -40,9 +40,9 @@ const ORDER: readonly Verdict[] = ['found', 'needs-eyes', 'straight', 'loose-end
 
 const journeyIn = ({ purchase, subscribe, cancel }: Dossier) => purchase ?? subscribe ?? cancel;
 
-const sayAdded = ({ added, scripts }: PriceStory) => {
+const sayAdded = ({ first, last, added, scripts }: PriceStory) => {
   if (added === null) return null;
-  if (added === 0) return say('thread.nothing');
+  if (added === 0) return say((last ?? 0) > (first ?? 0) ? 'thread.expected' : 'thread.nothing');
   const by = scripts === 1 ? say('thread.added.one') : say('thread.added.many', { count: scripts });
   const amount = say('thread.added', { amount: formatRupees(added) });
   return scripts === 0 ? amount : `${amount} ${by}`;
@@ -104,7 +104,7 @@ export const Report = (props: ReportProps) => {
   return (
     <Sheet tested={tested} total={assessment.sections.length}>
       <div class="leaf">
-        <Heading dossier={dossier} story={priceStory(assessment.ledger)} />
+        <Heading dossier={dossier} story={priceStory(assessment)} />
         {stops.length > 0 && (
           <ThreadOnPage
             stops={stops}

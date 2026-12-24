@@ -3,7 +3,7 @@
 import { asksAboutPerson } from '../page/asks.ts';
 import { attributeOf, tagOf } from '../page/dom.ts';
 import type { Page, Run } from '../page/walk.ts';
-import { blockEchoes } from './blocks.ts';
+import { blockEchoes, lineEchoes } from './blocks.ts';
 import { type Echo, type Piece, shapeEchoes, typedEchoes } from './echoes.ts';
 import { type Needle, needlesOf, type TypedValues } from './needles.ts';
 
@@ -51,7 +51,7 @@ export const createPrivacy = (page: Page, typed: TypedValues): Privacy => {
   const needles = needlesOf(new Set([...typed, ...valuesNow(page)]));
   const scrub = (text: string) => {
     const pieces: Piece[] = [{ text }];
-    const echoes = [...typedEchoes(pieces, needles), ...shapeEchoes(pieces)];
+    const echoes = [...typedEchoes(pieces, needles), ...shapeEchoes(pieces), ...pieces.flatMap(lineEchoes)];
     return echoes.length === 0 ? text : maskPiece(text, echoes);
   };
   return { needles, scrub };

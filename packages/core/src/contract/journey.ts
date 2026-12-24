@@ -198,14 +198,19 @@ const offer = object({
 });
 export type Offer = Infer<typeof offer>;
 
+/** What stands for itself in a page: a frame, or a part whose inside the browser keeps closed. */
 const frameNote = object({
   origin: text(200),
   rect,
-  /** Share of the viewport it covers, 0 to 100. */
+  /** The share of the window it fills once it is scrolled to, 0 to 100. */
   covers: integer(),
   readable: bool(),
 });
 export type FrameNote = Infer<typeof frameNote>;
+
+/** Wherever it stands: a payment form below the fold is as unread as one at the top. */
+export const shareOfWindow = ({ w, h }: Pick<Rect, 'w' | 'h'>, view: Pick<Rect, 'w' | 'h'>): number =>
+  Math.round((100 * Math.min(w, view.w) * Math.min(h, view.h)) / Math.max(1, view.w * view.h));
 
 export const target = object({ role: text(40), name: text(200), text: text(200), css: text(400) });
 export type Target = Infer<typeof target>;

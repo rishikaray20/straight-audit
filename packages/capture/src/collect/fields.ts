@@ -6,9 +6,11 @@ import { isInput } from '../page/names.ts';
 import { cut } from '../page/text.ts';
 import type { Spot } from '../page/walk.ts';
 import type { Facts } from './facts.ts';
+import type { Handle } from './handles.ts';
 import { isSpotSeen } from './reading.ts';
 
 const NOT_TYPED = /^(?:hidden|submit|button|image|reset|checkbox|radio|range|color|file)$/;
+const TICKED = /^(?:checkbox|radio)$/;
 
 export interface ReadField {
   readonly field: Field;
@@ -30,29 +32,47 @@ const wordsBefore = ({ reading }: Facts, spot: Spot): string => {
   return line && line.text.length <= 80 ? line.text : '';
 };
 
-export const readFields = (facts: Facts): ReadField[] => {
+interface Asked {
+  readonly spot: Spot;
+  readonly label: string;
+  readonly asks: Field['asks'];
+  readonly required: boolean;
+}
+
+/** Fields to type in or to pick from. Boxes for the digits of one code count once. */
+const typedFields = (facts: Facts): Asked[] => {
   const { reading, names } = facts;
   const spots = [...reading.page.spots.input.filter((spot) => !isInput(spot, NOT_TYPED)), ...reading.page.spots.field]
     .filter((spot) => isSpotSeen(reading, spot))
     .sort((left, right) => left.at - right.at);
-  const found: ReadField[] = [];
-  let inCode = false;
-  for (const spot of spots) {
-    if (found.length === LIST_LIMIT) break;
-    const label = names.nameOf(spot) || wordsBefore(facts, spot);
+  return spots.flatMap((spot, index) => {
     const digit = isDigitBox(spot);
-    if (digit && inCode) continue;
-    inCode = digit;
-    const id = `${reading.id}.f${found.length + 1}`;
-    reading.keep(id, spot.element);
-    const field: Field = {
-      id,
-      label: cut(label, 200),
-      asks: digit ? 'otp' : asksOf(spot.element, label),
-      required: isRequired(spot, label),
-      origin: reading.originOf(spot.element, spot),
-    };
-    found.push({ field, spot });
-  }
-  return found;
+    const before = spots[index - 1];
+    if (digit && before && isDigitBox(before)) return [];
+    const label = names.nameOf(spot) || wordsBefore(facts, spot);
+    return [{ spot, label, asks: digit ? 'otp' : asksOf(spot.element, label), required: isRequired(spot, label) }];
+  });
 };
+
+/** Boxes and choices that must be ticked before going on. All the others can be passed over, so they ask nothing. */
+const forcedTicks = (facts: Facts): Asked[] => {
+  const boxes = facts.handles().filter(({ spot }) => isInput(spot, TICKED));
+  const groupOf = ({ spot, kind }: Handle) => (kind === 'radio' && attributeOf(spot.element, 'name')) || spot;
+  return [...Map.groupBy(boxes, groupOf).values()].flatMap((asked) => {
+    const [first] = asked;
+    if (!first || !asked.some(({ spot, name }) => isRequired(spot, name))) return [];
+    return [{ spot: first.spot, label: asked.map(({ name }) => name).join(' / '), asks: 'other', required: true }];
+  });
+};
+
+export const readFields = (facts: Facts): ReadField[] =>
+  [...typedFields(facts), ...forcedTicks(facts)]
+    .sort((left, right) => left.spot.at - right.spot.at)
+    .slice(0, LIST_LIMIT)
+    .map(({ spot, label, asks, required }, index) => {
+      const { reading } = facts;
+      const id = `${reading.id}.f${index + 1}`;
+      reading.keep(id, spot.element);
+      const field = { id, label: cut(label, 200), asks, required, origin: reading.originOf(spot.element, spot) };
+      return { field, spot };
+    });

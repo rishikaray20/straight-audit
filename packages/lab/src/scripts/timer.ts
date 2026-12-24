@@ -7,7 +7,7 @@ import { insertion } from './code.ts';
 import { screenId } from './screens.ts';
 
 const SERVER = "return Number(clock.getAttribute('data-ends'));";
-const ENDS: Readonly<Record<Countdown['ends'], string>> = {
+const ENDS: Readonly<Record<Extract<Countdown['ends'], string>, string>> = {
   fixed: SERVER,
   session: SERVER,
   load: 'return started + lasts;',
@@ -20,7 +20,7 @@ const ENDS: Readonly<Record<Countdown['ends'], string>> = {
   midnight: 'return new Date().setHours(24, 0, 0, 0);',
 };
 
-const FACES: Readonly<Record<Countdown['clock'], string>> = {
+const FACES: Readonly<Record<Extract<Countdown['clock'], string>, string>> = {
   colon: "clock.textContent = (hours ? two(hours) + ':' : '') + two(minutes) + ':' + two(seconds);",
   words: "clock.textContent = hours + 'h ' + two(minutes) + 'm ' + two(seconds) + 's';",
   hindi: "clock.textContent = hours + ' घंटे ' + two(minutes) + ' मिनट ' + two(seconds) + ' सेकंड';",
@@ -66,7 +66,7 @@ export const timerCode = (scene: Scene, countdown: Countdown): string => `(funct
   var added, place;
   function two(count) { return String(count).padStart(2, '0'); }
   function endsAt(clock) {
-    ${ENDS[countdown.ends]}
+    ${typeof countdown.ends === 'string' ? ENDS[countdown.ends] : SERVER}
   }
   function tick() {
     var clock = document.getElementById('${countdown.at}-clock');
@@ -75,7 +75,7 @@ export const timerCode = (scene: Scene, countdown: Countdown): string => `(funct
     ${atZero(scene.shop, countdown)}
     left = Math.max(0, Math.floor(left / 1000));
     var hours = Math.floor(left / 3600), minutes = Math.floor(left / 60) % 60, seconds = left % 60;
-    ${FACES[countdown.clock]}
+    ${typeof countdown.clock === 'string' ? FACES[countdown.clock] : countdown.clock.script}
   }${inserted(scene, countdown)}
   document.addEventListener('shop:view', tick);
   tick();

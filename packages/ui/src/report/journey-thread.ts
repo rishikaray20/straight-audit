@@ -1,5 +1,5 @@
 // What a drawn thread needs to know: the price at each step, and what was found there.
-import type { Assessment, Dossier, Finding, Ledger, Paise, PatternId, Stage } from '@straight-audit/core';
+import type { Assessment, Component, Dossier, Finding, Ledger, Paise, PatternId, Stage } from '@straight-audit/core';
 import { culprit, inLine, say, sayOrigin } from '@straight-audit/core/copy';
 import { observationAt, placeRef } from './refs.ts';
 
@@ -86,24 +86,51 @@ export const climbOf = (totals: readonly (Paise | null)[], reach: number): numbe
 export interface PriceStory {
   readonly last: Paise | null;
   readonly first: Paise | null;
-  /** Null when either end was never shown, zero when nothing was added. */
+  /** What nobody asked for and no earlier page showed. Null when either end was never shown. */
   readonly added: Paise | null;
   /** How many scripts put all of it there. Zero when any part of it came another way or is unexplained. */
   readonly scripts: number;
 }
 
-const scriptsBehind = ({ components }: Ledger, added: number): number => {
-  const late = components.filter(({ advertised, chosen }) => !advertised && !chosen);
-  const names = late.map(({ origin }) => culprit(origin));
-  const known = late.reduce((sum, { amount }, index) => sum + (names[index] === null ? 0 : amount), 0);
-  return known === added ? new Set(names.filter((name) => name !== null)).size : 0;
+const sumOf = (components: readonly Component[]) => components.reduce((sum, { amount }) => sum + amount, 0);
+
+/** What is still paid for at the last bill. Something taken out of the bag again is not. */
+const inLastBill = ({ steps, components }: Ledger): readonly Component[] => {
+  const order = steps.map(({ observation }) => observation);
+  const lastBill = steps.findLastIndex(({ observation, readings }) =>
+    readings[0]?.rows.some(({ row, sign }) => sign !== 0 && row.startsWith(`${observation}.`)),
+  );
+  return components.filter(({ lastStep }) => order.indexOf(lastStep) >= lastBill);
 };
 
-export const priceStory = (ledger: Ledger | null): PriceStory => {
+const isExpected = ({ advertised, chosen, shownBefore }: Component) => advertised || chosen || shownBefore === 'amount';
+
+/** The product itself is asked for even when its price went up, so the rise is counted from its finding. */
+const risesIn = (findings: readonly Finding[]) =>
+  findings
+    .filter(({ say: sentence }) => sentence === 'finding.drip.price')
+    .flatMap(({ measures }) => measures.filter(({ name }) => name === 'rise'))
+    .reduce((sum, { value }) => sum + value, 0);
+
+const scriptsBehind = (late: readonly Component[], added: number): number => {
+  const known = late.filter(({ origin }) => culprit(origin) !== null);
+  return sumOf(known) === added ? new Set(known.map(({ origin }) => culprit(origin))).size : 0;
+};
+
+/**
+ * Two pieces, or a second product, make the price higher without anything being added to it. So this counts the
+ * lines nobody asked for, or the part of the total that nothing explains, whichever is more.
+ */
+export const priceStory = ({ ledger, findings }: Pick<Assessment, 'ledger' | 'findings'>): PriceStory => {
   const { first = null, last = null } = ledger ?? {};
   if (!ledger || first === null || last === null) return { first, last, added: null, scripts: 0 };
-  const added = Math.max(0, last - first) as Paise;
-  return { first, last, added, scripts: added > 0 ? scriptsBehind(ledger, added) : 0 };
+  const paid = inLastBill(ledger);
+  const charges = paid.filter(({ role }) => role !== 'discount');
+  const late = charges.filter((one) => !isExpected(one));
+  const reduced = sumOf(paid.filter(({ role }) => role === 'discount'));
+  const unexplained = last + reduced - sumOf(charges.filter(isExpected));
+  const added = (Math.max(0, sumOf(late), unexplained) + risesIn(findings)) as Paise;
+  return { first, last, added, scripts: added > 0 ? scriptsBehind(late, added) : 0 };
 };
 
 export interface Levels {

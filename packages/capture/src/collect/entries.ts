@@ -6,7 +6,7 @@ import { hasRun, type Scene } from '../page/walk.ts';
 import { kindOfWords } from './kinds.ts';
 import { isRunSeen, type Reading } from './reading.ts';
 import type { Token, Unit } from './units.ts';
-import { couldName, isAboutTax, isAside, isDetail, isNote, isProse } from './words.ts';
+import { couldName, isAboutTax, isAside, isBillWord, isDetail, isNote, isProse } from './words.ts';
 
 /** One or more prices that share a name: a price and its struck-out list price, or one each and the sum. */
 export interface Entry {
@@ -135,8 +135,9 @@ const nameFrom = (reading: Reading, box: Element, side: readonly Token[], line: 
   const sameLine = side.filter(({ run }) => run.block === line);
   if (sameLine.some((token) => isReal(reading, token))) return join(seenOf(reading, inOrder(sameLine)));
   const isNaming = (token: Token) => !isDetail(clean(token.text)) && isReal(reading, token);
-  const nearest = side.find(isNaming) ?? side.find((token) => isReal(reading, token));
-  if (!nearest) return '';
+  const closestTo = side.find(isNaming) ?? side.find((token) => isReal(reading, token));
+  if (!closestTo) return '';
+  const nearest = headIn(box, side, closestTo, isNaming);
   const part = childOf(box, nearest.run.node);
   const inPart = side.filter((token) => hasRun(part, token.run) && isNaming(token));
   const leadLine = (inPart.at(-1) ?? nearest).run.block;
@@ -145,9 +146,21 @@ const nameFrom = (reading: Reading, box: Element, side: readonly Token[], line: 
   return join([...words, ...tax]);
 };
 
+const HEAD = 'h1, h2, h3, h4, h5, h6, a, strong, b';
+
+/** A thing in the bag has a name set as a heading or a link, and its colour or weight stands between it and the price. */
+const headIn = (box: Element, side: readonly Token[], nearest: Token, isNaming: (token: Token) => boolean): Token => {
+  const isHead = ({ run }: Token) => {
+    const head = closest(run.parent, HEAD);
+    return head !== null && head !== box && encloses(box, head);
+  };
+  if (isBillWord(nearest.text) || isHead(nearest)) return nearest;
+  return side.find((token) => isHead(token) && isNaming(token)) ?? nearest;
+};
+
 const seenOf = (reading: Reading, tokens: readonly Token[]) => tokens.filter(({ run }) => isRunSeen(reading, run));
 
-const isWholePage = (element: Element) => /^(?:body|html|main)$/.test(tagOf(element));
+export const isWholePage = (element: Element) => /^(?:body|html|main)$/.test(tagOf(element));
 
 interface Named {
   readonly box: Element;

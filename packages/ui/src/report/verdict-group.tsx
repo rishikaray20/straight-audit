@@ -87,7 +87,10 @@ export const VerdictGroup = ({ verdict, context }: VerdictGroupProps) => {
     <section class="group" data-verdict={verdict}>
       <header class="group-head">
         <h2>
-          {say(HEADS[verdict])} {sections.length}
+          {say(HEADS[verdict])}{' '}
+          <span class="group-count">
+            {say('verdict.count', { count: sections.length, total: context.assessment.sections.length })}
+          </span>
         </h2>
         <p>{say(`verdict.${verdict}.means`)}</p>
       </header>

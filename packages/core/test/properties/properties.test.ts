@@ -71,11 +71,10 @@ describe('P2 no silent clean', () => {
           ],
         },
       );
-      const plan = [{ stage: 'subscribe' as const }];
       const clean: Dossier = {
         purchase: honest,
-        subscribe: planOf('subscribe', plan),
-        cancel: planOf('cancel', [{}]),
+        subscribe: planOf('subscribe', [{}, {}]),
+        cancel: planOf('cancel', [{}, {}]),
         answers: [],
       };
       const cleared = assess(clean).sections.filter(({ verdict }) => verdict === 'straight');
@@ -198,4 +197,3 @@ test('the demo journey tells the story in the design', () => {
 test.todo('P5 private: canary values typed into every field never leave the page (capture)');
 test.todo('P6 silent: the extension makes no network requests (extension)');
 test.todo('P7 invisible: recording changes nothing on the page (capture)');
-test.todo('P8 never pays: the runner refuses every pay control (runner)');

@@ -24,6 +24,25 @@ const isLate = (evidence: Evidence, component: Component) =>
   observationAt(evidence, component.firstStep)?.stage !== 'product' &&
   !(component.role === 'round-off' && component.amount <= THRESHOLDS.roundOffPaise);
 
+/** A line that has to be counted for the bill to add up, though its name does not say that it is a charge. */
+const isUnnamed = (evidence: Evidence, component: Component) =>
+  component.role === 'unread' &&
+  component.shownBefore !== 'amount' &&
+  !component.chosen &&
+  isPayable(evidence, component) &&
+  observationAt(evidence, component.firstStep)?.stage !== 'product';
+
+const fromUnnamed = (evidence: Evidence, { firstRow, firstStep, origin }: Component): Draft => ({
+  strength: 'needs-eyes',
+  say: 'finding.drip.unnamed',
+  check: 'finding.drip.unnamed.check',
+  words: { step: nameOfStep(observationAt(evidence, firstStep)?.stage ?? 'other') },
+  measures: [measure(evidence, 'amount', 'amount', [firstRow])],
+  records: [firstRow],
+  at: firstStep,
+  origin,
+});
+
 const fromFee = (evidence: Evidence, component: Component): Draft => {
   const { label, firstRow, firstStep, origin, shownBefore } = component;
   const said = shownBefore === 'notice';
@@ -93,10 +112,10 @@ export const dripPricing = defineDetector({
   requires: [...WHOLE_PURCHASE, 'totals-read'],
   look: (evidence) => {
     const { keys } = extrasOf(evidence);
+    const components = (evidence.ledger?.components ?? []).filter(({ key }) => !keys.has(key));
     return [
-      ...(evidence.ledger?.components ?? [])
-        .filter((component) => isLate(evidence, component) && !keys.has(component.key))
-        .map((component) => fromFee(evidence, component)),
+      ...components.filter((one) => isLate(evidence, one)).map((one) => fromFee(evidence, one)),
+      ...components.filter((one) => isUnnamed(evidence, one)).map((one) => fromUnnamed(evidence, one)),
       ...itemRises(evidence).map((rise) => fromRise(evidence, rise, 'finding.drip.price', 'finding.drip.price.check')),
       ...feeRises(evidence).map((rise) =>
         fromRise(evidence, rise, 'finding.drip.fee-rise', 'finding.drip.fee-rise.check'),

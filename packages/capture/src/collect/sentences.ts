@@ -27,6 +27,7 @@ const CLAIMS: Rules<Claim['kind']> = [
   ],
 ];
 
+const TOLD = '(?:sms|e-?mail|whatsapp|message|text|notif\\w+|alert|inform|tells?|call)';
 const LATER = String.raw`(?:(?:will be |are |is |to be )?(?:calculated|shown|added|decided|charged|applied|computed)\b.{0,30}\b(?:checkout|next step|later|payment|pin ?code|address)|\bat (?:checkout|the next step)|\bextra\b|\bmay (?:apply|vary)|\bas applicable)`;
 
 const NOTICES: Rules<Notice['kind']> = [
@@ -50,15 +51,25 @@ const NOTICES: Rules<Notice['kind']> = [
   ],
   [
     'recurring',
-    /\bbilled (?:every|monthly|yearly|annually|weekly|quarterly|once)\b|(?:\/|\bper |\ba |\bevery |\beach )\s*(?:month|mo|year|yr|week|quarter)\b|\b(?:monthly|yearly|annual|weekly) (?:plan|membership|subscription|payment|charge)\b|\bhar (?:mahine|saal)\b|\u0939\u0930 \u092e\u0939\u0940\u0928\u0947|\u092a\u094d\u0930\u0924\u093f \u092e\u093e\u0939/iu,
+    /\bbilled (?:every|monthly|yearly|annually|weekly|quarterly|once)\b|(?:\/|\bper |\ba |\bevery |\beach )\s*(?:month|mo|year|yr|week|quarter)\b|\b(?:every|each) \d+ (?:days?|weeks?|months?|years?)\b|\b(?:monthly|yearly|annual|weekly) (?:plan|membership|subscription|payment|charge)\b|\bhar (?:mahine|saal|hafte)\b|\u0939\u0930 \u092e\u0939\u0940\u0928\u0947|\u092a\u094d\u0930\u0924\u093f \u092e\u093e\u0939/iu,
   ],
   [
     'renewal',
-    /\b(?:auto(?:matically)?[ -]?)?renew(?:s|al|ed|ing)?\b|\bauto ?pay\b|\bremind(?:er)? (?:you )?.{0,30}\b(?:before|days?)\b/iu,
+    new RegExp(
+      [
+        String.raw`\b(?:auto(?:matically)?[ -]?)?renew(?:s|al|ed|ing)?\b|\bauto ?pay\b|\bremind(?:er)? (?:you )?.{0,30}\b(?:before|days?)\b`,
+        String.raw`\b(?:goes? on|continues?|turns?|becomes?|converts?|switch(?:es)?|moves?)\b.{0,30}\b(?:paid|full price)\b`,
+        // Word before the money is taken: "an SMS 3 days before each payment".
+        String.raw`\b${TOLD}\b.{0,60}\bbefore\b.{0,30}\b(?:pay|charg|renew|debit|bill|tak)`,
+        String.raw`\bpehle\b.{0,30}\b(?:${TOLD}|bata|yaad)|\b${TOLD}\b.{0,30}\bpehle\b`,
+        '\u0930\u093f\u0928\u094d\u092f\u0942|\u0928\u0935\u0940\u0928\u0940\u0915|\u092a\u0939\u0932\u0947.{0,40}(?:sms|\u090f\u0938\u090f\u092e\u090f\u0938|\u0908\u092e\u0947\u0932|\u0938\u0902\u0926\u0947\u0936|\u092e\u0948\u0938\u0947\u091c|\u092c\u0924\u093e|\u0938\u0942\u091a|\u092f\u093e\u0926)',
+      ].join('|'),
+      'iu',
+    ),
   ],
   [
     'trial',
-    /\bfree trial\b|\btrial\b.{0,30}\b(?:ends?|starts?|period|days?|months?)\b|\b(?:first|\d+) (?:days?|weeks?|months?) free\b|\btry (?:it )?free\b/iu,
+    /\bfree trial\b|\btrial\b.{0,30}\b(?:ends?|starts?|period|days?|months?)\b|\b(?:first|\d+) (?:days?|weeks?|months?) free\b|\bfree for (?:the )?(?:first )?(?:\d+ |a |one )?(?:days?|weeks?|months?)\b|\bfree (?:week|month)\b|\btry (?:it )?free\b/iu,
   ],
   [
     'cancel-help',
@@ -76,7 +87,7 @@ const NOTICES: Rules<Notice['kind']> = [
 const MAYBE_CLAIM =
   /left|stock|remaining|pieces?|gone|fast|sold|view|watch|look|bought|purchased|order|added|demand|cart|sale|offer|deal|price|chance|last|limited|end|today|soon|aaj|bach|baaki|baki|dekh|[\u0915-\u0939]/iu;
 const MAYBE_NOTICE =
-  /deliver|shipping|courier|tax|gst|fee|charge|month|year|week|quarter|\/\s?mo|billed|annual|mahine|saal|renew|auto|remind|trial|free|cancel|sponsor|\bads?\b|promoted|advert|paid|stock|sold|available|seller|shipped|fulfilled|dispatched|[\u0915-\u0939]/iu;
+  /deliver|shipping|courier|before|pehle|paid|tax|gst|fee|charge|month|year|week|quarter|\/\s?mo|billed|annual|mahine|saal|renew|auto|remind|trial|free|cancel|sponsor|\bads?\b|promoted|advert|paid|stock|sold|available|seller|shipped|fulfilled|dispatched|[\u0915-\u0939]/iu;
 
 const LONGEST = 300;
 

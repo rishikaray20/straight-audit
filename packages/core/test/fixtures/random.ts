@@ -363,8 +363,14 @@ export const randomJourney = (seed: number): Journey => {
 };
 
 const planJourney = (chance: Chance, purpose: 'subscribe' | 'cancel'): Journey => {
-  const pages = Array.from({ length: chance.whole(1, 6) }, (_, seq) =>
-    makeObservation(seq, purpose, { ...pageParts(chance, seq, 'offer'), path: `/${purpose}/${seq}` }),
+  const length = chance.whole(1, 6);
+  const end = purpose === 'cancel' ? 'done' : 'payment';
+  const isWhole = chance.odds(70);
+  const pages = Array.from({ length }, (_, seq) =>
+    makeObservation(seq, isWhole && seq === length - 1 ? end : purpose, {
+      ...pageParts(chance, seq, 'offer'),
+      path: `/${purpose}/${seq}`,
+    }),
   );
   return finish(chance, pages, { id: `j-${purpose}`, purpose });
 };

@@ -15,9 +15,8 @@ export interface PackFileParts {
 
 const HASH = /^[A-Za-z0-9+/]{43}=$/;
 
-const policyOf = ({ scriptHash, styleHash }: PackFileParts) => {
-  if (!HASH.test(scriptHash) || !HASH.test(styleHash)) throw new TypeError('a policy hash is base64 of 32 bytes');
-  return [
+const policyWith = (scriptHash: string, styleHash: string) =>
+  [
     "default-src 'none'",
     `script-src 'sha256-${scriptHash}'`,
     `style-src 'sha256-${styleHash}'`,
@@ -26,6 +25,10 @@ const policyOf = ({ scriptHash, styleHash }: PackFileParts) => {
     "base-uri 'none'",
     "form-action 'none'",
   ].join('; ');
+
+const policyOf = ({ scriptHash, styleHash }: PackFileParts) => {
+  if (!HASH.test(scriptHash) || !HASH.test(styleHash)) throw new TypeError('a policy hash is base64 of 32 bytes');
+  return policyWith(scriptHash, styleHash);
 };
 
 const ENTITIES: Readonly<Record<string, string>> = {
@@ -61,37 +64,75 @@ const checkInline = (name: string, text: string, forbidden: RegExp) => {
 const ENDS_SCRIPT = /<\/script|<!--[\s\S]*<script/i;
 const ENDS_STYLE = /<\/style/i;
 
-const OPEN = '<script type="application/json" id="pack">';
-const CLOSE = '</script>';
+/** What stands between the parts of a file. Everything else in it is one of the parts. */
+const PIECES = {
+  policy:
+    '<!doctype html>\n<html lang="en-IN">\n<head>\n<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="',
+  title: '">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>',
+  style: '</title>\n<style>',
+  noscript: '</style>\n</head>\n<body>\n<noscript>',
+  json: '</noscript>\n<div id="root"></div>\n<script type="application/json" id="pack">',
+  script: '</script>\n<script>',
+} as const;
+const END = '</script>\n</body>\n</html>\n';
+
+type Part = keyof typeof PIECES;
+const PARTS = Object.keys(PIECES) as Part[];
+const joined = (parts: Readonly<Record<Part, string>>): string =>
+  PARTS.map((name) => PIECES[name] + parts[name]).join('') + END;
 
 export const packFile = (parts: PackFileParts): string => {
   checkInline('script', parts.script, ENDS_SCRIPT);
   checkInline('style', parts.style, ENDS_STYLE);
-  return [
-    '<!doctype html>',
-    '<html lang="en-IN">',
-    '<head>',
-    '<meta charset="utf-8">',
-    `<meta http-equiv="Content-Security-Policy" content="${policyOf(parts)}">`,
-    '<meta name="viewport" content="width=device-width, initial-scale=1">',
-    `<title>${inMarkup(parts.title)}</title>`,
-    `<style>${parts.style}</style>`,
-    '</head>',
-    '<body>',
-    `<noscript>${inMarkup(say('pack.noscript'))}</noscript>`,
-    '<div id="root"></div>',
-    `${OPEN}${escaped(canonical(parts.data))}${CLOSE}`,
-    `<script>${parts.script}</script>`,
-    '</body>',
-    '</html>',
-    '',
-  ].join('\n');
+  return joined({
+    policy: policyOf(parts),
+    title: inMarkup(parts.title),
+    style: parts.style,
+    noscript: inMarkup(say('pack.noscript')),
+    json: escaped(canonical(parts.data)),
+    script: parts.script,
+  });
 };
 
-/** The canonical text inside a pack file. Empty when there is none, which `verifyPack` calls unreadable. */
-export const readPackFile = (html: string): string => {
-  const start = html.indexOf(OPEN);
-  const from = start + OPEN.length;
-  const end = html.indexOf(CLOSE, from);
-  return start < 0 || end < 0 ? '' : unescaped(html.slice(from, end));
+export interface PackPage {
+  /** The canonical text of the data. */
+  readonly text: string;
+  /** The program that draws it. */
+  readonly script: string;
+  readonly style: string;
+}
+
+const HASHES = /script-src 'sha256-([^']*)'; style-src 'sha256-([^']*)'/;
+const isPolicy = (policy: string) => {
+  const [, scriptHash = '', styleHash = ''] = HASHES.exec(policy) ?? [];
+  return HASH.test(scriptHash) && HASH.test(styleHash) && policy === policyWith(scriptHash, styleHash);
 };
+
+const isSound = ({ policy, title, style, noscript, json, script }: Readonly<Record<Part, string>>) =>
+  isPolicy(policy) &&
+  [title, noscript, json].every((text) => !/[<>]/.test(text)) &&
+  !ENDS_STYLE.test(style) &&
+  !ENDS_SCRIPT.test(script);
+
+/**
+ * Takes a file apart exactly as it was put together. A browser draws the whole page, so a file with anything
+ * more in it, such as a second block of data, could show something else than what is checked here.
+ */
+export const openPackFile = (html: string): PackPage | null => {
+  const found: Partial<Record<Part, string>> = {};
+  let from = 0;
+  for (const [index, name] of PARTS.entries()) {
+    const next = PARTS[index + 1];
+    if (!html.startsWith(PIECES[name], from)) return null;
+    const start = from + PIECES[name].length;
+    from = next ? html.indexOf(PIECES[next], start) : html.length - END.length;
+    if (from < start) return null;
+    found[name] = html.slice(start, from);
+  }
+  const parts = found as Record<Part, string>;
+  if (!html.endsWith(END) || !isSound(parts)) return null;
+  return { text: unescaped(parts.json), script: parts.script, style: parts.style };
+};
+
+/** The canonical text inside a pack file. Empty when the file is not one, which `verifyPack` calls unreadable. */
+export const readPackFile = (html: string): string => openPackFile(html)?.text ?? '';

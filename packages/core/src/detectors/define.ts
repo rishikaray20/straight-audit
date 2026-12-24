@@ -1,4 +1,11 @@
-import type { Detector, Evidence, Finding, PatternId, RequirementId } from '../contract/index.ts';
+import {
+  type Detector,
+  type Evidence,
+  type Finding,
+  type PatternId,
+  RECORD_LIMIT,
+  type RequirementId,
+} from '../contract/index.ts';
 import type { CopyKey } from '../copy/index.ts';
 import { THRESHOLDS } from './thresholds.ts';
 
@@ -35,7 +42,13 @@ export const defineDetector = ({ look, ...rest }: Definition): Detector => ({
   run: (evidence) =>
     foundFirst(look(evidence))
       .slice(0, THRESHOLDS.findingsPerPattern)
-      .map((draft, index) => ({ id: `${rest.pattern}-${index + 1}`, pattern: rest.pattern, ...draft })),
+      .map((draft, index) => ({
+        id: `${rest.pattern}-${index + 1}`,
+        pattern: rest.pattern,
+        ...draft,
+        // A longer list would make the whole pack unreadable. The first records are the ones to look at.
+        records: draft.records.slice(0, RECORD_LIMIT),
+      })),
 });
 
 const WORD_LIMIT = 300;

@@ -30,3 +30,10 @@ export const contrastsOf = ({ accept, decline }: Pair) =>
   accept.part.contrast === null || decline.part.contrast === null
     ? null
     : { accept: accept.part.contrast, decline: decline.part.contrast };
+
+/** Two answers over the page, and no telling which of them is the yes. What was not understood was not read. */
+export const areAnswersClear = ({ observation }: Place): boolean =>
+  observation.dialogs.every(({ blocking, controls }) => {
+    const kinds = observation.controls.filter(({ id }) => controls.includes(id)).map(({ kind }) => kind);
+    return !blocking || kinds.length !== 2 || kinds.some((kind) => kind !== 'other');
+  });

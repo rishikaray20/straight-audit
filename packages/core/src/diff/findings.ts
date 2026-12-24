@@ -1,6 +1,6 @@
-import { type Assessment, type Change, type Dossier, type Finding, refIn } from '../contract/index.ts';
+import { type Assessment, type Change, type Dossier, type Finding, journeysOf, refIn } from '../contract/index.ts';
 import { feeWords } from '../ledger/keys.ts';
-import { journeysOf, observationsOf } from './journeys.ts';
+import { observationsOf } from './journeys.ts';
 
 export interface Side {
   readonly dossier: Dossier;

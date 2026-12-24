@@ -10,13 +10,21 @@ const BILLING = new Set<Notice['kind']>(['recurring', 'renewal', 'trial']);
 const PAYMENT = new Set(['card', 'upi']);
 
 const PERIOD =
-  /\b(?:day|daily|week|weekly|fortnight|month|monthly|quarter|quarterly|year|yearly|annual|annually|mahin[ae]|hafte|sa+l)\b|\/\s*(?:mo|yr|wk)\b|दिन|सप्ताह|हफ्ते|महीन|माह|साल|वर्ष/i;
+  /\b(?:days?|daily|weeks?|weekly|fortnight|months?|monthly|quarters?|quarterly|years?|yearly|annual|annually|mahin[ae]|hafte|sa+l)\b|\/\s*(?:mo|yr|wk)\b|दिन|सप्ताह|हफ्ते|महीन|माह|साल|वर्ष/i;
 /** The length of a trial is not how often the plan is charged. */
 const TRIAL_LENGTH =
   /\b\d+[- ](?:day|week|month)s?\b(?= (?:free|trial))|\b(?:free|trial)\s+(?:for|of|period of)\s+(?:the )?(?:first )?\d+[- ]\w+|\bfirst \d+ \w+/gi;
 const SAME_PRICE = /same (?:price|amount|rate)|this (?:price|amount)/i;
-const TELLS =
-  /\b(?:remind|notif(?:y|ied|ication)|tell you|let you know|inform|alert|(?:e-?mail|message|sms|text|whatsapp|call) you|advance notice|bata(?:yenge|enge)|yaad dila|suchit)|सूचित|सूचना|याद दिला|बताएंगे|बताएँगे/i;
+const MESSAGE = '(?:sms|e-?mails?|whatsapp|messages?|texts?|calls?|notifications?|alerts?|notice)';
+const TELLS = new RegExp(
+  [
+    String.raw`\b(?:remind|notif(?:y|ied|ication)|tells? you|let you know|inform|alert|(?:e-?mail|message|sms|text|whatsapp|call) you|advance notice)`,
+    String.raw`\b${MESSAGE}\b.{0,60}\bbefore\b|\bbefore\b.{0,40}\b${MESSAGE}\b`,
+    String.raw`\bbata(?:yenge|enge)|\byaad dila|\bsuchit|\bpehle\b.{0,30}\b${MESSAGE}\b|\b${MESSAGE}\b.{0,30}\bpehle\b`,
+    'सूचित|सूचना|याद दिला|बताएंगे|बताएँगे|पहले.{0,40}(?:sms|एसएमएस|ईमेल|संदेश|मैसेज)|(?:sms|एसएमएस|ईमेल|संदेश|मैसेज).{0,40}पहले',
+  ].join('|'),
+  'i',
+);
 const ENDS_ITSELF =
   /\bno (?:card|payment)|(?:will )?(?:not|never) (?:be )?(?:charged|renew)|won'?t (?:be charged|renew)|ends? (?:by itself|automatically|on its own)/i;
 
@@ -73,7 +81,7 @@ const look = (evidence: Evidence): Draft[] => {
       check: 'finding.saas.silent.check',
       words: { missing: listed(missing), notice: quote(first.part.text) },
       measures: [],
-      records: billing.map(({ ref }) => ref).slice(0, 60),
+      records: billing.map(({ ref }) => ref),
       at: first.at,
       origin: first.part.origin,
     },
@@ -82,6 +90,13 @@ const look = (evidence: Evidence): Draft[] => {
 
 export const saasBilling = defineDetector({
   pattern: 'saas-billing',
-  requires: ['recording-finished', 'recording-whole', 'subscribe-recorded', 'fields-read', 'frames-readable'],
+  requires: [
+    'recording-finished',
+    'recording-whole',
+    'subscribe-recorded',
+    'subscribe-ended',
+    'fields-read',
+    'frames-readable',
+  ],
   look,
 });

@@ -115,6 +115,27 @@ describe('a bill that says what it means', () => {
       'Total MRP 1999, Discount on MRP -700, Platform fee 20',
     ],
     [
+      'goods at the price after a discount that is shown beside them',
+      [
+        ['Kurta', 1299],
+        ['Total MRP', 1999],
+        ['Discount on MRP', 700],
+        ['Coupon', 100],
+        ['Total', 1199],
+      ],
+      'Kurta 1299, Coupon -100',
+    ],
+    [
+      'the same goods summed up in Hinglish',
+      [
+        ['Kurta', 1299],
+        ['Saman ka kul daam', 1299],
+        ['Delivery', 49],
+        ['Kul rakam', 1348],
+      ],
+      'Kurta 1299, Delivery 49',
+    ],
+    [
       'a sum on the way to the total',
       [
         ['Kurta', 1299],
@@ -538,6 +559,14 @@ describe('the bound on the work', () => {
     expect(bound).toBe(3728);
     expect(isMet).toBe(false);
     expect(looks).toBe(bound);
+  });
+  test('a long bill that can be read in hundreds of ways is still read soon', () => {
+    const codes = Array.from({ length: 398 }, (): Line => ['Code', 1]);
+    const started = performance.now();
+    const pages = Array.from({ length: 10 }, () => readStep(seen([...codes, ['Total', 392]])));
+    // About a tenth of this on a quiet machine. Describing every line for every reading took ten times as long.
+    expect(performance.now() - started).toBeLessThan(3000);
+    expect(pages[0]).toMatchObject({ state: 'balanced', readings: [{ changes: 3 }] });
   });
   test('the whole of a hostile page stays below 32,000 looks', () => {
     const labels = ['Round off', 'Subtotal', 'Code', 'Coupon', 'MRP', 'Qty 2', 'Total', ''];

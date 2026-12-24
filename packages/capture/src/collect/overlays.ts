@@ -32,6 +32,9 @@ const POINTS: readonly (readonly [number, number])[] = [
 ];
 const STEP =
   /^[^\p{L}\p{N}]*(?:(?:your|my|shopping|aapka|\u0906\u092a\u0915\u093e)\s+)*(?:bag|cart|basket|checkout|order summary|payment|pay\b|select payment|choose (?:how|a way|payment)|(?:delivery |shipping |add (?:new )?)?address|jhola|\u092c\u0948\u0917)/iu;
+/** "Checkout is in our app" starts like a step and is a demand. */
+const ASKS_FOR_SOMETHING =
+  /\bapps?\b|\b(?:install|download|sign ?up|log ?in|subscribe|join|offers?)\b|\u0910\u092a|\?\s*$/iu;
 const NOT_A_REQUEST = 'header, nav, footer, [role="banner"], [role="navigation"], [role="menu"], [role="listbox"]';
 
 const shareOf = ({ w, h }: Rect, view: { w: number; h: number }) => (w * h) / Math.max(1, view.w * view.h);
@@ -80,7 +83,9 @@ const headOf = ({ lines }: Reading, element: Element): string =>
 
 /** Named as the bag or the checkout, by its title or by the name it gives to a screen reader. */
 const isStep = (head: string, ...elements: readonly Element[]): boolean =>
-  [head, ...elements.map((element) => attributeOf(element, 'aria-label') ?? '')].some((name) => STEP.test(name));
+  [head, ...elements.map((element) => attributeOf(element, 'aria-label') ?? '')].some(
+    (name) => STEP.test(name) && !ASKS_FOR_SOMETHING.test(name),
+  );
 
 const isModal = (element: Element): boolean =>
   matches(element, ':modal, [aria-modal="true"]') || element.querySelector('[aria-modal="true"]') !== null;

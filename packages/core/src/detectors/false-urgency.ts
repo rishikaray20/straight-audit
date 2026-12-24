@@ -1,9 +1,18 @@
-import { type Evidence, type Journey, refIn, type TimerReading } from '../contract/index.ts';
+import { type Evidence, type Journey, journeysOf, refIn, type TimerReading } from '../contract/index.ts';
 import type { CopyKey } from '../copy/index.ts';
 import { type Draft, defineDetector, firstOfEach, quote, WHOLE_PURCHASE } from './define.ts';
 import { measure } from './measures.ts';
-import { browserDeadline, compareDeadlines, groupTimers, isFreshVisit, type TimerGroup } from './reading/deadlines.ts';
-import { journeysOf, placesOf, seenIn } from './reading/places.ts';
+import {
+  browserDeadline,
+  compareDeadlines,
+  followsBrowser,
+  groupTimers,
+  isFreshVisit,
+  isStill,
+  type TimerGroup,
+  tolerance,
+} from './reading/deadlines.ts';
+import { placesOf, seenIn } from './reading/places.ts';
 import { THRESHOLDS } from './thresholds.ts';
 
 interface Told {
@@ -87,11 +96,35 @@ const neverEnds = (evidence: Evidence, group: TimerGroup, refs: RefOf): Told[] =
   ];
 };
 
+/**
+ * The end came, the price stayed and the same countdown began again, so it was never the end. A cut-off that comes
+ * round every day is left out, and so is a countdown that never followed the clock which was moved.
+ */
+const beginsAgain = (evidence: Evidence, group: TimerGroup, refs: RefOf): Told[] => {
+  const after = group.readings.find(({ condition }) => condition === 'past-zero');
+  if (!after?.remainingMs || DAILY_CUT_OFF.test(after.text) || !followsBrowser(group, after)) return [];
+  const before = beforeReload(group, after);
+  const isOver = Date.parse(after.seenAt) > browserDeadline(before);
+  const isLater = browserDeadline(after) - browserDeadline(before) > tolerance(before, after);
+  if (!isOver || !isLater || after.price !== group.first.price) return [];
+  return [
+    {
+      say: 'finding.urgency.again',
+      check: 'finding.urgency.again.check',
+      strength: after.price === undefined ? 'needs-eyes' : 'found',
+      measures: [measure(evidence, 'shown', 'remaining', [refs(after)])],
+      readings: [before, after],
+    },
+  ];
+};
+
 /** What happened when the browser's clock went past the end. Only ever something to look at. */
 const atZero = ({ first, readings }: TimerGroup): Told[] => {
   const after = readings.find(({ condition }) => condition === 'past-zero');
   if (!after) return [];
   const gone = after.remainingMs === null;
+  // "For dispatch today, order in 3:12:00" never promised another price. Once the van has left it goes away.
+  if (gone && DAILY_CUT_OFF.test(first.text)) return [];
   const samePrice = after.price !== undefined && after.price === first.price;
   const priceMoved = after.price !== undefined && first.price !== undefined && !samePrice;
   if (priceMoved || !(gone || samePrice)) return [];
@@ -106,15 +139,29 @@ const atZero = ({ first, readings }: TimerGroup): Told[] => {
   ];
 };
 
+/** It says that time is running out and shows time that does not run. That is a claim like any other. */
+const standsStill = (journey: Journey, { first, readings }: TimerGroup, refs: RefOf): Draft => ({
+  strength: 'needs-eyes',
+  say: 'finding.urgency.claim',
+  check: 'finding.urgency.claim.check',
+  words: { claim: quote(first.text) },
+  measures: [],
+  records: readings.map(refs),
+  at: placeOf(journey, first),
+  origin: first.origin,
+});
+
 const fromTimers = (evidence: Evidence, journey: Journey): Draft[] => {
   const refs = ({ id }: TimerReading) => refIn(journey.purpose, id);
   return groupTimers(journey.timerReadings).flatMap((group) => {
-    const found = [...restarts(evidence, group, refs), ...neverEnds(evidence, group, refs)];
+    if (isStill(group)) return [standsStill(journey, group, refs)];
+    const moved = [...restarts(evidence, group, refs), ...neverEnds(evidence, group, refs)];
+    const found = moved.length > 0 ? moved : beginsAgain(evidence, group, refs);
     return (found.length > 0 ? found : atZero(group)).map(
       ({ readings, ...told }): Draft => ({
         ...told,
         words: { timer: quote(group.first.text) },
-        records: readings.map(refs).slice(0, 60),
+        records: readings.map(refs),
         at: placeOf(journey, group.first),
         origin: group.first.origin,
       }),

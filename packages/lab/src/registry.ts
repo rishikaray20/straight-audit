@@ -1,18 +1,25 @@
 // Every shop the lab can open, by the first part of its address.
+import { HELD_RECIPES } from './heldout/all.ts';
 import type { LabCase } from './lab-case.ts';
 import { type Stocked, stock } from './make-shop.ts';
+import type { Recipe } from './recipe.ts';
 import { RECIPES } from './recipes/all.ts';
 import { grow } from './seeded.ts';
 import type { Shop } from './shop.ts';
 
-export const STOCKED: readonly Stocked[] = RECIPES.flatMap((recipe) => [
-  stock(recipe, 'planted'),
-  stock(recipe, 'honest'),
-]);
+const stockAll = (recipes: readonly Recipe[], shelf?: string): Stocked[] =>
+  recipes.flatMap((recipe) => [stock(recipe, 'planted', shelf), stock(recipe, 'honest', shelf)]);
+
+export const STOCKED: readonly Stocked[] = stockAll(RECIPES);
 export const CASES: readonly LabCase[] = STOCKED.map(({ entry }) => entry);
 
-const byKey = new Map(STOCKED.map(({ shop }) => [shop.key, shop]));
-const byId = new Map(STOCKED.map(({ entry, shop }) => [entry.id, shop]));
+/** Written apart from the product's rules, and measured apart from the cases above. No seeded shop uses them. */
+const HELD: readonly Stocked[] = stockAll(HELD_RECIPES, 'heldout/');
+export const HELD_OUT: readonly LabCase[] = HELD.map(({ entry }) => entry);
+
+const OPEN = [...STOCKED, ...HELD];
+const byKey = new Map(OPEN.map(({ shop }) => [shop.key, shop]));
+const byId = new Map(OPEN.map(({ entry, shop }) => [entry.id, shop]));
 
 export const shopOf = (id: string): Shop => {
   const shop = byId.get(id);

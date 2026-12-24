@@ -9,7 +9,9 @@ const REFUSAL = [
   String.raw`\b(?:not|never|cannot|no longer|opt(?:ing)?[- ]out|un(?:tick|check|select|subscribe)|n[ae]?hi+n?)\b`,
   String.raw`\bmat (?:kar|bhej|jod|dikha|bata|do)`,
   String.raw`\b(?:do|does|did|wo|would|ca|could|is|are|should)n'?t\b`,
-  'नहीं|मत',
+  // "na" and "न" refuse in front of the verb. At the end of a sentence they only ask for agreement.
+  String.raw`\bna(?=\s+\p{L})`,
+  String.raw`नहीं|मत|(?<![\p{L}\p{M}])न(?![\p{L}\p{M}])`,
 ].join('|');
 /** These turn a sentence round without refusing anything by themselves: "add a gift box without a card". */
 const TURN = String.raw`\b(?:without|unless|bina)\b|बिना`;
@@ -21,8 +23,8 @@ const WANTED = [
   'भेज|ऑफर|संदेश|ईमेल|चाहिए|दान|बीमा|जोड',
 ].join('|');
 
-const NEGATIVES = new RegExp(`${REFUSAL}|${TURN}`, 'gi');
-const REFUSES_WANTED = new RegExp(`(?:${REFUSAL}).*(?:${WANTED})`, 'i');
+const NEGATIVES = new RegExp(`${REFUSAL}|${TURN}`, 'giu');
+const REFUSES_WANTED = new RegExp(`(?:${REFUSAL}).*(?:${WANTED})`, 'iu');
 
 const plain = (text: string) => text.replace(/[\u2018\u2019\u02BC]/g, "'").replace(EMPHASIS, ' ');
 

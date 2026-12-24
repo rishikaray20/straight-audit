@@ -1,6 +1,6 @@
 // What a form field asks for, from its markup and its label. Never from what is in it.
 import type { Field } from '@straight-audit/core';
-import { attributeOf, tagOf, textContentOf } from './dom.ts';
+import { attributeOf, closest, tagOf, textContentOf } from './dom.ts';
 
 export type Asks = Field['asks'];
 
@@ -66,6 +66,11 @@ const hintText = (element: Element, label: string) =>
 export const asksHowMany = (element: Element, label = ''): boolean => COUNT.test(hintText(element, label));
 
 const labelsOf = (element: Element): string => {
+  // Asking the browser for labels searches the whole page. Without an id only a label around the field can be meant.
+  if (!attributeOf(element, 'id')) {
+    const around = closest(element, 'label');
+    return around ? (textContentOf(around) ?? '') : '';
+  }
   const labels = 'labels' in element ? (element.labels as NodeListOf<HTMLLabelElement> | null) : null;
   return [...(labels ?? [])].map((label) => textContentOf(label) ?? '').join(' ');
 };

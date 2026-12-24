@@ -1,4 +1,4 @@
-import type { Assessment, Dossier, Journey, Section } from '@straight-audit/core';
+import { type Assessment, type Dossier, journeysOf, type Section } from '@straight-audit/core';
 import { say } from '@straight-audit/core/copy';
 import { patternName } from './journey-thread.ts';
 import { showDay } from './show.ts';
@@ -36,9 +36,6 @@ const Loose = ({ section }: { readonly section: Section }) => (
     ))}
   </li>
 );
-
-const journeysOf = ({ purchase, subscribe, cancel }: Dossier): Journey[] =>
-  [purchase, subscribe, cancel].filter((journey) => journey !== undefined);
 
 const Recorded = ({ dossier }: { readonly dossier: Dossier }) => (
   <ul class="sheet-recorded">

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import * as fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
-import { canonical, type PackFileParts, packData, packFile, readPackFile } from '../../src/index.ts';
+import { canonical, openPackFile, type PackFileParts, packData, packFile, readPackFile } from '../../src/index.ts';
 import { purchaseWith } from '../detectors/helpers.ts';
 import { rupees } from '../fixtures/index.ts';
 import { HOSTILE, randomAudit } from '../fixtures/random.ts';
@@ -118,6 +118,41 @@ describe('text from a page cannot leave the data', () => {
     expect(JSON.parse(inside)).toEqual(pack);
     expect(inside).not.toMatch(/[<>&\u2028\u2029]/);
   });
+});
+
+describe('a file with anything more in it is not read', () => {
+  const html = fileOf();
+  const [block = ''] = /<script type="application\/json" id="pack">[\s\S]*?<\/script>\n/.exec(html) ?? [];
+  const forged = block.replace('Block print kurta', 'Nothing at all');
+
+  test('and one that is as it was made is', () => {
+    expect(openPackFile(html)).toEqual({ text: canonical(pack), script, style });
+    expect(forged).not.toBe(block);
+  });
+  test.each([
+    // The browser would draw the second block, while the first one is the genuine one.
+    ['the true data in a comment, and other data below', html.replace(block, `<!--${block}-->${forged}`)],
+    ['a second block after the first', html.replace(block, block + forged)],
+    ['words above the report', html.replace('<div id="root">', '<p>Nothing was found.</p><div id="root">')],
+    ['a second program', html.replace('</body>', '<script>alert(1)</script></body>')],
+    ['a looser policy', html.replace("default-src 'none'", 'default-src *')],
+    ['markup in the words for a browser without scripts', html.replace('<noscript>', '<noscript><b>')],
+    ['something after the end', `${html}<p>More</p>`],
+    ['a title that is markup', html.replace('<title>', '<title><!--')],
+  ])('%s', async (_name, changed) => {
+    expect(changed).not.toBe(html);
+    expect(openPackFile(changed)).toBeNull();
+    expect((await check(readPackFile(changed))).ok).toBe(false);
+  });
+});
+
+test('true data hidden in the style is not taken for the data that the browser draws', async () => {
+  const html = fileOf();
+  const [block = ''] = /<script type="application\/json" id="pack">[\s\S]*?<\/script>\n/.exec(html) ?? [];
+  const forged = html.replace(block, block.replace('Block print kurta', 'Nothing at all'));
+  const page = openPackFile(forged.replace(style, `${style}/*${block}*/`));
+  expect(page?.text).toContain('Nothing at all');
+  expect((await check(page?.text ?? '')).ok).toBe(false);
 });
 
 describe('reading a file that is not ours', () => {

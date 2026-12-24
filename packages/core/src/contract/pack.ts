@@ -60,6 +60,7 @@ export const PROBLEMS = [
   'picture-changed',
   'picture-missing',
   'findings-differ',
+  'page-changed',
 ] as const;
 export interface VerifyProblem {
   readonly kind: (typeof PROBLEMS)[number];

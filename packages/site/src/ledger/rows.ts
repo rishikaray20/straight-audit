@@ -45,9 +45,9 @@ export const sayCount = (rows: readonly LedgerRow[]) => {
 };
 
 const RECORDINGS: readonly (readonly [readonly RequirementId[], 'cancel' | 'subscribe' | 'both'])[] = [
-  [['cancel-recorded'], 'cancel'],
-  [['subscribe-recorded'], 'subscribe'],
-  [['cancel-recorded', 'subscribe-recorded'], 'both'],
+  [['cancel-recorded', 'cancel-ended'], 'cancel'],
+  [['subscribe-recorded', 'subscribe-ended'], 'subscribe'],
+  [['cancel-recorded', 'cancel-ended', 'subscribe-recorded', 'subscribe-ended'], 'both'],
 ];
 
 /** Which one recording would tie the most loose ends. It only promises what the report itself says. */

@@ -1,4 +1,5 @@
 import type { Role } from '../contract/index.ts';
+import { remember } from '../remember.ts';
 import { plain, WORDS, withoutQuantity } from './words.ts';
 
 /** Spellings of one word, so a fee named in Hindi at one step is the same fee in English at the next. */
@@ -12,13 +13,13 @@ const FEE_WORDS =
   /^(?:fees?|charges?|cost|amount|shulk|kharcha|ka|का|शुल्क|चार्ज|खर्च|gst|tax|taxes|incl|including|inclusive|of|all|total|applied|\d+%?)$/u;
 
 /** The words that say which fee it is: "Handling charges (incl. GST)" and "Handling fee" are both "handling". */
-export const feeWords = (label: string): readonly string[] => {
+export const feeWords = remember((label: string): readonly string[] => {
   if (WORDS.cod.test(plain(label))) return ['cash', 'on', 'delivery'];
   return plain(label)
     .split(' ')
     .filter((word) => word !== '' && !FEE_WORDS.test(word))
     .map((word) => SPELLINGS.find(([spelling]) => spelling.test(word))?.[1] ?? word);
-};
+});
 
 const taxKey = (label: string) => /\b(?:cgst|sgst|utgst|cess)\b/.exec(plain(label))?.[0] ?? 'tax';
 const tipKey = (label: string) => (/(?<![^ ])(?:tips?|टिप)(?![^ ])/u.test(plain(label)) ? 'tip' : 'donation');

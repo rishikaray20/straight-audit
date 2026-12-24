@@ -1,13 +1,15 @@
 // The words shops use for the lines of a bill, in English, Hindi and Hinglish, and how two labels are compared.
+import { remember } from '../remember.ts';
 
 /** Lower case, one spelling for each character, no punctuation, single spaces. */
-export const plain = (text: string): string =>
+export const plain = remember((text: string): string =>
   text
     .normalize('NFKC')
     .toLowerCase()
     .replaceAll('\u00d7', ' x ')
     .replace(/[^\p{L}\p{M}\p{N}%]+/gu, ' ')
-    .trim();
+    .trim(),
+);
 
 /** Matches whole words of plain text. `\b` cannot be used: it does not know Hindi letters. */
 const words = (pattern: string, flags = 'u') => new RegExp(`(?<![^ ])(?:${pattern.normalize('NFKC')})(?![^ ])`, flags);
@@ -16,6 +18,12 @@ const TAX = 'gst|cgst|sgst|igst|utgst|vat|tax|taxes|cess|कर|करों|ट
 const FEE = 'fees?|charges?|surcharge|levy|shulk|kharcha|शुल्क|चार्ज|चार्जेस|खर्च';
 const COD = 'cod|c o d|cash on delivery|pay on delivery|cash handling|कैश ऑन डिलीवरी';
 const DELIVERY = 'delivery|shipping|freight|courier|postage|deliver by|डिलीवरी|डिलिवरी|शिपिंग';
+/** A way to deliver often goes by how fast it is: "Express, 2 days", "Same day", "Jaldi, kal tak". */
+const SPEED =
+  'express|standard|priority|economy|regular|fast|fastest|quick|instant|overnight|same day|next day|speed post|by air|jaldi|turant|' +
+  'एक्सप्रेस|स्टैंडर्ड|जल्दी|तुरंत';
+const ARRIVES =
+  '(?:(?:in|within|by) )?(?:\\d+ )?(?:to \\d+ )?(?:(?:working|business) )?(?:days?|hours?|hrs?|mins?|minutes?|din|ghante|today|tomorrow|aaj|kal|दिन|घंटे|आज|कल)(?: (?:mein|tak|में|तक))?(?: (?:free|muft|मुफ्त|मुफ़्त))?';
 const TIP = 'tip|tips|donation|donate|charity|contribution|contribute|daan|दान|डोनेशन|टिप';
 const ROUND_OFF = 'round(?:ed|ing)? ?off|rounding|rounded (?:up|down)|^round (?:up|down)$|राउंड ऑफ|राउंडिंग';
 const DISCOUNT =
@@ -29,6 +37,10 @@ const LIST_PRICE = 'mrp|m r p|list price|original price|regular price|एमआ�
 const TOTAL =
   'total|payable|to pay|to be paid|you (?:ll )?pay|(?:amount|balance|payment) due|final amount|pay now|^amount$|kul|bhugtan|कुल|देय|भुगतान';
 const COVER = 'insurance|warranty|protection plan|बीमा';
+/** The things in the bag as a whole. "Kurta ka daam" is one thing, and "saamaan ka daam" is all of them. */
+const GOODS =
+  'saa?maa?n|items?|products?|cheezo?n?|kapdo?n?|maal|सामान|आइटम(?:ों)?|वस्तुओं|वस्तुएं|उत्पादों?|चीज़ों|चीजों|कपड़ों|माल';
+const SUM = 'kul|total|daam|dam|mol|mulya|kee?mat|rakam|rashi|jod|कुल|योग|जोड़|दाम|मूल्य|कीमत|क़ीमत|राशि|रकम';
 
 export const WORDS = {
   tax: words(TAX),
@@ -39,7 +51,7 @@ export const WORDS = {
   feeLast: words(`(?:${FEE})$`),
   cod: words(COD),
   codPicked: words(`${COD}|pay cash|cash`),
-  delivery: words(`${DELIVERY}|^(?:express|standard|priority|same day|next day)$`),
+  delivery: words(`${DELIVERY}|^(?:${SPEED})(?: ${ARRIVES})?$`),
   tip: words(TIP),
   roundOff: words(ROUND_OFF),
   discount: words(DISCOUNT),
@@ -50,7 +62,8 @@ export const WORDS = {
     `sub ?total|(?:items?(?: s)?|product|goods|merchandise) (?:total|value|amount|price)|(?:total|bag|cart) (?:${LIST_PRICE}|product price)|` +
       `(?:${LIST_PRICE}) total|(?:total|amount|price) before .*|(?:order|cart|bag|basket) (?:value|amount)|taxable (?:value|amount)|` +
       '^(?:(?:selling|base|sale|special|offer|deal|our|your|net) )?price(?: \\d+.*)?$|^(?:\\d+ )?items?(?: \\d+)?$|' +
-      'उप ?योग|उप कुल|^(?:मूल्य|कीमत)(?: \\d+.*)?$|कुल (?:एमआरपी|मूल्य)',
+      `(?:${GOODS}) (?:ka|ki|ke|का|की|के) (?:(?:kul|कुल) )?(?:${SUM})|(?:kul|कुल) (?:${LIST_PRICE}|${GOODS}|मूल्य)|` +
+      'up yog|उप ?योग|उप कुल|^(?:मूल्य|कीमत)(?: \\d+.*)?$',
   ),
   cover: words(COVER),
   fromTo: words('before|after'),
@@ -71,7 +84,7 @@ export const WORDS = {
 const FILLER =
   'amount|value|price|order|bill|grand|net|final|estimated|est|your|overall|invoice|new|current|items?|products?|goods|' +
   'inr|rs|due|cost|after|before|for|of|on|in|the|and|a|all|with|only|now|small|bag|cart|basket|total|government|govt|' +
-  'applied|applicable|ka|ki|ke|rashi|राशि|का|की|के|आपकी|aapki|आइटम|dena|hai|aapko|आपको|देना|है|pay|paid|payment|balance|be|you|ll|kharcha|partner|secure|express|standard|service|extra|other|' +
+  'applied|applicable|ka|ki|ke|rashi|rakam|daam|dam|kee?mat|mulya|jod|yog|राशि|रकम|दाम|कीमत|मूल्य|जोड़|योग|का|की|के|आपकी|aapki|आइटम|dena|hai|aapko|आपको|देना|है|pay|paid|payment|balance|be|you|ll|kharcha|partner|secure|express|standard|service|extra|other|' +
   '\\d+ ?%?|x';
 const KNOWN = words(
   [TAX, FEE, COD, DELIVERY, TIP, ROUND_OFF, DISCOUNT, SAVING, SERVICE, LIST_PRICE, TOTAL, 'sub ?total', FILLER].join(
@@ -91,11 +104,12 @@ export const isBillWording = (label: string): boolean =>
 const QUANTITY_SUFFIX = words('x ?\\d+|\\d+ ?x|(?:qty|quantity|मात्रा) ?\\d+|\\d+ (?:pcs?|pieces?|nos?|units?)', 'gu');
 
 /** A label without its quantity, so "Kurta x 2" and "kurta (2)" are the same words. */
-export const withoutQuantity = (label: string): string =>
+export const withoutQuantity = remember((label: string): string =>
   plain(label.replace(/\(\s*(?:x|\u00d7)?\s*\d+\s*\)/giu, ' '))
     .replace(QUANTITY_SUFFIX, ' ')
     .replace(/ +/g, ' ')
-    .trim();
+    .trim(),
+);
 
 const EMPTY = words(
   'add|to|the|a|an|my|your|of|for|with|and|in|this|it|bag|cart|basket|buy|now|yes|please|i|want|select|choose|option|' +
@@ -103,12 +117,14 @@ const EMPTY = words(
 );
 
 /** The words that carry meaning. Numbers and shop verbs are left out. */
-export const tokensOf = (text: string): ReadonlySet<string> =>
-  new Set(
-    plain(text)
-      .split(' ')
-      .filter((token) => token !== '' && !/^\d+%?$/.test(token) && !EMPTY.test(token)),
-  );
+export const tokensOf = remember(
+  (text: string): ReadonlySet<string> =>
+    new Set(
+      plain(text)
+        .split(' ')
+        .filter((token) => token !== '' && !/^\d+%?$/.test(token) && !EMPTY.test(token)),
+    ),
+);
 
 /** True when every word of the first is in the second. No words are in nothing. */
 export const isWithin = (small: ReadonlySet<string>, large: ReadonlySet<string>) =>
@@ -120,7 +136,7 @@ export interface Phrase {
   readonly words: string;
   readonly tokens: ReadonlySet<string>;
 }
-export const phrase = (text: string): Phrase => ({ words: plain(text), tokens: tokensOf(text) });
+export const phrase = remember((text: string): Phrase => ({ words: plain(text), tokens: tokensOf(text) }));
 
 /** How close two titles are, from 0 to 1. Zero unless one holds every word of the other. */
 export const likeness = ({ tokens: one }: Phrase, { tokens: two }: Phrase): number => {

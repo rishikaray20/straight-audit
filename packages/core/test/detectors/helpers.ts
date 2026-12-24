@@ -47,9 +47,16 @@ export const purchaseWith = (
     input,
   );
 
+const LAST = { subscribe: 'payment', cancel: 'done' } as const;
+
+/** Joining or leaving, recorded to the end unless a page says what else its last step is. */
 export const planOf = (purpose: 'subscribe' | 'cancel', pages: readonly Input[]): Journey =>
   journeyOf(
-    pages.map((page, index) => ({ stage: purpose, path: `/${purpose}/${index}`, ...page })),
+    pages.map((page, index) => ({
+      stage: index === pages.length - 1 ? LAST[purpose] : purpose,
+      path: `/${purpose}/${index}`,
+      ...page,
+    })),
     { id: `j-${purpose}`, purpose },
   );
 

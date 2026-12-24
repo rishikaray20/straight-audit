@@ -90,9 +90,10 @@ const listenTo = (place: EventTarget, { journal, memory, waiter }: Desk, signal:
     const dialog = event.key === 'Escape' ? journal.openDialog() : null;
     if (dialog) add({ did: 'dismiss', element: dialog });
   });
-  on('click', (_, hit) => {
+  on<MouseEvent>('click', ({ detail }, hit) => {
     sentFrom = null;
-    add(readPress(hit));
+    const press = readPress(hit);
+    add(press && { ...press, again: detail > 1 });
   });
   on('change', (_, hit) => add(readChange(hit)));
   on<SubmitEvent>('submit', (event, form) => {
@@ -138,12 +139,19 @@ export const watch = (options: WatchOptions): Watcher => {
   const journal = createJournal(doc, options, memory);
   const heard = new WeakSet<Document>([doc]);
 
-  const look = () => {
-    journal.look();
+  const listenInside = () => {
     for (const inner of documentsIn(win)) if (!heard.has(inner)) listenTo(inner, desk, signal);
     for (const inner of documentsIn(win)) heard.add(inner);
   };
-  const waiter = createWaiter(win, () => documentsIn(win), look);
+  const look = () => {
+    journal.look();
+    listenInside();
+  };
+  const settle = () => {
+    journal.settle();
+    listenInside();
+  };
+  const waiter = createWaiter(win, () => documentsIn(win), settle);
   const desk: Desk = { journal: { ...journal, look }, memory, waiter };
 
   listenTo(win, desk, signal);

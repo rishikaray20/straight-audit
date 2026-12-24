@@ -51,6 +51,8 @@ export const elementAt = method<(self: Document, x: number, y: number) => Elemen
   'Document',
   'elementFromPoint',
 );
+/** From the top down. */
+export const elementsAt = method<(self: Document, x: number, y: number) => Element[]>('Document', 'elementsFromPoint');
 
 export const isChecked = getter<HTMLInputElement, boolean>('HTMLInputElement', 'checked');
 export const inputLabelsOf = getter<HTMLInputElement, NodeListOf<HTMLLabelElement> | null>(

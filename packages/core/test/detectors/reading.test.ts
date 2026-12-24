@@ -30,6 +30,15 @@ describe('names', () => {
     [true, 'M', 'L'],
     [true, '38', '40'],
     [true, 'Indigo / M', 'Rust / M'],
+    [true, 'Ochre, 3 to 4 years', 'Ochre, 4 to 5 years'],
+    [true, '5.2 m', '5.5 m'],
+    [true, 'Ochre, Queen', 'Ochre, King'],
+    [true, 'Pack of 2', 'Pack of 4'],
+    [false, '3 to 4 years', '3-4 years'],
+    [false, 'Ochre, M', 'Hand made, Jodhpur'],
+    [false, 'M', 'M, chest 38'],
+    [false, 'UK 8', 'EU 42'],
+    [false, 'Grey, M', 'Gray, M'],
     [false, 'M', 'Size: Medium'],
     [false, 'M', '38'],
     [false, 'M', 'Madder red'],
@@ -79,7 +88,11 @@ describe('deadlines', () => {
 });
 
 describe('references', () => {
-  const evidence = evidenceOf({ purchase: purchaseWith(), cancel: planOf('cancel', [{}]), answers: [] });
+  const evidence = evidenceOf({
+    purchase: purchaseWith(),
+    cancel: planOf('cancel', [{ stage: 'cancel' }]),
+    answers: [],
+  });
   test('lead to one thing in one journey, or to nothing', () => {
     expect(observationAt(evidence, 'o2')?.stage).toBe('cart');
     expect(observationAt(evidence, 'cancel:o1')?.stage).toBe('cancel');

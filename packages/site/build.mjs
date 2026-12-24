@@ -1,7 +1,8 @@
 // Builds the site, puts the practice shop beside it, and builds the test scenes from the same sources.
-import { cpSync, mkdirSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
+import { withPolicy } from './plugin/policy.ts';
 import { drawImages } from './scripts/images.ts';
 import { TREESHAKE } from './vite.config.ts';
 
@@ -27,6 +28,8 @@ const addShop = (dist) => {
   mkdirSync(`${dist}/shop`, { recursive: true });
   cpSync(SHOP, `${dist}/shop`, { recursive: true });
   cpSync(`${COLLECTOR}/page.js`, `${dist}/shop/page.js`);
+  const page = `${dist}/shop/index.html`;
+  writeFileSync(page, withPolicy(readFileSync(page, 'utf8')));
 };
 
 const configFile = here('vite.config.ts');

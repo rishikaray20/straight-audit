@@ -1,7 +1,19 @@
 import { describe, expect, test } from 'vitest';
 import type { CartItem, Journey } from '../../src/index.ts';
 import { PAGE, rupees } from '../fixtures/index.ts';
-import { action, bagLine, journeyOf, KURTA, look, notice, offer, purchaseWith, told, total } from './helpers.ts';
+import {
+  action,
+  bagLine,
+  control,
+  journeyOf,
+  KURTA,
+  look,
+  notice,
+  offer,
+  purchaseWith,
+  told,
+  total,
+} from './helpers.ts';
 
 const item = (input: Partial<CartItem>, id = 'o2.i1'): CartItem => ({
   id,
@@ -37,7 +49,8 @@ describe('what reached the bag is not what was clicked', () => {
     expect(told(findings)).toEqual([
       'found: Block print kurta was \u20b91,299 when it was clicked and \u20b91,499 in the bag.',
     ]);
-    expect(findings[0]?.measures.map(({ from }) => from)).toEqual([['o1'], ['o2.i1']]);
+    expect(findings[0]?.measures.map(({ from }) => from)).toEqual([['o1'], ['o2.i1'], ['o2.i1', 'o1']]);
+    expect(findings[0]?.measures.at(-1)).toMatchObject({ name: 'rise', value: 20_000 });
   });
   test('a line for several pieces is divided, when it can be', () => {
     expect(told(arrive([item({ unit: undefined, line: rupees(2998), quantity: 2 })]))[0]).toContain(
@@ -84,6 +97,137 @@ describe('what is only a question', () => {
       { stage: 'product', notices: [gone], actions: [action('o2.a1', 'click', 'Size chart')] },
     ]);
     expect(look('bait-and-switch', looking)).toEqual([]);
+  });
+});
+
+describe('what the shopper went on to choose', () => {
+  const SHAWL = { title: 'Pashmina shawl', variant: 'Ivory, 70 cm', price: rupees(4200), inStock: true };
+  const swatch = (id: string, text: string, group: string, checked = false) =>
+    control(id, 'radio', text, { group, checked });
+  const swatches = [swatch('o1.c1', 'Ivory', 'g1', true), swatch('o1.c2', 'Plum', 'g1')];
+  const pick = (text: string, id = 'o2.a1') => ({
+    ...action(id, 'choose', text, SHAWL.title),
+    target: { role: 'radio', name: text, text, css: '' },
+  });
+  const fromList = (name: string, value: string | undefined, id = 'o2.a2') => ({
+    ...action(id, 'choose', '', value),
+    target: { role: 'combobox', name, text: '', css: '' },
+  });
+  const buy = action('o2.a9', 'click', 'Add to cart');
+  const bagged = (variant: string, actions: Journey['observations'][number]['actions'], input = {}) =>
+    look(
+      'bait-and-switch',
+      purchaseWith({
+        product: { offer: { ...SHAWL, ...input }, controls: swatches },
+        cart: { rows: [], items: [item({ title: SHAWL.title, variant, unit: SHAWL.price })], actions },
+      }),
+    );
+
+  test('another colour came, though it is the one the page began with', () => {
+    expect(told(bagged('Ivory, 70 cm', [pick('Plum'), buy]))).toEqual([
+      'found: Pashmina shawl, 70 cm, Plum was chosen. Pashmina shawl, Ivory, 70 cm is in the bag.',
+    ]);
+  });
+  test('the last choice of a kind is the one that counts', () => {
+    expect(bagged('Ivory, 70 cm', [pick('Plum'), pick('Ivory', 'o2.a3'), buy])).toEqual([]);
+    const twice = [fromList('Width', '90 cm'), fromList('Width', '110 cm', 'o2.a3'), buy];
+    expect(bagged('Ivory, 110 cm', twice)).toEqual([]);
+    expect(bagged('Ivory, 90 cm', twice)).toHaveLength(1);
+  });
+  test('sizes that share a number are still two sizes', () => {
+    const child = { title: 'Pashmina shawl', variant: 'Ivory, 1 to 2 years' };
+    const chosen = [fromList('Age', '3 to 4 years'), buy];
+    expect(bagged('Ivory, 4 to 5 years', chosen, child)).toHaveLength(1);
+    expect(bagged('Ivory, 3-4 years', chosen, child)).toEqual([]);
+    expect(bagged('Ivory, 5.2 m', [fromList('Length', '5.5 m'), buy], { variant: 'Ivory, 6.0 m' })).toHaveLength(1);
+  });
+  test('the size or the colour may stand in the title of the line', () => {
+    const titled = (title: string) =>
+      look(
+        'bait-and-switch',
+        purchaseWith({
+          product: { offer: SHAWL, controls: swatches },
+          cart: {
+            rows: [],
+            items: [item({ title, variant: undefined, unit: SHAWL.price })],
+            actions: [pick('Plum'), fromList('Width', '90 cm'), buy],
+          },
+        }),
+      );
+    for (const other of ['Pashmina shawl (Ivory, 90 cm)', 'Ivory pashmina shawl', 'Pashmina shawl - 70 cm'])
+      expect(titled(other)).toHaveLength(1);
+    for (const same of ['Pashmina shawl (Plum, 90 cm)', 'Pashmina shawl x 2', 'Pashmina shawl, 1 pc', 'Pashmina shawl'])
+      expect(titled(same)).toEqual([]);
+  });
+  test('says nothing when it arrived as chosen, in other words or another order', () => {
+    const chosen = [pick('Plum'), fromList('Width', '90 cm'), buy];
+    for (const variant of ['Plum, 90 cm', '90 cm / Plum', 'Colour: Plum, Width: 90 cm'])
+      expect(bagged(variant, chosen)).toEqual([]);
+  });
+  test('says nothing when the choice was a plain button, or the page did not say what was chosen', () => {
+    const pressed = {
+      ...action('o2.a1', 'click', '90 cm'),
+      target: { role: 'button', name: '90 cm', text: '90 cm', css: '' },
+    };
+    expect(bagged('Ivory, 90 cm', [pressed, buy])).toEqual([]);
+    expect(bagged('Ivory, 90 cm', [fromList('Width', undefined), buy])).toEqual([]);
+  });
+  test('how many is not a choice of what', () => {
+    expect(bagged('Ivory, 70 cm', [fromList('Quantity', '2'), buy])).toEqual([]);
+  });
+});
+
+describe('less than what was clicked', () => {
+  test.each(['Block print kurta sample', 'Cover for block print kurta', 'Block print kurta, bina dupatte ke'])(
+    '%s is another thing',
+    (title) => {
+      expect(told(arrive([item({ title })]))).toEqual([
+        `found: Block print kurta was clicked. ${title} is in the bag.`,
+      ]);
+    },
+  );
+  test.each(['Block print kurta with cover', 'Block print kurta + free sample', 'Block print kurta, hand made'])(
+    '%s is the thing itself',
+    (title) => {
+      expect(arrive([item({ title })])).toEqual([]);
+    },
+  );
+});
+
+describe('something beside what was clicked', () => {
+  const polish = item({ title: 'Brass polish', variant: undefined, unit: rupees(120) });
+
+  test('the shopper reached for it, or the page offers it as an extra', () => {
+    expect(arrive([polish], [action('o2.a1', 'choose', 'Brass polish \u20b9120'), { ...add, id: 'o2.a2' }])).toEqual(
+      [],
+    );
+    const controls = [control('o2.c1', 'checkbox', 'Brass polish \u20b9120', { checked: true, amount: rupees(120) })];
+    const page = purchaseWith({ cart: { rows: [], items: [polish], controls, actions: [add] } });
+    expect(look('bait-and-switch', page)).toEqual([]);
+  });
+  test('the total still holds the price of what was clicked', () => {
+    const cart = (sum: number) =>
+      look(
+        'bait-and-switch',
+        purchaseWith({
+          cart: { rows: [{ label: 'Brass polish', amount: rupees(120) }, total(sum)], items: [polish], actions: [add] },
+        }),
+      );
+    expect(cart(1419)).toEqual([]);
+    expect(cart(120)).toMatchObject([{ strength: 'found' }]);
+    expect(cart(1500)).toMatchObject([{ strength: 'needs-eyes' }]);
+  });
+  test('two of another thing at the same price are not one of them and the thing that was clicked', () => {
+    const pair = item({
+      title: 'Brass polish',
+      variant: undefined,
+      unit: offer.price,
+      line: rupees(2598),
+      quantity: 2,
+    });
+    const rows = [{ label: 'Brass polish', amount: rupees(2598) }, total(2598)];
+    const page = purchaseWith({ cart: { rows, items: [pair], actions: [add] } });
+    expect(look('bait-and-switch', page)).toMatchObject([{ strength: 'found', say: 'finding.switch.title' }]);
   });
 });
 

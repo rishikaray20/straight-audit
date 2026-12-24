@@ -57,6 +57,39 @@ describe('something in the bill that nobody asked for', () => {
   });
 });
 
+describe('something that was only offered', () => {
+  const choice = (text: string, amount: number, input: Partial<ReturnType<typeof control>> = {}) =>
+    control('o2.c1', 'checkbox', text, { group: 'form', checked: false, amount: rupees(amount), ...input });
+  /** The bag shows something to take or leave, and the payment page charges for it. */
+  const charged = (label: string, amount: number, controls: ReturnType<typeof control>[], cart = {}) => {
+    const rows = [bagLine, { label, amount: rupees(amount) }, total(1299 + amount)];
+    const journey = purchaseWith({ cart: { rows: [bagLine, total(1299)], controls, ...cart }, payment: { rows } });
+    return told([...look('basket-sneaking', journey), ...look('drip-pricing', journey)]);
+  };
+  const standard = control('o2.c3', 'radio', 'Standard delivery Free', { amount: rupees(0), checked: true });
+  const express = control('o2.c4', 'radio', 'Express delivery \u20b999', { amount: rupees(99), checked: false });
+
+  test.each([
+    ['a box left alone', 'Gift wrap', 49, [choice('Add gift wrap for \u20b949', 49)]],
+    ['a charge whose name says nothing', 'Priority handling', 49, [choice('Priority handling \u20b949', 49)]],
+    ['the dearer of two ways to deliver', 'Express delivery', 99, [standard, express]],
+  ])('is found when it is charged: %s', (_name, label, amount, controls) => {
+    expect(charged(label, amount, controls)).toEqual([`found: ${label}, \u20b9${amount}. You did not add it.`]);
+  });
+  test('is found when its price stood in a line beside the box', () => {
+    const line = { label: 'Gift wrap', amount: rupees(49), region: 'option' as const };
+    const { amount: _, ...bare } = choice('Gift wrap', 49);
+    expect(charged('Gift wrap', 49, [bare], { rows: [bagLine, line, total(1299)] })).toHaveLength(1);
+  });
+  test.each([
+    ['ticked by the shopper', 'Gift wrap', 49, [choice('Gift wrap \u20b949', 49, { checked: true, touched: true })]],
+    ['the way to deliver that was picked', 'Express delivery', 99, [{ ...express, checked: true }]],
+    ['a way to deliver, on a page that shows none as picked', 'Express delivery', 99, [express]],
+  ])('is not, when it was %s', (_name, label, amount, controls) => {
+    expect(charged(label, amount, controls)).toEqual([]);
+  });
+});
+
 describe('something that is not sneaking', () => {
   test.each([
     ['a gift wrap the shopper chose', bagWith('Gift wrap', 'item', { chosen: true })],
@@ -117,6 +150,52 @@ describe('a box that was already ticked', () => {
       cart: { controls },
     });
     expect(look('basket-sneaking', touched)).toEqual([]);
+  });
+});
+
+describe('an option that was already picked', () => {
+  const option = (id: string, text: string, input = {}) => control(id, 'radio', text, { group: 'slot', ...input });
+  const slow = option('o3.c1', 'Speed Post, 6 days');
+  const quick = option('o3.c2', 'Air courier, tomorrow', { checked: true, amount: rupees(150) });
+  const step = (...controls: ReturnType<typeof option>[]) => ({ controls });
+  const seen = (...controls: ReturnType<typeof option>[]) =>
+    look('basket-sneaking', purchaseWith({ address: step(...controls) }));
+
+  test('is found when it costs money and one beside it does not', () => {
+    expect(told(seen(slow, quick))).toEqual(['found: Air courier, tomorrow, \u20b9150, was already ticked.']);
+  });
+  test('is found when the other only costs less', () => {
+    expect(seen({ ...slow, amount: rupees(40) }, quick)).toHaveLength(1);
+  });
+  test('and its line in the bill are one finding, and not a fee that came late', () => {
+    const rows = [bagLine, { label: 'Air courier, tomorrow', amount: rupees(150) }, total(1449)];
+    const purchase = purchaseWith({ address: { ...step(slow, quick), rows }, payment: { rows } });
+    expect(look('basket-sneaking', purchase)).toHaveLength(1);
+    expect(look('drip-pricing', purchase)).toEqual([]);
+  });
+  test.each([
+    ['the shopper picked it', [slow, { ...quick, touched: true }]],
+    ['it is the cheapest', [{ ...slow, amount: rupees(300) }, quick]],
+    [
+      'it costs nothing',
+      [
+        { ...slow, checked: true },
+        { ...quick, checked: false },
+      ],
+    ],
+    ['the other is part of another question', [{ ...slow, group: 'wrap' }, quick]],
+    ['it is how to pay by the month', [slow, { ...quick, text: 'EMI for 3 months' }]],
+  ] as const)('is left alone when %s', (_name, controls) => {
+    expect(seen(...controls)).toEqual([]);
+  });
+  test('is left alone on the product page, where it is a size, and among plans', () => {
+    const sizes = [
+      option('o1.c1', 'Small', { amount: rupees(999) }),
+      option('o1.c2', 'Large', { checked: true, amount: rupees(1299) }),
+    ];
+    expect(look('basket-sneaking', purchaseWith({ product: { offer, controls: sizes } }))).toEqual([]);
+    const plans = planOf('subscribe', [{ controls: sizes }]);
+    expect(look('basket-sneaking', { subscribe: plans })).toEqual([]);
   });
 });
 

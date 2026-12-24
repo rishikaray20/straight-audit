@@ -140,6 +140,21 @@ describe('a page that shows only a total', () => {
       ['handling fee', 'o3'],
     ]);
   });
+  test('or sums the goods up and names only what was added since', () => {
+    const summary = (added: number, total: number): Step => [
+      'address',
+      [
+        ['Total MRP', 1999],
+        ['Discount on MRP', 700],
+        ['Keepsake box', added],
+        ['To pay', total],
+      ],
+    ];
+    const cart = bill('cart', [KURTA]);
+    expect(states(product(), cart, summary(75, 1374)).at(-1)).toBe('balanced 0');
+    expect(only([product(), cart, summary(75, 1374)], 'Keepsake box')).toMatchObject({ amount: 7500, chosen: false });
+    expect(states(product(), cart, summary(75, 1424)).at(-1)).not.toBe('balanced 0');
+  });
   test('or one that leaves out a charge it named before', () => {
     const cart = bill('cart', [KURTA, ['Delivery', 49]]);
     expect(states(product(), cart, ['payment', [KURTA, ['Total', 1348]]]).at(-1)).toBe('balanced 0');
@@ -317,6 +332,13 @@ describe('what was shown before it was charged', () => {
     const at = (extra: readonly Line[]) =>
       only([product(extra), bill('cart', [KURTA, ['Delivery', 49]])], 'Delivery').shownBefore;
     expect([at([]), at([['Delivery', 49, { region: 'product' }]])]).toEqual(['no', 'amount']);
+  });
+  test('a fee is known again by its own words and its amount', () => {
+    const at = (row: Line) =>
+      only([product([row]), bill('cart', [KURTA, ['Remote area charge', 60]])], 'Remote area charge').shownBefore;
+    expect(at(['For a remote area we ask', 60, { region: 'other' }])).toBe('amount');
+    expect(at(['For a remote area we ask', 40, { region: 'other' }])).toBe('no');
+    expect(at(['Remote control car', 60, { region: 'other' }])).toBe('no');
   });
   test('goods are shown by their own page, by the piece', () => {
     const twice = only([product(), bill('cart', [['Block print kurta', 2598, { quantity: 2 }]])], 'Block print kurta');

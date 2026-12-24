@@ -1,7 +1,19 @@
 import { LIST_LIMIT, type Paise } from '../contract/index.ts';
 import type { Bill } from './bill.ts';
 import { hasGrown, type Known, listsKnown } from './carry.ts';
-import { asNote, byThePiece, isDiscount, isGoods, isStandIn, nameGoods, netGoods, standFor, sumOf } from './goods.ts';
+import {
+  asNote,
+  byThePiece,
+  discountedAlready,
+  isDiscount,
+  isGoods,
+  isStandIn,
+  nameGoods,
+  netGoods,
+  standFor,
+  sumAndAdded,
+  sumOf,
+} from './goods.ts';
 import { keyOf } from './keys.ts';
 import { type Entry, toEntry } from './roles.ts';
 
@@ -56,8 +68,12 @@ const free = (entries: Entries, listed: readonly number[] = []): Plan => ({ cost
 const changed = (entries: Entries, listed: readonly number[] = []): Plan => ({ cost: 1, entries, listed });
 
 /** The bill lists its goods. A subtotal that agrees with them by the piece settles how they are priced. */
-const listedPlans = (entries: Entries, stands: Entries, { bag }: Known): Plan[] => {
+const listedPlans = (entries: Entries, stands: Entries, known: Known): Plan[] => {
   const pieces = byThePiece(entries);
+  const settled = [entries, ...(pieces ? [pieces] : [])].flatMap((option) => discountedAlready(option, stands));
+  const { bag } = known;
+  const isNew = unmentioned(entries.filter(isGoods), bag).length > 0;
+  const earlier = isNew ? listsKnown(known).map(netGoods) : [];
   const sums = [entries, pieces ?? entries].map((option) => sumOf(option.filter(isGoods)));
   const agrees = (sum: number | undefined) => stands.some(({ amount }) => amount === sum);
   const charges = unmentioned(bag, entries).filter((entry) => entry.role !== 'item' && !isStandIn(entry));
@@ -67,9 +83,15 @@ const listedPlans = (entries: Entries, stands: Entries, { bag }: Known): Plan[] 
       .filter(({ amount }) => !sums.includes(amount))
       .slice(0, MOST_LAYOUTS)
       .map((stand) => changed(standFor(entries, stand), sums)),
+    ...stands
+      .slice(0, MOST_LAYOUTS)
+      .map((stand) => sumAndAdded(entries, stand, earlier))
+      .filter((option) => option.length > 0)
+      .map((option) => changed(option)),
   ];
-  if (!pieces || agrees(sums[0])) return [free(entries), ...others];
-  return agrees(sums[1]) ? [free(pieces), ...others] : [free(entries), changed(pieces), ...others];
+  const first = settled.slice(0, 1).map((option) => free(option));
+  if (!pieces || agrees(sums[0])) return [...first, free(entries), ...others];
+  return agrees(sums[1]) ? [...first, free(pieces), ...others] : [...first, free(entries), changed(pieces), ...others];
 };
 
 /** The bill neither lists its goods nor sums them up, so they are taken from the bag's lines or an earlier step. */

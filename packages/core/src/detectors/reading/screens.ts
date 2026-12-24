@@ -13,11 +13,21 @@ const screenKey = ({ path, stage, title, dialogs, controls }: Observation) =>
     controls.filter(({ kind }) => ANSWERS.has(kind)).map(({ text }) => text),
   ]);
 
+/** A request that is open again after it was closed has to be answered once more, however alike it looks. */
+const isAskedAgain = ({ dialogs, actions }: Observation): boolean =>
+  dialogs.length > 0 && actions.some(({ did }) => did === 'dismiss');
+
+/**
+ * The page that only says "it is over" asks nothing, and joining is recorded without one, because nobody pays.
+ * Counting it on one side would make every way out look longer than the way in.
+ */
 export const countScreens = (observations: readonly Observation[]): number =>
-  observations.filter((seen, index) => {
-    const before = observations[index - 1];
-    return !before || screenKey(before) !== screenKey(seen);
-  }).length;
+  observations
+    .filter(({ stage }) => stage !== 'done')
+    .filter((seen, index, asked) => {
+      const before = asked[index - 1];
+      return !before || isAskedAgain(seen) || screenKey(before) !== screenKey(seen);
+    }).length;
 
 const fieldKey = ({ asks, label }: Field) => (asks === 'other' ? label.trim().toLowerCase() : asks);
 

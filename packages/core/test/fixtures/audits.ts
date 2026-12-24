@@ -59,6 +59,8 @@ const COLLECTED = {
   frames: 'frames-readable',
 } as const satisfies Record<string, RequirementId>;
 
+const finishedAt = ({ finished }: Journey, observations: number) => finished && { ...finished, observations };
+
 /** As if the steps had never been seen: no gap is left to give it away. */
 const without = (journey: Journey, stage: Stage): Journey => {
   const observations = journey.observations
@@ -67,8 +69,20 @@ const without = (journey: Journey, stage: Stage): Journey => {
   return {
     ...journey,
     observations,
-    finished: journey.finished && { ...journey.finished, observations: observations.length },
+    finished: finishedAt(journey, observations.length),
   };
+};
+
+/** As if the recording had been finished one page before the plan began or ended. */
+const stoppedEarly = (journey: Journey): Journey => {
+  const observations = journey.observations
+    .filter(({ stage }) => stage !== 'payment' && stage !== 'done')
+    .map((seen) => ({
+      ...seen,
+      controls: seen.controls.filter(({ kind }) => kind !== 'pay'),
+      notices: seen.notices.filter(({ kind }) => kind !== 'cancel-help'),
+    }));
+  return { ...journey, observations, finished: finishedAt(journey, observations.length) };
 };
 
 export const takenAway = (dossier: Dossier, chance: Chance): Taken[] => {
@@ -118,5 +132,23 @@ export const takenAway = (dossier: Dossier, chance: Chance): Taken[] => {
       dossier: { ...dossier, subscribe: undefined } as Dossier,
     },
     { name: 'the cancellation', requirement: 'cancel-recorded', dossier: { ...dossier, cancel: undefined } as Dossier },
+    ...(dossier.subscribe
+      ? [
+          {
+            name: 'the end of the subscription',
+            requirement: 'subscribe-ended' as const,
+            dossier: { ...dossier, subscribe: stoppedEarly(dossier.subscribe) },
+          },
+        ]
+      : []),
+    ...(dossier.cancel
+      ? [
+          {
+            name: 'the end of the cancellation',
+            requirement: 'cancel-ended' as const,
+            dossier: { ...dossier, cancel: stoppedEarly(dossier.cancel) },
+          },
+        ]
+      : []),
   ];
 };

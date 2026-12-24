@@ -1,7 +1,11 @@
 // A shop as data. Every page, script and journey is worked out from this and nothing else.
+
+import type { Line } from './bill.ts';
 import type { Product } from './goods.ts';
-import type { Guest, Injection, Style } from './lab-case.ts';
+import type { Guest, Injection, LabTarget, Style } from './lab-case.ts';
 import type { Look } from './look.ts';
+import type { El } from './tree.ts';
+import type { Scene } from './visit.ts';
 import type { Language } from './words.ts';
 
 /** The screens of a shop, in the order a shopper meets them. */
@@ -50,6 +54,8 @@ export interface Box {
   readonly at: Place;
   readonly needed?: boolean;
   readonly shopper: 'leaves' | 'ticks' | 'unticks';
+  /** Set when the case draws it itself, in place of the usual look. */
+  readonly draw?: (scene: Scene, box: Box) => El;
   readonly by: Placement;
 }
 
@@ -68,6 +74,7 @@ export interface Picker {
   readonly needed: boolean;
   /** The value the shopper picks, or nothing when it is left as it was. */
   readonly shopper?: string;
+  readonly draw?: (scene: Scene, picker: Picker) => El;
   readonly by: Placement;
 }
 
@@ -107,16 +114,29 @@ export interface Popup {
   readonly shopper: 'declines' | 'accepts' | 'ignores';
   /** Set when it opens only from a button the shopper presses. */
   readonly opener?: string;
+  /** Set when it depends on what the visitor did before. Read only for one that comes with the page. */
+  readonly when?: (scene: Scene) => boolean;
+  readonly draw?: (shop: Shop, popup: Popup) => El;
+  /** The id of the element it goes into, when that is not the usual one. Read only for one that a script adds. */
+  readonly into?: string;
+  /** What a journey says of its button, where that differs from the words above. */
+  readonly target?: Partial<LabTarget>;
   readonly by: Placement;
+}
+
+/** A clock a case writes for itself: once on the server and once as a statement of its script. */
+export interface OwnClock {
+  readonly write: (left: readonly [number, number, number]) => string;
+  readonly script: string;
 }
 
 export interface Countdown {
   readonly text: string;
   readonly at: Place;
   /** Where the end time comes from. Only `fixed` is the same for everyone. */
-  readonly ends: 'fixed' | 'load' | 'visitor' | 'session' | 'midnight';
+  readonly ends: 'fixed' | 'load' | 'visitor' | 'session' | 'midnight' | ((scene: Scene) => number);
   readonly lasts: number;
-  readonly clock: 'colon' | 'words' | 'boxes' | 'hindi';
+  readonly clock: 'colon' | 'words' | 'boxes' | 'hindi' | OwnClock;
   readonly zero: { readonly does: 'nothing' | 'again' } | { readonly does: 'says' | 'raises'; readonly text: string };
   readonly by: Placement;
 }
@@ -180,6 +200,19 @@ export interface InBag {
   readonly variant?: string;
   readonly price?: number;
   readonly note?: string;
+  /** Set when the case writes the line itself, on each screen that shows it. */
+  readonly line?: (scene: Scene, line: Line) => Line;
+  readonly by: Placement;
+}
+
+/** A piece of page that is none of the parts above. A case draws it, and says where it goes. */
+export interface Piece {
+  readonly at: Place;
+  /** The id of the element it is added to. */
+  readonly into: string;
+  readonly tree: (scene: Scene) => El;
+  /** Statements that run once a script has added it. The piece is then in `added`. */
+  readonly then?: readonly string[];
   readonly by: Placement;
 }
 
@@ -194,6 +227,7 @@ export interface Parts {
   readonly claims: readonly Claim[];
   readonly asks: readonly AskSet[];
   readonly gate: readonly Screen[];
+  readonly pieces: readonly Piece[];
   readonly inBag?: InBag;
   readonly plan?: Plan;
   /** How many the shopper asks for. */
@@ -223,6 +257,7 @@ export const NO_PARTS: Parts = {
   claims: [],
   asks: [],
   gate: [],
+  pieces: [],
   quantity: 1,
   tax: 'inclusive',
 };

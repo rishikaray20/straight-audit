@@ -1,16 +1,18 @@
 // What the collectors share, worked out once and only when one of them asks.
 
 import { asksHowMany } from '../page/asks.ts';
-import { attributeOf, closest, encloses, parentOf, tagOf } from '../page/dom.ts';
+import { closest, encloses, parentOf, tagOf } from '../page/dom.ts';
 import type { Names } from '../page/names.ts';
 import type { Spot } from '../page/walk.ts';
+import { createBagTest } from './bag-lines.ts';
 import { type Bills, sortBills } from './bills.ts';
 import { type Entry, readEntries } from './entries.ts';
 import { type Handle, isTickable, namesFor, readHandles } from './handles.ts';
-import { addsToBag, removes } from './kinds.ts';
+import { addsToBag } from './kinds.ts';
 import { type Overlay, overlayOf, readOverlays } from './overlays.ts';
 import type { Reading } from './reading.ts';
 import { readTokens } from './units.ts';
+import { isTotal } from './words.ts';
 
 export interface Facts {
   readonly reading: Reading;
@@ -72,6 +74,13 @@ const insideCard = <T extends { readonly spot: Spot }>(things: readonly T[], ent
   return inside;
 };
 
+/** The boxes that ask how many of a thing there should be, in reading order. */
+const readQuantityFields = ({ page: { spots } }: Reading): { readonly spot: Spot }[] =>
+  [...spots.input, ...spots.field]
+    .filter((spot) => asksHowMany(spot.element))
+    .map((spot) => ({ spot }))
+    .sort((left, right) => left.spot.at - right.spot.at);
+
 /** The part of the page under a heading such as "You may also like". */
 const readSuggestions = (reading: Reading, names: Names): Element[] =>
   reading.page.spots.heading
@@ -88,15 +97,8 @@ export const createFacts = (reading: Reading): Facts => {
   const overlays = lazy(() => readOverlays(reading));
   const entries = lazy(() => readEntries(reading, readTokens(reading)));
   const pressable = memo((entry: Entry) => insideCard(handles(), entry));
-  const fields = lazy(() =>
-    [...reading.page.spots.input, ...reading.page.spots.field]
-      .filter((spot) => asksHowMany(spot.element))
-      .map((spot) => ({ spot }))
-      .sort((left, right) => left.spot.at - right.spot.at),
-  );
-
+  const fields = lazy(() => readQuantityFields(reading));
   const suggestions = lazy(() => readSuggestions(reading, names));
-
   const quantityFields = (entry: Entry) => insideCard(fields(), entry).map(({ spot }) => spot);
   const choiceOf = memo((entry: Entry): Handle | undefined => {
     const near = pressable(entry).filter(isTickable);
@@ -106,29 +108,30 @@ export const createFacts = (reading: Reading): Facts => {
     const [only, ...others] = around.length > 0 ? around : near;
     return others.length === 0 && !isBagLine(entry) ? only : undefined;
   });
+  const isSuggested = (element: Element) => suggestions().some((part) => encloses(part, element));
+  const placeOf = memo((entry: Entry) => overlayOf(overlays(), entry.box));
+  const isAround = ({ box }: Entry) => closest(box, ELSEWHERE) !== null || isSuggested(box);
+  const isInBag = lazy(() => {
+    const totals = entries().filter(({ label, prices }) => prices.length > 0 && isTotal(label));
+    const adding = handles().filter(({ name, spot }) => addsToBag(name) && !isSuggested(spot.element));
+    return createBagTest({ reading, names, entries: entries(), totals, adding, placeOf, isAround });
+  });
   const isBagLine = memo((entry: Entry): boolean => {
     const near = pressable(entry);
-    if (near.some(({ name }) => addsToBag(name)) || tagOf(entry.card) === 'body') return false;
-    return near.some(({ name }) => removes(name)) || quantityFields(entry).length > 0 || hasStepper(near);
+    return !near.some(({ name }) => addsToBag(name)) && isInBag()(entry, near, quantityFields(entry).length > 0);
   });
   const isElsewhere = (entry: Entry): boolean => {
-    if (closest(entry.box, ELSEWHERE)) return true;
-    const overlay = overlayOf(overlays(), entry.box);
-    if (overlay && !overlay.isStep) return true;
+    if (closest(entry.box, ELSEWHERE) || placeOf(entry)?.isStep === false) return true;
     if (isBagLine(entry)) return false;
-    return (
-      pressable(entry).some(({ name }) => addsToBag(name)) || suggestions().some((part) => encloses(part, entry.box))
-    );
+    return pressable(entry).some(({ name }) => addsToBag(name)) || isSuggested(entry.box);
   };
   const bills = lazy(() =>
-    sortBills(entries(), { isBagLine, isElsewhere, isTaken: (entry) => choiceOf(entry)?.checked }),
+    sortBills(entries(), {
+      isBagLine,
+      isElsewhere,
+      isTaken: (entry) => choiceOf(entry)?.checked,
+      drawerAround: (box) => overlayOf(overlays(), box)?.element,
+    }),
   );
   return { reading, names, handles, overlays, entries, bills, isBagLine, choiceOf, quantityFields };
-};
-
-/** A minus and a plus around a number. */
-const hasStepper = (near: readonly Handle[]): boolean => {
-  const says = (words: RegExp) =>
-    near.some(({ name, spot }) => words.test(name) || words.test(attributeOf(spot.element, 'aria-label') ?? ''));
-  return says(/^[-\u2212\u2013]$|\bdecrease\b|\breduce\b/iu) && says(/^\+$|\bincrease\b|\badd one\b/iu);
 };

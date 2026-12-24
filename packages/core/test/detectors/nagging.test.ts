@@ -60,6 +60,18 @@ describe('a request that is not nagging', () => {
   ])('%s', (_name, findings) => {
     expect(findings).toEqual([]);
   });
+  test('in words that are not known, unless it is a question', () => {
+    const said = (text: string) => {
+      const journey = pages([[true], [true, no], [true, no]], 'other');
+      const observations = journey.observations.map((seen) => ({
+        ...seen,
+        dialogs: seen.dialogs.map((one) => ({ ...one, text })),
+      }));
+      return look('nagging', { ...journey, observations });
+    };
+    expect(said('Chitthi bhejein?')).toHaveLength(1);
+    expect(said('Naap ki talika')).toEqual([]);
+  });
   test('something else was closed', () => {
     const two = pages([[true], [true, action('o2.a1', 'dismiss', 'Size chart')]]);
     const [first, second] = two.observations;

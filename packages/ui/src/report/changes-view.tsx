@@ -1,5 +1,5 @@
 import type { Change, PackData, Verdict } from '@straight-audit/core';
-import { type CopyKey, isCopyKey, say, showMeasure } from '@straight-audit/core/copy';
+import { say, sayChange } from '@straight-audit/core/copy';
 import { Mark } from '../parts/mark.tsx';
 import { patternName } from './journey-thread.ts';
 import { showDay } from './show.ts';
@@ -26,20 +26,6 @@ const SORT_OF: Readonly<Record<Change['kind'], Sort>> = {
 const markOf = ({ kind, breaks }: Change): Verdict => {
   if (kind === 'resolved') return 'straight';
   return breaks ? 'found' : 'needs-eyes';
-};
-
-const shown = (value: number | undefined, unit: Change['unit']) =>
-  value === undefined ? {} : { value: unit ? showMeasure({ unit, value }) : String(value) };
-
-/** A change without its numbers still has a sentence of its own, so no gap is ever shown. */
-export const sayChange = ({ kind, label, before, after, unit }: Change): string => {
-  const from = shown(before, unit).value;
-  const to = shown(after, unit).value;
-  const full: CopyKey = `change.${kind}`;
-  const bare = `${full}.bare`;
-  const needsFrom = kind === 'amount-changed' || kind === 'prominence-changed';
-  const complete = to !== undefined && (!needsFrom || from !== undefined);
-  return say(!complete && isCopyKey(bare) ? bare : full, { label, before: from ?? '', after: to ?? '' });
 };
 
 const ChangeLine = ({ change }: { readonly change: Change }) => (

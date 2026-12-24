@@ -1,5 +1,6 @@
 import {
   type Dossier,
+  journeysOf,
   PACK_FORMAT,
   type PackData,
   PURPOSES,
@@ -9,7 +10,7 @@ import {
 } from '../contract/index.ts';
 import { assess } from '../detectors/index.ts';
 import { buildChain, GENESIS } from './chain.ts';
-import { journeysOf, payloadsOf, picturesOf } from './journeys.ts';
+import { payloadsOf, picturesOf } from './journeys.ts';
 
 export interface PackInput {
   readonly dossier: Dossier;

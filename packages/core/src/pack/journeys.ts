@@ -3,18 +3,15 @@ import {
   type Assessment,
   type Dossier,
   type Journey,
+  journeysOf,
   type PackData,
   type Payload,
-  PURPOSES,
   refIn,
   TOOL_NAME,
 } from '../contract/index.ts';
 
 type Start = Extract<Payload, { kind: 'start' }>;
 type Head = Start['journeys'][number];
-
-export const journeysOf = (dossier: Dossier): Journey[] =>
-  PURPOSES.map((purpose) => dossier[purpose]).filter((journey) => journey !== undefined);
 
 const headOf = ({ id, purpose, site, startedAt, finished, observations, timerReadings }: Journey): Head => ({
   id,

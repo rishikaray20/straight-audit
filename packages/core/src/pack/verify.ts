@@ -1,6 +1,7 @@
 import {
   type Assessment,
   type Dossier,
+  journeysOf,
   type PackData,
   type Payload,
   packData,
@@ -11,7 +12,7 @@ import {
 import { assess } from '../detectors/index.ts';
 import { canonical } from './canonical.ts';
 import { GENESIS, linkHash } from './chain.ts';
-import { journeysOf, openPack, payloadsOf, picturesOf } from './journeys.ts';
+import { openPack, payloadsOf, picturesOf } from './journeys.ts';
 
 type Kind = VerifyProblem['kind'];
 const problem = (kind: Kind, at: string): VerifyProblem => ({ kind, at });

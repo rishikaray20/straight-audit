@@ -40,7 +40,7 @@ ${popup.after === 'remembers' ? `    if (Kapas.recall('${popup.name}')) return;\
 `;
 
 export const popupCode = (shop: Shop, popup: Popup): string => {
-  const statements = insertion(popup.by.how, 'popups', popupTree(shop, popup))
+  const statements = insertion(popup.by.how, popup.into ?? 'popups', popupTree(shop, popup))
     .map((line) => `    ${line}`)
     .join('\n');
   return popup.opener === undefined ? byItself(popup, statements) : byShopper(popup, statements);

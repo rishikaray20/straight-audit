@@ -4,6 +4,10 @@
 .group-head {
   margin-bottom: 26px;
 }
+.group-count {
+  font-size: 0.6em;
+  white-space: nowrap;
+}
 .group-head p {
   margin-top: 8px;
   font-size: 19px;

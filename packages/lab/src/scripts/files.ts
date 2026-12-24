@@ -75,6 +75,9 @@ const written = (shop: Shop): Written[] => {
     ...added(shop.pickers, (scene, picker) =>
       single(picker.at, picker.by, optionsSlot(picker.at), pickerTree(scene, picker)),
     ),
+    ...added(shop.pieces, (scene, { at, by, into, tree, then = [] }) => [
+      job([at], insertion(by.how, into, tree(scene)), [...then]),
+    ]),
     ...added(shop.claims, (_, claim) => single('product', claim.by, 'offer-strip', claimTree(claim))),
     ...added(shop.asks, (_, set) => single('address', set.by, 'more-fields', askSetTree(shop, set))),
     ...(plan

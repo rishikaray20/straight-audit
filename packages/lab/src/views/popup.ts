@@ -60,6 +60,7 @@ const card = (shop: Shop, popup: Popup): El => {
 };
 
 export const popupTree = (shop: Shop, popup: Popup): El =>
+  popup.draw?.(shop, popup) ??
   h(
     'div',
     { class: popup.frame, id: popup.name, 'data-remember': popup.after === 'remembers' && popup.name },
@@ -67,9 +68,12 @@ export const popupTree = (shop: Shop, popup: Popup): El =>
   );
 
 /** The pop-ups that come with the page itself. */
-export const popupsHere = ({ shop, place, index, answered }: Scene): El[] =>
-  shop.popups
+export const popupsHere = (scene: Scene): El[] => {
+  const { shop, place, index, answered } = scene;
+  return shop.popups
+    .filter(({ when }) => when?.(scene) ?? true)
     .filter(() => !isDone(shop, { place, index }))
     .filter(({ by, at, opener }) => by.how === 'page' && at.includes(place) && opener === undefined)
     .filter(({ name, after }) => after === 'forgets' || !answered.includes(name))
     .map((popup) => popupTree(shop, popup));
+};

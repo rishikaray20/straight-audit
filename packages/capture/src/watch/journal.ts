@@ -28,6 +28,8 @@ export interface JournalOptions extends Pick<SnapshotInput, 'host' | 'visit' | '
 
 export interface Journal {
   readonly look: () => void;
+  /** Looks once the page is quiet. A request that is open then, after it was sent away, has come back. */
+  readonly settle: () => void;
   readonly note: (deed: Deed) => void;
   /** For something that is not done to an element, such as going back. */
   readonly tell: (did: 'navigate' | 'back') => void;
@@ -42,6 +44,9 @@ const isAnswer = (did: Deed['did']) => did === 'choose' || did === 'untick';
 
 type Entry = Omit<ShopperAction, 'id' | 'at'>;
 
+const hasReturned = ({ actions, dialogs }: Observation): boolean =>
+  dialogs.length > 0 && actions.some(({ did }) => did === 'dismiss');
+
 /** Looks, counts and reports. What was done waits here until there is a new view to put it in. */
 const createLooker = (doc: Document, options: JournalOptions, memory: Memory) => {
   const { host, visit, attribution, attributionIn, report, onAction } = options;
@@ -52,7 +57,7 @@ const createLooker = (doc: Document, options: JournalOptions, memory: Memory) =>
   let current: Observation | undefined;
   let kept = new Map<string, Element>();
 
-  const look = () => {
+  const see = (isKnown: (last: Observation, current: Observation) => boolean) => {
     if (seq >= OBSERVATION_LIMIT) return;
     kept = new Map();
     current = takeSnapshot({
@@ -60,23 +65,26 @@ const createLooker = (doc: Document, options: JournalOptions, memory: Memory) =>
       ...(attributionIn && { attributionIn }),
       keep: (id, element) => kept.set(id, element),
     });
-    if (last && sameView(last, current)) return;
+    if (last && isKnown(last, current)) return;
     last = current;
     seq += 1;
     pending = [];
     report(current);
   };
+  const look = () => see(sameView);
+  // Not on a press: a request that is still closing would count as a new one.
+  const settle = () => see((before, now) => sameView(before, now) && !hasReturned(now));
   const add = (entry: Entry) => {
     const action = { id: `o${seq + 1}.a${pending.length + 1}`, at: now(), ...entry };
     pending.push(action);
     onAction?.(action);
   };
   const elementOf = (id: string) => kept.get(id) ?? null;
-  return { look, add, elementOf, touch: (words: string) => touched.add(words), seen: () => current };
+  return { look, settle, add, elementOf, touch: (words: string) => touched.add(words), seen: () => current };
 };
 
 export const createJournal = (doc: Document, options: JournalOptions, memory: Memory): Journal => {
-  const { look, add, elementOf, touch, seen } = createLooker(doc, options, memory);
+  const { look, settle, add, elementOf, touch, seen } = createLooker(doc, options, memory);
 
   const holding = <T extends { readonly id: string }>(things: readonly T[] | undefined, element: Element) =>
     things?.find(({ id }) => {
@@ -84,15 +92,18 @@ export const createJournal = (doc: Document, options: JournalOptions, memory: Me
       return around !== null && encloses(around, element);
     });
 
-  const note = ({ did, element, chose }: Deed) => {
+  const note = ({ did, element, chose, again }: Deed) => {
     const target = describeTarget(doc, element, memory.values());
     const words = seen()?.controls.find(({ id }) => elementOf(id) === element)?.text ?? target.name;
     if (isAnswer(did)) touch(words);
     const dialog = holding(seen()?.dialogs, element);
     const line = holding(seen()?.items, element)?.title ?? holding(seen()?.rows, element)?.label;
     const about = chose ?? dialog?.text ?? line;
+    const isRefusal = dialog !== undefined && did === 'click' && isDismissal(words);
+    // Two quick presses on "No" are one refusal. More refusals than requests would mean that one was missed.
+    if (isRefusal && again) return;
     add({
-      did: dialog && did === 'click' && isDismissal(words) ? 'dismiss' : did,
+      did: isRefusal ? 'dismiss' : did,
       target,
       ...(about && { about: cut(clean(about), 300) }),
     });
@@ -100,6 +111,7 @@ export const createJournal = (doc: Document, options: JournalOptions, memory: Me
 
   return {
     look,
+    settle,
     note,
     tell: (did) => add({ did, target: NOWHERE }),
     elementOf,
