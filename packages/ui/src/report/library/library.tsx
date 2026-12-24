@@ -1,7 +1,8 @@
 import { signal } from '@preact/signals';
 import { say } from '@straight-audit/core/copy';
+import { QuietButton } from '../../parts/quiet-button.tsx';
+import { EvenPair } from '../even-pair.tsx';
 import type { JourneyStop } from '../journey-thread.ts';
-import { EvenPair, QuietButton } from '../quiet-button.tsx';
 import { showDay, showSite, showSize } from '../show.ts';
 import { BookThread } from './book.tsx';
 import '../ground.css';

@@ -9,6 +9,22 @@ export const en = {
   'app.notCertificate': 'This is evidence, not a certificate.',
   'app.footer': 'This is evidence of what was observed on one journey. It is not a legal certificate or legal advice.',
 
+  // Counts in words, for the start of a sentence
+  'number.0': 'No',
+  'number.1': 'One',
+  'number.2': 'Two',
+  'number.3': 'Three',
+  'number.4': 'Four',
+  'number.5': 'Five',
+  'number.6': 'Six',
+  'number.7': 'Seven',
+  'number.8': 'Eight',
+  'number.9': 'Nine',
+  'number.10': 'Ten',
+  'number.11': 'Eleven',
+  'number.12': 'Twelve',
+  'number.13': 'Thirteen',
+
   // The thirteen patterns
   'pattern.false-urgency': 'False urgency',
   'pattern.basket-sneaking': 'Basket sneaking',
@@ -170,7 +186,7 @@ export const en = {
   'missing.product-seen': 'Start from a product page.',
   'missing.cart-seen': 'Open the bag before going on.',
   'missing.payment-seen': 'Go on until the page asks how you want to pay. Stop there.',
-  'missing.totals-read': 'No total could be read at one of the steps.',
+  'missing.totals-read': 'The bill at one of the steps could not be read.',
   'missing.controls-read': 'The buttons on one step could not be read.',
   'missing.contrast-measured': 'A button lies over a picture. Look whether its words can be read.',
   'missing.dialogs-read': 'The pop-ups on one step could not be read.',
@@ -224,6 +240,16 @@ export const en = {
   'thread.nothing': 'Nothing was added after the product page.',
   'thread.asTable': 'Show as a table',
   'thread.asThread': 'Show the thread',
+  'thread.steps': 'Steps of the journey',
+  'thread.slip.fee': '{label}, first shown at {step}.',
+  'thread.slip.item': '{label}. You did not add it.',
+  'thread.slip.ticked': '{label}. The box was already ticked.',
+  'thread.slip.notice': '{label}. The amount was not shown before.',
+  'thread.table.caption': 'What the price did at each step',
+  'thread.table.step': 'Step',
+  'thread.table.total': 'Total',
+  'thread.table.added': 'What was added',
+  'thread.table.nothing': 'Nothing',
 
   // The page comes apart
   'apart.title': 'Take the page apart.',
@@ -232,15 +258,39 @@ export const en = {
   'apart.pays': 'What your customer pays',
   'apart.straight': 'The price you advertised. Straight.',
   'apart.toggle': 'Keep what {script} added',
+  'apart.added': 'added {labels}',
+  'apart.own.says': '{label}, at the price you advertise',
+  'apart.noScript': 'No script named',
+  'apart.off': 'Without it',
 
   // The book
   'book.count': '{tested} tested. {loose} loose ends.',
+  'book.count.one': '{tested} tested. One loose end.',
   'book.hint': 'Record one cancellation and two of the four loose ends are tied.',
+  'book.more': 'And {count} more.',
+  'book.hint.cancel': 'Record one cancellation and {tied} of the {loose} loose ends are tied.',
+  'book.hint.subscribe': 'Record one subscription and {tied} of the {loose} loose ends are tied.',
+  'book.hint.both': 'Record a subscription and its cancellation, and {tied} of the {loose} loose ends are tied.',
+  'book.hint.none': 'A loose end is not a pass. Each one says what would test it.',
   'book.all': 'All 13',
   'book.tie': 'Tie it up',
   'book.tied': 'Tied.',
   'book.saved': 'Saved to your downloads.',
+  'book.demo': 'On your own shop this is the file you keep.',
   'book.explained': '{amount} explained. {loose} loose ends noted.',
+  'book.filter': 'Which patterns to show',
+  'book.untie': 'Open it again',
+  'book.nextOne': 'Now do it on your own shop.',
+  'book.clear.false-urgency': 'Nothing hurried the shopper.',
+  'book.clear.basket-sneaking': 'Nothing slipped into the bag.',
+  'book.clear.confirm-shaming': 'No is a plain no.',
+  'book.clear.forced-action': 'Nothing extra was demanded.',
+  'book.clear.subscription-trap': 'Leaving is as easy as joining.',
+  'book.clear.interface-interference': 'Yes and no carry the same weight.',
+  'book.clear.drip-pricing': 'Every rupee was shown early.',
+  'book.clear.nagging': 'Nothing was asked again and again.',
+  'book.clear.trick-question': 'The questions were plain.',
+  'book.clear.saas-billing': 'Renewals are spelled out.',
 
   // Extension side panel
   'panel.first.title': 'Shop your own site like a customer.',
@@ -371,9 +421,16 @@ export const en = {
 
   // Site
   'site.demo.line': 'This little shop has tricks in it. The thread shows you where they are.',
+  'site.demo.frame': 'Kapas Lane, a made-up shop to practise on',
   'site.demo.auto': 'Shop it for me',
   'site.demo.again': 'Shop again',
   'site.demo.scroll': 'Scroll to take the page apart and see who added what.',
+  'site.demo.noScript':
+    'The practice shop needs scripts. Without them you can still read a sample report and the source.',
+  'site.nav': 'Pages',
+  'site.nav.more': 'More pages',
+  'site.nav.home': 'Straight Audit, first page',
+  'site.nav.skip': 'Skip to the page',
   'site.nav.sample': 'Sample report',
   'site.nav.how': 'How it works',
   'site.nav.privacy': 'Privacy',
@@ -382,6 +439,149 @@ export const en = {
   'site.missing.title': 'The thread has snapped.',
   'site.missing.line': 'This page is not in the book.',
   'site.missing.home': 'Go to the first page',
+
+  // The practice shop, as it is drawn again when the page comes apart
+  'shop.name': 'Kapas Lane',
+  'shop.bag': 'Bag 1',
+  'shop.pay': 'Pay',
+  'shop.upi': 'UPI',
+  'shop.card': 'Card',
+  'shop.cash': 'Cash on delivery',
+  'shop.total': 'Total',
+  'shop.stop': 'Pay (we stop here)',
+
+  // Site: the rest of the first page
+  'site.panel.title': 'It sits beside your own shop.',
+  'site.panel.line':
+    'Open your shop, press Record, and shop the way a customer would. The thread climbs when the price does. Stop before you pay.',
+  'site.panel.alt': 'The Straight Audit side panel beside a shop, with the thread running down and the price so far',
+  'site.proof.title': 'Every finding can be checked.',
+  'site.proof.line':
+    'A report is one file. It holds the pictures, the measurements and how to check each one by hand. This one was made from the practice shop.',
+  'site.proof.link': 'Read the sample report',
+  'site.compare.title': 'Use the right tool.',
+  'site.compare.line':
+    'A page scanner covers more pages than this does. A person judges better. This follows one order and shows its working.',
+  'site.compare.caption': 'What each way of checking does well',
+  'site.compare.question': 'Can it',
+  'site.compare.scanner': 'Page scanner',
+  'site.compare.person': 'Person with a notebook',
+  'site.compare.follow': 'follow one order from product to payment?',
+  'site.compare.follow.us': 'Yes',
+  'site.compare.follow.scanner': 'Pages, rarely orders',
+  'site.compare.follow.person': 'Yes',
+  'site.compare.many': 'check many pages or shops at once?',
+  'site.compare.many.us': 'No, one order at a time',
+  'site.compare.many.scanner': 'Yes',
+  'site.compare.many.person': 'No',
+  'site.compare.sum': 'account for every rupee at each step?',
+  'site.compare.sum.us': 'Yes, or it says what is left over',
+  'site.compare.sum.scanner': 'No',
+  'site.compare.sum.person': 'If the notes are good',
+  'site.compare.script': 'name the script that added a fee?',
+  'site.compare.script.us': 'Yes, unless the page hides it',
+  'site.compare.script.scanner': 'Not as a rule',
+  'site.compare.script.person': 'With developer tools and time',
+  'site.compare.judge': 'judge whether words are fair?',
+  'site.compare.judge.us': 'It asks you',
+  'site.compare.judge.scanner': 'By fixed rules',
+  'site.compare.judge.person': 'Yes',
+  'site.compare.again': 'be checked again by someone else?',
+  'site.compare.again.us': 'Yes, the file checks itself',
+  'site.compare.again.scanner': 'It depends',
+  'site.compare.again.person': 'It depends',
+  'site.install.title': 'Put it on your own shop.',
+  'site.install.1': 'Download the extension from the latest release and unzip it.',
+  'site.install.2': 'Open the extensions page in Chrome and turn on developer mode.',
+  'site.install.3': 'Choose \u201cLoad unpacked\u201d and pick the folder you unzipped.',
+  'site.install.4': 'Open your shop and press Record. Stop before you pay.',
+  'site.install.note':
+    'The command line tool in the same repository repeats a journey you recorded, so a new fee shows up before your customers see it.',
+  'site.footer.made': 'Made by Rishika Ray. Free, under the MIT licence.',
+
+  // Site: titles and previews
+  'site.home.title': 'Straight Audit: see who changed the price at your checkout',
+  'site.home.description':
+    'Shop your own site like a customer. Straight Audit watches the price at every step and names the script behind each hidden fee.',
+  'site.home.share': 'Someone added \u20b9128. See who.',
+  'site.home.image': 'A white cord on red cloth with two knots, each holding a yellow slip for a hidden fee',
+  'site.sample.title': 'Sample report: one checkout, every rupee explained | Straight Audit',
+  'site.sample.description':
+    'A full Straight Audit report made from a practice shop: the price at each step, what was added, which script added it and how to check it.',
+  'site.sample.share': 'One checkout. Every rupee explained.',
+  'site.sample.image': 'A yellow ledger page with thirteen patterns, each marked with a piece of thread',
+  'site.sample.heading': 'A report from the practice shop.',
+  'site.sample.line':
+    'This is the whole file, as the tool saves it. Press \u201cCheck this file\u201d inside it and it will work out every finding again.',
+  'site.sample.open': 'Open it on its own',
+  'site.sample.save': 'Save the file',
+  'site.sample.frame': 'The sample report',
+  'site.sample.absent':
+    'This copy of the site was built without the sample file. The practice shop on the first page shows the same findings as they happen.',
+  'site.sample.absent.link': 'Shop it yourself',
+  'site.how.title': 'How it works, and what it cannot see | Straight Audit',
+  'site.how.description':
+    'How Straight Audit follows a price from product to payment, names the script behind each addition, and what it does not test or prove.',
+  'site.how.share': 'It follows the price, not the page.',
+  'site.how.image': 'A payment page lifted apart into layers, one for each script that added something',
+  'site.privacy.title': 'Privacy: nothing leaves your computer | Straight Audit',
+  'site.privacy.description':
+    'What Straight Audit reads, what it never keeps, and what this site does with your visit: no cookies, no counting, no requests to anyone else.',
+  'site.privacy.share': 'Nothing leaves your computer.',
+  'site.privacy.image': 'A red cloth ledger tied shut with white thread',
+  'site.missing.pageTitle': 'This page is not in the book | Straight Audit',
+  'site.missing.description': 'The page you asked for is not here. The first page is one link away.',
+  'site.missing.share': 'The thread has snapped.',
+  'site.missing.image': 'A white cord on red cloth, broken in the middle',
+
+  // Site: how it works
+  'how.heading': 'It follows the price, not the page.',
+  'how.lead':
+    'You shop your own site as a customer would. At each step the tool writes down every price it can see and who put it there. Then it does the sums.',
+  'how.sum.title': 'Every rupee is accounted for',
+  'how.sum.1':
+    'The first price you were shown is the start of the thread. Each later total has to be explained by what you chose, by tax or delivery you were told about, or by something else.',
+  'how.sum.2':
+    'When something appears late, or appears without being chosen, the thread climbs and a knot is tied. If a sum does not add up, the tool says how much is left over. It does not guess.',
+  'how.who.title': 'How it knows which script did it',
+  'how.who.1':
+    'Before the page runs, the tool starts to watch the few ways a script can add something to a page. When a row appears, the browser already holds the list of files that led to it. The tool keeps that list beside the row.',
+  'how.who.2':
+    'The name you see is the first file on the list that is not a general library. When only a library is on the list, the report names the library and says no more. A page that fights back can hide a name or give a wrong one, so a name is evidence, not proof.',
+  'how.marks.title': 'Four answers, and only four',
+  'how.cannot.title': 'What it cannot test',
+  'how.cannot.1': 'What happens after payment. It stops before the pay button.',
+  'how.cannot.2':
+    'The shop\u2019s own clock. A sale that ends on the server may be real even if the timer on the page is not.',
+  'how.cannot.3': 'A checkout inside another company\u2019s frame, unless you allow that frame to be read.',
+  'how.cannot.4': 'Other shoppers. A different phone, city or day may see something else.',
+  'how.cannot.5':
+    'Whether an advertisement is disguised, a script is hostile, or a stock claim is true. It asks you, and keeps your answer apart from what was tested.',
+  'how.seal.title': 'What the seal proves, and what it does not',
+  'how.seal.1':
+    'Every record in a report is linked to the one before by a hash. Change one letter and the chain no longer fits. The last hash is the seal.',
+  'how.seal.does':
+    'It does show that a file has changed since it was sealed, if you kept a copy of the seal somewhere else.',
+  'how.seal.not':
+    'It does not show when the file was made, who made it, or that the recording was honest. It is a record a shop keeps about itself.',
+  'how.law.title': 'Why the thirteen patterns',
+  'how.law.1':
+    'India\u2019s guidelines of 2023 list thirteen dark patterns. From 1 January 2027 the e-commerce rules ask every online shop for a yearly self-audit against them. The rules do not say how to do it or what to keep. This keeps evidence.',
+
+  // Site: privacy
+  'privacy.heading': 'Nothing leaves your computer.',
+  'privacy.site.title': 'This site',
+  'privacy.site.1': 'It sets no cookies, counts nobody and loads only its own files.',
+  'privacy.site.2': 'The practice shop runs inside your browser. What you press there is not sent or stored.',
+  'privacy.site.3': 'The pages are hosted by GitHub, which may keep ordinary server records of visits.',
+  'privacy.extension.title': 'The extension',
+  'privacy.extension.1': 'It reads only the shop you allow, only while you record.',
+  'privacy.extension.2': 'It makes no network requests. The browser is told to block any it might try.',
+  'privacy.extension.3':
+    'What you type is never kept. Names, numbers and addresses are painted out of a picture before the picture is stored.',
+  'privacy.extension.4': 'Your last ten journeys stay on your computer until you delete them.',
+  'privacy.file.title': 'The report file',
+  'privacy.file.1': 'You choose where to save it and who to show it to. It opens without a connection.',
 } as const;
 
 export type CopyKey = keyof typeof en;

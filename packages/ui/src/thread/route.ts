@@ -1,6 +1,6 @@
 // Turns the prices of a journey into where the cord goes: one stop a step, one knot an addition, and a
 // climb in proportion to how much the price has grown. All in pixels, along and off the run.
-import { clamp } from './geometry.ts';
+import { clamp, mix } from './geometry.ts';
 import { GRIP } from './knot.ts';
 
 export interface RouteStep {
@@ -9,11 +9,10 @@ export interface RouteStep {
   readonly added: readonly { readonly id: string; readonly amount: number }[];
 }
 export interface RouteSpace {
-  /** Where the first and the last stop sit along the run. */
-  readonly first: number;
-  readonly last: number;
-  /** How many stops the whole journey has, seen or not. */
-  readonly stops: number;
+  /** Where each stop sits along the run, for the steps seen and those still to come. */
+  readonly stops: readonly number[];
+  /** Where a knot has to sit, by its id. Without this, knots of one step share the stretch before it. */
+  readonly knotsAt?: ReadonlyMap<string, number>;
   /** Where the cord lies at the first price. */
   readonly base: number;
   /** Which way a higher price moves it: -1 is up on the page, 1 is to the right. */
@@ -39,53 +38,78 @@ export interface Route {
 /** One hundredth of the first price is this many pixels, until the reach is used up. */
 const PIXELS_A_HUNDREDTH = 8;
 
-const climber = (steps: readonly RouteStep[], { base, towards, reach }: RouteSpace) => {
+type Climb = (total: number) => number;
+const climber = (steps: readonly RouteStep[], { base, towards, reach }: RouteSpace): Climb => {
   const first = steps[0]?.total ?? 0;
   const shareOf = (total: number) => (first > 0 ? (total - first) / first : 0);
   const most = Math.max(0, ...steps.map(({ total }) => Math.abs(shareOf(total))));
   const scale = Math.min(PIXELS_A_HUNDREDTH * 100, most > 0 ? reach / most : Number.POSITIVE_INFINITY);
-  return (total: number) => base + towards * shareOf(total) * scale;
+  return (total) => base + towards * shareOf(total) * scale;
 };
 
 /** Knots tied at one step share the stretch before its stop. The last sits on the stop itself. */
-const knotSpacing = (stretch: number, count: number, radius: number) => Math.min(stretch / (count + 0.5), radius * 5);
+const spreadKnots = (stop: number, stretch: number, count: number, radius: number) => {
+  const gap = Math.min(stretch / (count + 0.5), radius * 5);
+  return Array.from({ length: count }, (_, index) => stop - (count - 1 - index) * gap);
+};
 
-const planStep = (step: RouteStep, stop: number, before: number, stretch: number, radius: number) => {
-  const gap = knotSpacing(stretch, step.added.length, radius);
-  const small = Math.min(radius, gap * 0.4);
-  const start = step.total - step.added.reduce((sum, { amount }) => sum + amount, 0);
-  let price = before === step.total ? start : before;
-  return step.added.map(({ id, amount }, index) => {
-    const from = price;
-    price = index === step.added.length - 1 ? step.total : price + amount;
-    return { id, along: stop - (step.added.length - 1 - index) * gap, radius: small, from, to: price };
+/** A knot gets smaller when its neighbour is close, so that two never run into each other. */
+const fittingRadius = (alongs: readonly number[], radius: number) => {
+  const gaps = alongs.slice(1).map((along, index) => along - (alongs[index] ?? 0));
+  return Math.min(radius, ...gaps.map((gap) => gap * 0.4));
+};
+
+interface TiedStep {
+  readonly knots: readonly RouteKnot[];
+  readonly pins: readonly RoutePin[];
+}
+
+/** Ties one step: the climb from the price before to the price now is shared by its knots, by amount. */
+const tieStep = (
+  step: RouteStep,
+  alongs: readonly number[],
+  before: number,
+  space: RouteSpace,
+  climb: Climb,
+): TiedStep => {
+  const radius = fittingRadius(alongs, space.knotRadius);
+  const sum = step.added.reduce((total, { amount }) => total + amount, 0) || 1;
+  const knots: RouteKnot[] = [];
+  const pins: RoutePin[] = [];
+  let share = 0;
+  step.added.forEach(({ id, amount }, index) => {
+    const along = alongs[index] ?? 0;
+    const from = climb(mix(before, step.total, share));
+    share += amount / sum;
+    const off = climb(mix(before, step.total, share));
+    pins.push({ along: along - radius * GRIP, off: from }, { along: along + radius * GRIP, off });
+    knots.push({ id, along, off, radius });
   });
+  return { knots, pins };
+};
+
+const climbWithoutKnot = (along: number, before: number, now: number, { knotRadius }: RouteSpace, climb: Climb) => {
+  const stop = { along, off: climb(now) };
+  return before === now ? [stop] : [{ along: along - knotRadius * GRIP, off: climb(before) }, stop];
 };
 
 export const planRoute = (steps: readonly RouteStep[], space: RouteSpace): Route => {
   const climb = climber(steps, space);
-  const stretch = (space.last - space.first) / Math.max(1, space.stops - 1);
-  const route = { stops: [] as RoutePin[], knots: [] as RouteKnot[], pins: [] as RoutePin[] };
-  let before = steps[0]?.total ?? 0;
-  steps.forEach((step, index) => {
-    const along = space.first + stretch * index;
-    const off = climb(step.total);
-    const tied = planStep(step, along, before, stretch, space.knotRadius);
-    if (tied.length === 0 && step.total !== before)
-      route.pins.push({ along: along - space.knotRadius * GRIP, off: climb(before) });
-    for (const knot of tied) {
-      const grip = knot.radius * GRIP;
-      route.pins.push(
-        { along: knot.along - grip, off: climb(knot.from) },
-        { along: knot.along + grip, off: climb(knot.to) },
-      );
-      route.knots.push({ id: knot.id, along: knot.along, off: climb(knot.to), radius: knot.radius });
-    }
-    if (tied.length === 0) route.pins.push({ along, off });
-    route.stops.push({ along, off });
-    before = step.total;
+  const planned = steps.map((step, index) => {
+    const along = space.stops[index] ?? 0;
+    const before = steps[index - 1]?.total ?? step.total;
+    if (step.added.length === 0)
+      return { along, knots: [], pins: climbWithoutKnot(along, before, step.total, space, climb), total: step.total };
+    const stretch = along - (space.stops[index - 1] ?? 0);
+    const spread = spreadKnots(along, stretch, step.added.length, space.knotRadius);
+    const alongs = step.added.map(({ id }, knot) => space.knotsAt?.get(id) ?? spread[knot] ?? along);
+    return { along, total: step.total, ...tieStep(step, alongs, before, space, climb) };
   });
-  return route;
+  return {
+    stops: planned.map(({ along, total }) => ({ along, off: climb(total) })),
+    knots: planned.flatMap(({ knots }) => knots),
+    pins: planned.flatMap(({ pins }) => pins),
+  };
 };
 
 export interface SlipSpace {
@@ -114,12 +138,10 @@ export const hangSlips = (knots: readonly number[], { from, to, size, gap, hole 
   const fitted = Math.min(size, (room - gap * (knots.length - 1)) / Math.max(1, knots.length));
   const starts = knots.map((along) => clamp(along - hole, from, to - fitted));
   pushApart(starts, fitted + gap);
-  const over = Math.max(0, (starts.at(-1) ?? 0) + fitted - to);
-  if (over > 0) {
-    const mirrored = starts.map((start) => -(start - 0)).reverse();
-    mirrored[0] = -(to - fitted);
-    pushApart(mirrored, fitted + gap);
-    return { size: fitted, starts: mirrored.map((start) => -start).reverse() };
-  }
-  return { size: fitted, starts };
+  if ((starts.at(-1) ?? 0) + fitted <= to) return { size: fitted, starts };
+  // Too far to the right: push back from the other end, which is the same rule seen in a mirror.
+  const mirrored = starts.map((start) => -start).reverse();
+  mirrored[0] = fitted - to;
+  pushApart(mirrored, fitted + gap);
+  return { size: fitted, starts: mirrored.map((start) => -start).reverse() };
 };

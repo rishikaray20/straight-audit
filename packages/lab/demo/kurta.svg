@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 262" role="img" aria-label="A madder red kurta with a block printed hem">
+  <defs>
+    <linearGradient id="cloth" x1="0" x2="1">
+      <stop offset="0" stop-color="#b23a22"/>
+      <stop offset=".2" stop-color="#dc5133"/>
+      <stop offset=".48" stop-color="#cf452b"/>
+      <stop offset=".74" stop-color="#e0573b"/>
+      <stop offset="1" stop-color="#a6331d"/>
+    </linearGradient>
+    <pattern id="buti" width="22" height="26" patternUnits="userSpaceOnUse">
+      <path d="M11 4c5 4 5 9 0 14c-5-5-5-10 0-14M11 18v5M7 21q4-3 8 0" fill="#f7e3b8" stroke="#f7e3b8" stroke-width="1.2"/>
+      <circle cx="11" cy="12" r="1.7" fill="#a8321b"/>
+      <circle cx="0" cy="13" r="1.5" fill="#f7e3b8"/>
+      <circle cx="22" cy="13" r="1.5" fill="#f7e3b8"/>
+    </pattern>
+  </defs>
+  <path d="M0 0h312v262H0z" fill="#cfe5d6"/>
+  <path d="M46 262V128a110 110 0 0 1 220 0v134z" fill="#b7d8c4"/>
+  <ellipse cx="158" cy="250" rx="96" ry="8" fill="#7fae92"/>
+  <path d="M156 22q0-12 8-12t8 8q0 6-16 14L96 52M156 32l60 20" fill="none" stroke="#7a5b34" stroke-width="4" stroke-linecap="round"/>
+  <path d="M124 42Q84 52 74 74L48 176l32 9 20-62-6 118q62 12 124 0l-6-118 20 62 32-9-26-102q-10-22-50-32-32 24-64 0z" fill="url(#cloth)"/>
+  <path d="M94 241l5-90h114l5 90q-62 12-124 0z" fill="url(#buti)"/>
+  <path d="M95 226q61 11 122 0v10q-61 12-122 0z" fill="#f7e3b8"/>
+  <path d="M95 231q61 11 122 0" fill="none" stroke="#a8321b" stroke-width="1.4" stroke-dasharray="3 3"/>
+  <path d="M50 167l31 9-2 7-31-9zM262 167l-31 9 2 7 31-9z" fill="#f7e3b8"/>
+  <path d="M124 42q32 24 64 0l-8-5q-24 17-48 0z" fill="#842412"/>
+  <path d="M151 58h10v66l-5 6-5-6z" fill="#f7e3b8"/>
+  <g fill="#842412">
+    <circle cx="156" cy="70" r="2.4"/>
+    <circle cx="156" cy="86" r="2.4"/>
+    <circle cx="156" cy="102" r="2.4"/>
+  </g>
+  <path d="M100 123q-4 50-6 118M212 123q4 50 6 118M118 146q-6 42-6 92M196 138q8 52 4 100M138 132q-2 40-1 100" fill="none" stroke="#8e2412" stroke-opacity=".3" stroke-width="3"/>
+  <path d="M84 70q22-14 34-18M228 70q-22-14-34-18" fill="none" stroke="#f3917a" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
+</svg>

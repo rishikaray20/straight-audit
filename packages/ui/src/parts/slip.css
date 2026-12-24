@@ -1,22 +1,26 @@
-/* The string is tied 34px in from the left edge. Whatever moves a slip puts that point on the knot. */
+/* Whatever hangs a slip says how far in from its left edge the string is tied, and puts that point
+   under the knot. */
 .slip {
-  --slip-hole: 34px;
+  --slip-hole: var(--slip-tied, 34px);
   position: relative;
   width: var(--slip-size, 212px);
+  max-width: 100%;
   color: var(--ink);
   transform-origin: var(--slip-hole) 0;
   filter: drop-shadow(0 12px 10px color-mix(in oklab, var(--shade-cloth), transparent 30%));
 }
+/* From the hole up to the knot. Its length and lean are set by whatever hangs the slip. */
 .slip-string {
   position: absolute;
   z-index: 1;
   left: calc(var(--slip-hole) - 3px);
-  top: -16px;
+  bottom: calc(100% - 18px);
   width: 6px;
-  height: 32px;
+  height: var(--string-length, 34px);
   border-radius: 3px;
   background: repeating-linear-gradient(155deg, var(--thread) 0 3.4px, var(--thread-twist) 3.4px 4.4px);
-  box-shadow: 1px 2px 2px var(--shade-page);
+  rotate: calc(var(--string-turn, 0rad) * -1);
+  transform-origin: 50% 100%;
 }
 .slip-paper {
   padding: 26px 16px 20px;

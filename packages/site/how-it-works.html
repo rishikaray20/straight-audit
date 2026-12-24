@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    {{> head}}
+    <script type="module" src="/src/how/main.tsx"></script>
+  </head>
+  <body>
+    {{> skip}}
+    {{> top}}
+    <main class="sheet-of-text" id="main">
+      <div class="opening">
+        <h1>{{how.heading}}</h1>
+        <p>{{how.lead}}</p>
+      </div>
+      <article class="page prose" data-on="page">
+        <section>
+          <h2>{{how.sum.title}}</h2>
+          <div><p>{{how.sum.1}}</p><p>{{how.sum.2}}</p></div>
+        </section>
+        <section>
+          <h2>{{how.who.title}}</h2>
+          <div><p>{{how.who.1}}</p><p>{{how.who.2}}</p></div>
+        </section>
+        <section>
+          <h2>{{how.marks.title}}</h2>
+          <dl class="marks">
+            <div><dt><span data-mark="found"></span>{{verdict.found}}</dt><dd>{{verdict.found.means}}</dd></div>
+            <div><dt><span data-mark="needs-eyes"></span>{{verdict.needs-eyes}}</dt><dd>{{verdict.needs-eyes.means}}</dd></div>
+            <div><dt><span data-mark="straight"></span>{{verdict.straight}}</dt><dd>{{verdict.straight.means}}</dd></div>
+            <div><dt><span data-mark="loose-end"></span>{{verdict.loose-end}}</dt><dd>{{verdict.loose-end.means}}</dd></div>
+          </dl>
+        </section>
+        <section>
+          <h2>{{how.cannot.title}}</h2>
+          <ul><li>{{how.cannot.1}}</li><li>{{how.cannot.2}}</li><li>{{how.cannot.3}}</li><li>{{how.cannot.4}}</li><li>{{how.cannot.5}}</li></ul>
+        </section>
+        <section>
+          <h2>{{how.seal.title}}</h2>
+          <div><p>{{how.seal.1}}</p><p>{{how.seal.does}}</p><p>{{how.seal.not}}</p></div>
+        </section>
+        <section>
+          <h2>{{how.law.title}}</h2>
+          <div><p>{{how.law.1}}</p><p>{{app.notCertificate}}</p></div>
+        </section>
+      </article>
+    </main>
+    {{> foot}}
+  </body>
+</html>

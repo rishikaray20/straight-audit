@@ -18,6 +18,9 @@ export const judgeFrame = ({ step, slow }: Quality, frameMs: number): Quality =>
   return { step: Math.min(step + 1, QUALITY.length - 1), slow: 0 };
 };
 
+/** One busy moment should not cost the detail for good, so each rest wins one step back. */
+export const recover = ({ step }: Quality): Quality => ({ step: Math.max(0, step - 1), slow: 0 });
+
 export const nameOf = ({ step }: Quality): QualityName => QUALITY[step] ?? 'one-to-one';
 export const hasFibres = ({ step }: Quality) => step < 1;
 export const hasTwist = ({ step }: Quality) => step < 2;

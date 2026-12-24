@@ -1,0 +1,242 @@
+@import "@straight-audit/ui/tokens.css";
+/* The binding is on every page, and is there before any script runs. */
+@import "../../../ui/src/parts/stitch-row.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+:root {
+  --edge: 20px;
+  --big: 800 clamp(34px, 9.4vw, 58px) / 0.98 "Anek", system-ui, sans-serif;
+  background: var(--cloth-low);
+  color: var(--thread);
+  scrollbar-color: var(--cloth-high) var(--cloth-low);
+}
+@media (min-width: 700px) {
+  :root {
+    --edge: max(40px, calc((100vw - 1440px) / 2));
+  }
+}
+@media (min-width: 1000px) {
+  :root {
+    --edge: max(64px, calc((100vw - 1440px) / 2));
+  }
+}
+body {
+  margin: 0;
+  font: var(--text);
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+}
+/* The cloth: five eased stops, with a warp and a weft of noise so that no band shows. */
+body::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  will-change: transform;
+  background:
+    url("./cloth.svg"),
+    radial-gradient(
+      120% 95% at 62% 38% in oklab,
+      var(--cloth-high),
+      color-mix(in oklab, var(--cloth-high), var(--cloth) 55%) 28%,
+      var(--cloth) 52%,
+      color-mix(in oklab, var(--cloth), var(--cloth-low) 60%) 78%,
+      var(--cloth-low)
+    );
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+h1,
+h2 {
+  font: var(--big);
+  font-stretch: var(--wide);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+a {
+  color: inherit;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+:focus-visible {
+  outline: 3px solid var(--turmeric);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+[data-on="page"] :focus-visible,
+[data-on="page"]:focus-visible {
+  outline-color: var(--ink);
+}
+.line {
+  display: block;
+}
+/* For people who hear the page. */
+.heard,
+.skip:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip:focus {
+  position: fixed;
+  z-index: 20;
+  left: 12px;
+  top: 12px;
+  padding: 12px 18px;
+  background: var(--page);
+  color: var(--ink);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 8px 26px;
+  min-height: 52px;
+  padding: 10px var(--edge) 4px;
+}
+.brand {
+  margin-right: auto;
+  line-height: 32px;
+  font-size: 21px;
+  font-weight: 800;
+  font-stretch: var(--wide);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.top nav,
+.foot nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 26px;
+}
+.top nav a,
+.foot nav a {
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 9px) / 0 2px no-repeat;
+  transition: background-size var(--short);
+}
+.top nav a:hover,
+.top nav a[aria-current],
+.foot nav a:hover {
+  background-size: 100% 2px;
+}
+/* The binding is the one thing that stays when a page is turned. */
+.binding {
+  padding: 0 calc(var(--edge) - 4px);
+  view-transition-name: binding;
+}
+@media (min-width: 1000px) {
+  .top {
+    height: 72px;
+    padding-block: 20px 0;
+  }
+}
+@media (max-width: 699px) {
+  .top nav a:not([href$="sample-report.html"], [href$="how-it-works.html"]) {
+    display: none;
+  }
+  .top {
+    gap: 4px 16px;
+  }
+  .top nav {
+    gap: 2px 14px;
+    font-size: 15px;
+  }
+  .brand {
+    font-size: 17px;
+  }
+}
+@media (max-width: 379px) {
+  .top nav a:not([href$="sample-report.html"]) {
+    display: none;
+  }
+}
+
+.foot {
+  display: grid;
+  gap: 18px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 56px var(--edge) 64px;
+}
+.foot p {
+  max-width: 68ch;
+}
+
+/* Creased into four columns, as the pages of these books are. */
+.page {
+  position: relative;
+  background:
+    linear-gradient(180deg in oklab, var(--page-low), transparent 26px),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(100% / 3 - 13px),
+      color-mix(in oklab, var(--shade-page), transparent 80%) calc(100% / 3 - 8px),
+      color-mix(in oklab, var(--page), white 45%) calc(100% / 3 - 7px),
+      transparent calc(100% / 3)
+    )
+    0 0 / 75% 100% no-repeat,
+    var(--page);
+  color: var(--ink);
+  /* The edges of the pages underneath, then the cloth. */
+  box-shadow:
+    0 3px 0 var(--page-low),
+    0 7px 0 var(--page),
+    0 10px 0 var(--page-low),
+    0 50px 60px -20px var(--shade-cloth);
+}
+
+@view-transition {
+  navigation: auto;
+}
+@keyframes turn-away {
+  to {
+    transform: rotateX(-70deg);
+    opacity: 0;
+  }
+}
+@keyframes turn-in {
+  from {
+    transform: rotateX(-70deg);
+    opacity: 0;
+  }
+}
+::view-transition-old(root) {
+  transform-origin: 50% 0;
+  animation: turn-away var(--short) var(--leave) both;
+}
+::view-transition-new(root) {
+  transform-origin: 50% 0;
+  animation: turn-in var(--medium) var(--short) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}

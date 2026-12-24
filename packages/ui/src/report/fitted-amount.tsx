@@ -4,7 +4,7 @@ import './fitted-amount.css';
 
 type Face = 'display' | 'text';
 /** Width of each character as a share of its size, measured in Chromium with the fonts in this package. */
-const DIGIT: Readonly<Record<Face, number>> = { display: 0.535, text: 0.55 };
+const DIGIT: Readonly<Record<Face, number>> = { display: 0.552, text: 0.55 };
 const SIGNS: Readonly<Record<Face, Readonly<Record<string, number>>>> = {
   display: { '\u20b9': 0.45, ',': 0.29, '.': 0.26, '+': 0.49, '-': 0.26 },
   text: { '\u20b9': 0.46, ',': 0.23, '.': 0.23, '+': 0.46, '-': 0.34 },

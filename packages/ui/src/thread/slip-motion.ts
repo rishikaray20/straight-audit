@@ -1,4 +1,6 @@
 // How a paper slip swings from its knot, and how it falls once the knot is gone.
+import { clamp } from './geometry.ts';
+
 export interface SlipMotion {
   /** Radians away from hanging straight. */
   readonly sway: number;
@@ -9,7 +11,7 @@ export interface SlipMotion {
 }
 
 export const freshSlip = (side: -1 | 1): SlipMotion => ({
-  sway: 0.3 * side,
+  sway: 0.14 * side,
   swayRate: 0,
   fall: 0,
   fallRate: 0,
@@ -22,7 +24,12 @@ const swing = ({ sway, swayRate }: SlipMotion, jolt: number) => {
   return { sway: sway + rate, swayRate: rate };
 };
 
-export const hangOn = (slip: SlipMotion, jolt: number): SlipMotion => ({ ...slip, ...swing(slip, jolt) });
+/** A slip swings, but it never swings so far that it covers its neighbour. */
+const WIDEST = 0.14;
+export const hangOn = (slip: SlipMotion, jolt: number): SlipMotion => {
+  const { sway, swayRate } = swing(slip, clamp(jolt, -3, 3));
+  return { ...slip, sway: clamp(sway, -WIDEST, WIDEST), swayRate };
+};
 
 /** `floor` is how far it can fall before it has left the picture. */
 export const fallAway = (slip: SlipMotion, side: -1 | 1, floor: number): SlipMotion => {

@@ -3,9 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { hangSlips, planRoute, type RouteStep } from '../../src/thread/index.ts';
 
 const space = {
-  first: 100,
-  last: 760,
-  stops: 4,
+  stops: [100, 320, 540, 760],
   base: 400,
   towards: -1,
   reach: 110,
@@ -65,6 +63,14 @@ describe('route', () => {
       const before = knots[index];
       expect(knot.along - (before?.along ?? 0)).toBeGreaterThan(knot.radius * 2.3);
     });
+  });
+
+  test('ties a knot where the page says its slip is', () => {
+    const knotsAt = new Map([['cover', 250]]);
+    const { knots, pins } = planRoute(demo, { ...space, knotsAt });
+    expect(knots.map(({ along }) => along)).toEqual([250, 760]);
+    const climb = pins.filter(({ along }) => Math.abs(along - 250) < 60);
+    expect(climb.map(({ off }) => Math.round(off))).toEqual([400, 339]);
   });
 
   test('stays within its reach for any prices, and has nothing to climb from when the first is zero', async () => {

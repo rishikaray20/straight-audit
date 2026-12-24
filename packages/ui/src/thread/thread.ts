@@ -3,7 +3,17 @@ import type { Point } from './geometry.ts';
 import { clamp, offOf } from './geometry.ts';
 import { type Inks, readInks } from './inks.ts';
 import { paintThread } from './paint.ts';
-import { FULL, hasFibres, hasTwist, isSharp, judgeFrame, nameOf, type Quality, type QualityName } from './quality.ts';
+import {
+  FULL,
+  hasFibres,
+  hasTwist,
+  isSharp,
+  judgeFrame,
+  nameOf,
+  type Quality,
+  type QualityName,
+  recover,
+} from './quality.ts';
 import type { Route } from './route.ts';
 import {
   cordPoint,
@@ -29,9 +39,12 @@ export interface Clock {
 }
 export interface SlipPlace {
   readonly id: string;
-  /** Where the slip's string is tied, on the canvas. */
+  /** Where the slip's string is tied, on the canvas. It stays on the cord when the slip falls. */
   readonly x: number;
   readonly y: number;
+  /** How far the slip has moved away from there. */
+  readonly drift: number;
+  readonly fall: number;
   /** Radians. */
   readonly turn: number;
   /** True once it has fallen out of the picture. */
@@ -63,6 +76,8 @@ export interface Thread {
   /** Lays a new cord, after a change of size or for a new journey. */
   readonly lay: (shape: ThreadShape, route: Route) => void;
   readonly skipRunIn: () => void;
+  /** Goes to the end of whatever is moving, for a thread that nobody can see. */
+  readonly rest: () => void;
   readonly at: (along: number) => Point;
   readonly end: () => Point;
   readonly quality: () => QualityName;
@@ -83,7 +98,8 @@ const placeSlips = (state: ThreadState): SlipPlace[] =>
   state.knots.map((knot) => {
     const { spec, slip } = knot;
     const { x, y } = knotFoot(state, knot);
-    return { id: spec.id, x: x + slip.drift, y: y + slip.fall, turn: slip.sway, gone: slip.fall >= state.shape.floor };
+    const { drift, fall, sway } = slip;
+    return { id: spec.id, x, y, drift, fall, turn: sway, gone: fall >= state.shape.floor };
   });
 
 /** How many whole ticks a frame is worth. What is left over is carried to the next one. */
@@ -121,10 +137,10 @@ const createEngine = (canvas: HTMLCanvasElement, options: ThreadOptions): Engine
   let last: number | null = null;
   let owed = 0;
 
-  const draw = () => {
-    const density = isSharp(quality) ? Math.min(devicePixelRatio, MOST_DENSE) : 1;
+  const draw = (detail: Quality) => {
+    const density = isSharp(detail) ? Math.min(devicePixelRatio, MOST_DENSE) : 1;
     const surface = fitCanvas(canvas, density);
-    if (surface) paintThread(surface, inks, state, hasTwist(quality) ? 'twisted' : 'plain');
+    if (surface) paintThread(surface, inks, state, hasTwist(detail) ? 'twisted' : 'plain');
     options.onFrame?.({ slips: placeSlips(state), end: endPoint(state), pulled: state.pulled });
   };
   const step = (now: number) => {
@@ -135,9 +151,16 @@ const createEngine = (canvas: HTMLCanvasElement, options: ThreadOptions): Engine
     owed = ticks.owed;
     for (let count = 0; count < ticks.due; count++) state = tick(state, random);
     if (!hasFibres(quality)) state = { ...state, fibres: [] };
-    draw();
-    frame = state.motion > STILL_BELOW ? clock.request(step) : null;
-    if (frame === null) last = null;
+    if (state.motion > STILL_BELOW) {
+      draw(quality);
+      frame = clock.request(step);
+      return;
+    }
+    // The picture that stays on the screen is always drawn in full: one frame of it costs nothing.
+    draw(FULL);
+    quality = recover(quality);
+    frame = null;
+    last = null;
   };
   return {
     read: () => state,
@@ -183,6 +206,9 @@ export const createThread = (canvas: HTMLCanvasElement, options: ThreadOptions):
     lean: (amount) => update(leanTo(read(), amount)),
     lay: (shape, route) => change(settled(followRoute(freshThread(shape, 1), route))),
     skipRunIn: () => update(skipRunIn(read())),
+    rest: () => {
+      if (!engine.asleep()) change(settled(read()));
+    },
     at: (along) => cordPoint(read(), along),
     end: () => endPoint(read()),
     quality: () => nameOf(engine.quality()),

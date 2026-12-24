@@ -46,7 +46,8 @@ const PATHS: Readonly<Record<Verdict, readonly DeepPoint[]>> = {
 };
 
 const pathOf = (run: readonly Point[]) => `M${run.map(({ x, y }) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}`;
-const HAIRS = fray(flat(FRAY_FROM), 1, 0, WEIGHT * 1.25).map(pathOf);
+/** Short enough to stay clear of the words under the mark. */
+const HAIRS = fray(flat(FRAY_FROM), 1, 0, WEIGHT * 0.9).map(pathOf);
 
 const Fray = () => (
   <g class="mark-fray">
@@ -55,14 +56,23 @@ const Fray = () => (
   </g>
 );
 
-interface MarkProps {
-  readonly verdict: Verdict;
-}
-
-/** The verdict as a piece of thread. The word for it is always beside it, so this is left unannounced. */
-export const Mark = ({ verdict }: MarkProps) => (
+const draw = (verdict: Verdict) => (
   <svg class="mark" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} data-verdict={verdict} aria-hidden="true">
     {verdict === 'loose-end' && <Fray />}
     <CordDrawing path={PATHS[verdict]} weight={WEIGHT} layers={LAYERS} />
   </svg>
 );
+/** Kept, so that a page full of marks does not trace each cord again whenever a filter is chosen. */
+const DRAWN: Readonly<Record<Verdict, ReturnType<typeof draw>>> = {
+  found: draw('found'),
+  'needs-eyes': draw('needs-eyes'),
+  straight: draw('straight'),
+  'loose-end': draw('loose-end'),
+};
+
+interface MarkProps {
+  readonly verdict: Verdict;
+}
+
+/** The verdict as a piece of thread. The word for it is always beside it, so this is left unannounced. */
+export const Mark = ({ verdict }: MarkProps) => DRAWN[verdict];

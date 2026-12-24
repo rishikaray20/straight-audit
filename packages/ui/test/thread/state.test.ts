@@ -18,7 +18,7 @@ import {
 } from '../../src/thread/index.ts';
 
 const shape = { axis: 'across', from: 0, to: 900, base: 300, weight: 9, floor: 500 } as const;
-const space = { first: 100, last: 760, stops: 3, base: 300, towards: -1, reach: 110, knotRadius: 32 } as const;
+const space = { stops: [100, 430, 760], base: 300, towards: -1, reach: 110, knotRadius: 32 } as const;
 const route = planRoute(
   [
     { total: 1299, added: [] },

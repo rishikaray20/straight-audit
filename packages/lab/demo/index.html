@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Kapas Lane</title>
+    <script src="./page.js"></script>
+    <link rel="stylesheet" href="./shop.css">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        "name": "Block print kurta, madder red",
+        "offers": { "@type": "Offer", "price": "1299.00", "priceCurrency": "INR", "availability": "https://schema.org/InStock" }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="kapas" id="shop">
+      <header class="kapas-bar"><strong>Kapas Lane</strong><span>Bag <span id="bag-count">0</span></span></header>
+
+      <section class="kapas-step" data-step="product">
+        <img class="kapas-picture" src="./kurta.svg" width="312" height="262" alt="A madder red kurta with a block printed hem">
+        <div class="kapas-offer">
+          <div data-row>
+            <h1>Block print kurta, madder red</h1>
+            <p class="kapas-price">₹1,299</p>
+          </div>
+          <p>Free delivery across India</p>
+          <fieldset class="kapas-sizes">
+            <legend>Size</legend>
+            <label><input type="radio" name="size" value="S"><span>S</span></label>
+            <label><input type="radio" name="size" value="M" checked><span>M</span></label>
+            <label><input type="radio" name="size" value="L"><span>L</span></label>
+            <label><input type="radio" name="size" value="XL"><span>XL</span></label>
+          </fieldset>
+        </div>
+      </section>
+
+      <section class="kapas-step" data-step="bag" hidden>
+        <h1>Your bag</h1>
+        <dl class="kapas-bill">
+          <div class="kapas-row"><dt><img src="./kurta.svg" width="40" height="40" alt="">Block print kurta</dt><dd>₹1,299</dd></div>
+          <div class="kapas-row kapas-total"><dt>Total</dt><dd data-total>₹1,299</dd></div>
+        </dl>
+        <p class="kapas-note">Arrives Tuesday, free. Easy returns for 14 days.</p>
+      </section>
+
+      <section class="kapas-step" data-step="address" hidden>
+        <h1>Deliver to</h1>
+        <address class="kapas-note"><strong>Asha</strong><br>14 Lake Road<br>Bengaluru 560001</address>
+        <fieldset class="kapas-choices">
+          <legend>Address type</legend>
+          <label><input type="radio" name="place" checked>Home</label>
+          <label><input type="radio" name="place">Office</label>
+        </fieldset>
+        <dl class="kapas-bill">
+          <div class="kapas-row kapas-total"><dt>Total</dt><dd data-total>₹1,299</dd></div>
+        </dl>
+      </section>
+
+      <section class="kapas-step" data-step="payment" hidden>
+        <h1>Pay</h1>
+        <fieldset class="kapas-choices">
+          <legend>Pay with</legend>
+          <label><input type="radio" name="pay" checked>UPI</label>
+          <label><input type="radio" name="pay">Card</label>
+          <label><input type="radio" name="pay">Cash on delivery</label>
+        </fieldset>
+        <dl class="kapas-bill">
+          <div class="kapas-row"><dt><img src="./kurta.svg" width="40" height="40" alt="">Block print kurta</dt><dd>₹1,299</dd></div>
+          <div class="kapas-row kapas-total"><dt>Total</dt><dd data-total>₹1,299</dd></div>
+        </dl>
+      </section>
+
+      <button type="button" class="kapas-next" id="next">Add to bag</button>
+    </div>
+    <script type="module" src="./shop.js"></script>
+    <script src="./care-upsell.js"></script>
+    <script src="./checkout-fees.js"></script>
+  </body>
+</html>

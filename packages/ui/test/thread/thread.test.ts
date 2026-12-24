@@ -13,7 +13,7 @@ import {
 import '../../src/tokens.css';
 
 const shape = { axis: 'across', from: 0, to: 700, base: 200, weight: 9, floor: 300 } as const;
-const space = { first: 100, last: 500, stops: 2, base: 200, towards: -1, reach: 100, knotRadius: 32 } as const;
+const space = { stops: [100, 500], base: 200, towards: -1, reach: 100, knotRadius: 32 } as const;
 const route = planRoute(
   [
     { total: 1000, added: [] },
@@ -173,9 +173,7 @@ describe('live thread', () => {
           { total: 11, added: [{ id: 'a', amount: 1 }] },
         ],
         {
-          first: 40,
-          last: 200,
-          stops: 2,
+          stops: [40, 200],
           base: 60,
           towards: 1,
           reach: 80,
@@ -194,14 +192,21 @@ describe('live thread', () => {
 });
 
 describe('hands', () => {
-  const pointer = (type: string, x: number, y: number, pointerType = 'mouse') =>
+  const pointer = (type: string, x: number, y: number, pointerType: string) =>
     new PointerEvent(type, { clientX: x, clientY: y, pointerType, bubbles: true, cancelable: true });
-  const ready = (canPull = true) => {
+  const ready = () => {
     const set = setUp();
+    const handle = document.createElement('span');
+    // A made-up pointer cannot be captured, so the test notes that it was asked for.
+    const captured: number[] = [];
+    handle.setPointerCapture = (id) => captured.push(id);
+    document.body.append(handle);
     let pulls = 0;
-    const release = bindHands(set.canvas, document.body, set.thread, {
+    const release = bindHands(set.thread, {
       axis: 'across',
-      canPull: () => canPull,
+      canvas: set.canvas,
+      ground: document.body,
+      handle,
       onPull: () => {
         pulls++;
         set.thread.pull();
@@ -209,9 +214,9 @@ describe('hands', () => {
     });
     settleDown(set.thread, set.turn);
     const { left, top } = set.canvas.getBoundingClientRect();
-    const send = (type: string, x: number, y: number, kind?: string) =>
-      document.body.dispatchEvent(pointer(type, left + x, top + y, kind));
-    return { ...set, send, release, pulls: () => pulls };
+    const send = (type: string, x: number, y: number, target: HTMLElement = document.body, kind = 'mouse') =>
+      target.dispatchEvent(pointer(type, left + x, top + y, kind));
+    return { ...set, send, release, handle, captured, pulls: () => pulls };
   };
 
   test('know when the cord was crossed, and how close the end is', () => {
@@ -221,46 +226,50 @@ describe('hands', () => {
     expect(leanTowards('across', { x: 0, y: 0 }, { x: 0, y: 130 })).toBe(0);
   });
 
-  test('brushing across the cord plucks it', () => {
-    const { thread, send, release } = ready();
+  test('brushing across the cord plucks it, until the hands are taken off', () => {
+    const { thread, turn, send, release } = ready();
     send('pointermove', 300, 180);
     expect(thread.asleep()).toBe(true);
     send('pointermove', 300, 230);
     expect(thread.asleep()).toBe(false);
+    settleDown(thread, turn);
+    release();
+    send('pointermove', 300, 180);
+    expect(thread.asleep()).toBe(true);
+  });
+
+  test('a pointer that leaves and comes back on the other side has not crossed the cord', () => {
+    const { thread, send, release } = ready();
+    send('pointermove', 300, 180);
+    send('pointerleave', 300, 100);
+    send('pointermove', 300, 230);
+    expect(thread.asleep()).toBe(true);
     release();
   });
 
-  test('taking the frayed end and pulling it away straightens the thread', () => {
-    const { send, turn, pulls, thread, release } = ready();
-    send('pointermove', 705, 205);
-    expect(document.body.hasAttribute('data-near-end')).toBe(true);
-    send('pointerdown', 705, 205);
-    send('pointermove', 715, 120);
+  test('taking the frayed end and pulling it away straightens the thread once', () => {
+    const { send, turn, pulls, thread, handle, captured, release } = ready();
+    send('pointerdown', 705, 205, handle);
+    expect(captured).toHaveLength(1);
+    send('pointermove', 715, 120, handle);
     turn(20);
     expect(thread.end().y).toBeLessThan(150);
-    send('pointermove', 780, 120);
+    send('pointermove', 780, 120, handle);
     expect(pulls()).toBe(1);
-    send('pointerleave', 0, 0);
+    send('pointerup', 780, 120, handle);
+    expect(pulls()).toBe(1);
     release();
   });
 
   test('letting go also pulls, a press elsewhere does not, and touch works too', () => {
-    const { send, pulls, release } = ready();
+    const { send, pulls, handle, release } = ready();
     send('pointerdown', 100, 100);
-    dispatchEvent(pointer('pointerup', 0, 0));
+    send('pointerup', 100, 100);
     expect(pulls()).toBe(0);
-    send('pointerdown', 700, 200, 'touch');
-    send('pointermove', 702, 210, 'touch');
-    dispatchEvent(pointer('pointerup', 0, 0));
+    send('pointerdown', 700, 200, handle, 'touch');
+    send('pointermove', 702, 210, handle, 'touch');
+    send('pointerup', 702, 210, handle, 'touch');
     expect(pulls()).toBe(1);
-    release();
-  });
-
-  test('nothing can be taken before there is something to pull', () => {
-    const { send, pulls, release } = ready(false);
-    send('pointerdown', 700, 200);
-    dispatchEvent(pointer('pointerup', 0, 0));
-    expect(pulls()).toBe(0);
     release();
   });
 });

@@ -16,7 +16,8 @@
     sans-serif;
   cursor: pointer;
   touch-action: manipulation;
-  transition: color var(--short);
+  /* Changes once, as the marker passes, so the words are not drawn again on every frame. */
+  transition: color 0s 110ms;
 }
 .tabs-marker {
   position: absolute;
@@ -24,6 +25,8 @@
   left: 0;
   top: 0;
   height: 46px;
+  /* A picture of its own, so what lies under it is not drawn again while it glides. */
+  will-change: transform;
 }
 .tabs[data-look="pill"] .tabs-marker {
   border-radius: 23px;

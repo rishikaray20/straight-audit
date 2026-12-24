@@ -45,4 +45,4 @@ e2e: ; @$(BIN)/playwright test
 layout: ; @node scripts/layout.mjs
 results: ; @node scripts/results.mjs
 bench: ; @node scripts/bench.mjs
-audit: ; @node scripts/audit-site.mjs
+audit: ; @node packages/site/bench/lighthouse.mjs

@@ -1,0 +1,108 @@
+/* The pages that are only words. */
+.sheet-of-text {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 var(--edge);
+}
+.opening {
+  padding: 52px 0 44px;
+}
+.opening p {
+  margin-top: 18px;
+  max-width: 60ch;
+  font-size: 20px;
+  line-height: 1.45;
+}
+.opening .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  font-weight: 650;
+}
+.missing body {
+  overflow-x: clip;
+}
+.snapped {
+  padding: 60px var(--edge) 40px;
+}
+.snapped p {
+  margin-top: 14px;
+  font-size: 22px;
+}
+.snapped-cord {
+  height: 200px;
+  margin: 24px calc(var(--edge) * -1) 28px;
+  overflow: clip;
+}
+.snapped-cord svg {
+  display: block;
+  width: 100%;
+  min-width: 760px;
+  height: 200px;
+}
+.prose {
+  padding: 20px 24px 28px;
+}
+.prose section {
+  display: grid;
+  gap: 12px 48px;
+  padding: 32px 0;
+}
+.prose section + section {
+  border-top: 2px solid var(--page-low);
+}
+.prose h2 {
+  font-size: 26px;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+.prose :is(p, li, dd) {
+  max-width: 64ch;
+  font-size: 18px;
+  line-height: 1.5;
+}
+.prose li {
+  padding-left: 26px;
+  background: linear-gradient(var(--cloth), var(--cloth)) 0 12px / 15px 4px no-repeat;
+}
+.prose p + p,
+.prose li + li {
+  margin-top: 14px;
+}
+.marks {
+  display: grid;
+  gap: 18px;
+}
+.marks div {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+}
+.marks dt {
+  font-size: 20px;
+  font-weight: 750;
+}
+.marks dt span {
+  display: block;
+  min-height: 44px;
+  margin-bottom: 4px;
+}
+.pack {
+  display: block;
+  width: 100%;
+  height: 82vh;
+  border: 0;
+  background: var(--page);
+  box-shadow: var(--fall-on-cloth);
+}
+@media (min-width: 1000px) {
+  .prose {
+    padding: 24px 48px 36px;
+  }
+  .prose section {
+    grid-template-columns: 318px 1fr;
+  }
+  .marks {
+    grid-template-columns: 1fr 1fr;
+  }
+}

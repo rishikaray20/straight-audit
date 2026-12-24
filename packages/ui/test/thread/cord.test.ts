@@ -47,7 +47,8 @@ describe('cord', () => {
       }),
       { numRuns: 25 },
     );
-  });
+    // Half a second alone. Measuring coverage beside a second browser makes the inner loop many times slower.
+  }, 60_000);
 
   test('sags a little between pins when slack, and lies flat when taut', () => {
     const pins: Pins = new Map([

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    {{> head}}
+    <script type="module" src="/src/pages.ts"></script>
+  </head>
+  <body>
+    {{> skip}}
+    {{> top}}
+    <main class="sheet-of-text" id="main">
+      <div class="opening"><h1>{{privacy.heading}}</h1></div>
+      <article class="page prose" data-on="page">
+        <section>
+          <h2>{{privacy.extension.title}}</h2>
+          <ul><li>{{privacy.extension.1}}</li><li>{{privacy.extension.2}}</li><li>{{privacy.extension.3}}</li><li>{{privacy.extension.4}}</li></ul>
+        </section>
+        <section>
+          <h2>{{privacy.file.title}}</h2>
+          <div><p>{{privacy.file.1}}</p></div>
+        </section>
+        <section>
+          <h2>{{privacy.site.title}}</h2>
+          <ul><li>{{privacy.site.1}}</li><li>{{privacy.site.2}}</li><li>{{privacy.site.3}}</li></ul>
+        </section>
+      </article>
+    </main>
+    {{> foot}}
+  </body>
+</html>

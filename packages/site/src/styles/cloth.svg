@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220">
+  <title>Woven cloth</title>
+  <filter id="warp"><feTurbulence type="fractalNoise" baseFrequency=".035 .9" numOctaves="2" seed="4" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .12 0 0 0 0 0 0 0 0 0 .02 0 0 0 .55 -.12"/></filter>
+  <filter id="weft"><feTurbulence type="fractalNoise" baseFrequency=".9 .035" numOctaves="2" seed="9" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 .7 0 0 0 0 .55 0 0 0 .3 -.08"/></filter>
+  <path d="M0 0h220v220H0z" filter="url(#warp)"/>
+  <path d="M0 0h220v220H0z" filter="url(#weft)"/>
+</svg>

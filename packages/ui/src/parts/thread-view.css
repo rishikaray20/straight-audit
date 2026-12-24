@@ -1,0 +1,97 @@
+.thread {
+  position: relative;
+}
+.thread-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.thread-slip {
+  width: fit-content;
+  transform-origin: var(--slip-tied, 34px) 0;
+  will-change: transform;
+}
+.thread-slip[data-gone] {
+  visibility: hidden;
+}
+.thread-handle {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  top: 0;
+  width: 76px;
+  height: 76px;
+  margin: -38px 0 0 -24px;
+  cursor: grab;
+  touch-action: none;
+}
+.thread-handle:active {
+  cursor: grabbing;
+}
+.thread[data-end="fixed"] .thread-handle,
+.thread[data-phase="pulled"] .thread-handle {
+  display: none;
+}
+
+/* Across: the cord is planned from the size of the box, and slips ride on it. */
+.thread[data-axis="across"] .thread-name {
+  display: none;
+}
+.thread[data-axis="across"] .thread-slip {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: 0;
+}
+.thread[data-axis="across"] .thread-price {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  top: 0;
+  transform: translateY(calc(var(--thread-end, 0px) - 100% - var(--price-lift, 56px)));
+  transition: transform var(--medium) var(--spring);
+}
+
+/* A stitched line from each stop down to whatever names it. A page that wants it sets `--guide`. */
+.thread[data-axis="across"] .thread-stop::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--stop-along, 0px) - 1.5px);
+  top: calc(var(--stop-off, 0px) + 18px);
+  bottom: var(--guides-end, 0px);
+  width: 3px;
+  background: repeating-linear-gradient(180deg, var(--guide, transparent) 0 7px, transparent 7px 13px);
+  transition: opacity var(--short);
+}
+.thread[data-axis="across"][data-phase="pulled"] .thread-stop::before {
+  opacity: 0;
+}
+
+/* Down: the page places the stops and slips, and the cord finds them. */
+.thread[data-axis="down"] {
+  padding: 26px 0 96px;
+}
+.thread[data-axis="down"] .thread-stop {
+  min-height: 74px;
+  padding-left: 128px;
+}
+.thread[data-axis="down"] .thread-name {
+  display: block;
+  padding: 8px 0 10px;
+  font-weight: 650;
+}
+.thread[data-axis="down"] .thread-stop:not([data-seen]) .thread-name {
+  color: var(--thread-faint);
+}
+.thread[data-axis="down"] .thread-slip {
+  --slip-size: min(212px, 100%);
+  margin-bottom: 26px;
+  transform-origin: 0 30px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .thread .thread-price {
+    transition: none;
+  }
+}

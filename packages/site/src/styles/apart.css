@@ -1,0 +1,399 @@
+/* The payment page laid back and lifted apart. The finished picture is the plain state of every rule
+   here. Where the browser has scroll timelines, the way to it is added on top, further down. */
+.apart-pin {
+  position: relative;
+  overflow: clip;
+}
+.apart-lede p {
+  margin-top: 12px;
+  max-width: 38ch;
+  font-size: 20px;
+  line-height: 1.35;
+}
+.world {
+  perspective: 1900px;
+  pointer-events: none;
+}
+.stack {
+  position: absolute;
+  width: 312px;
+  height: 600px;
+  transform-style: preserve-3d;
+  transform: translate3d(var(--move-x), var(--move-y), 0) rotateX(54deg) rotateZ(-38deg) scale(var(--scale));
+}
+.sheet {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(var(--lift));
+}
+.sheet-in {
+  position: absolute;
+  inset: 0;
+}
+.sheet-in.kapas {
+  border-radius: 30px;
+  box-shadow:
+    var(--fall-on-cloth),
+    0 6px 14px color-mix(in oklab, var(--shade-cloth), transparent 45%);
+}
+.sheet .kapas-row[data-lifted] {
+  visibility: hidden;
+}
+.sheet > .sheet-in:not(.kapas) {
+  transition:
+    transform var(--long) var(--spring),
+    opacity var(--short);
+}
+.sheet[data-off] > .sheet-in {
+  transform: translate3d(150px, -70px, 190px) rotateZ(9deg);
+  opacity: 0;
+}
+/* A sheet of ledger paper that ends just under the rows it carries, so the sheet below it shows. */
+.sheet-paper {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--reach);
+  display: grid;
+  align-items: end;
+  padding: 0 18px 7px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(25% - 8px),
+      color-mix(in oklab, var(--shade-page), transparent 78%) calc(25% - 4px),
+      transparent 25%
+    ),
+    linear-gradient(180deg in oklab, var(--page-low), var(--page) 30%);
+  box-shadow:
+    0 2px 0 var(--page-low),
+    0 24px 30px -8px color-mix(in oklab, var(--shade-page), transparent 25%);
+  color: var(--ink);
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.kapas.sheet-row {
+  position: absolute;
+  inset: auto 0;
+  display: block;
+  height: 46px;
+  padding: 0 18px;
+  overflow: visible;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.label > div {
+  flex: 1;
+  min-width: 0;
+}
+.label-amount {
+  display: block;
+  font-size: 38px;
+  line-height: 1;
+}
+.label p {
+  margin-top: 4px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.label b {
+  font-weight: 750;
+}
+.bill {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+.bill .amount {
+  font-size: 76px;
+}
+.cords {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+.cords-in {
+  width: 100%;
+  height: 100%;
+}
+.cords-hole {
+  fill: var(--shade-page);
+}
+.cords-one {
+  transition: opacity var(--short);
+}
+.cords-one[data-off] {
+  opacity: 0.22;
+}
+
+@media (min-width: 1000px) {
+  .apart,
+  .apart-pin {
+    height: var(--scene);
+  }
+  .apart-lede {
+    position: absolute;
+    z-index: 3;
+    left: var(--edge);
+    top: 114px;
+  }
+  /* Leaves room for the labels at the other side. */
+  .apart-lede h2 {
+    font-size: min(58px, (100vw - 524px) * 0.09);
+  }
+  .world {
+    position: absolute;
+    inset: 0;
+  }
+  .stack {
+    left: var(--edge);
+    top: 112px;
+  }
+  .labels {
+    position: absolute;
+    z-index: 3;
+    right: var(--edge);
+    top: 116px;
+    width: 372px;
+    display: grid;
+    grid-auto-rows: min(142px, calc((var(--scene) - 294px) / (var(--count) + 1)));
+  }
+  .label {
+    align-items: start;
+  }
+  .label .toggle {
+    margin-top: 2px;
+  }
+  /* Many labels: the amount goes beside its words instead of above them. */
+  .labels[data-dense] .label > div {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 10px;
+  }
+  .labels[data-dense] .label-amount {
+    padding-top: 2px;
+    font-size: 30px;
+  }
+  .labels[data-dense] .label p {
+    margin: 0;
+    font-stretch: var(--narrow);
+    line-height: 1.22;
+  }
+  .bill {
+    position: absolute;
+    z-index: 3;
+    right: var(--edge);
+    bottom: 40px;
+    width: 372px;
+  }
+}
+@media (max-width: 999px) {
+  .apart-lede {
+    padding: 28px var(--edge) 0;
+  }
+  .world {
+    position: relative;
+    height: min(44svh, 380px);
+  }
+  .stack {
+    left: calc(50% - 156px);
+    top: calc(50% - 300px);
+  }
+  .labels {
+    display: grid;
+    gap: 12px;
+    padding: 6px var(--edge) 0;
+  }
+  .label > div {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    align-items: center;
+    gap: 12px;
+  }
+  .label-amount {
+    font-size: 30px;
+  }
+  .label p {
+    margin: 0;
+    font-stretch: 95%;
+    line-height: 1.25;
+  }
+  .bill {
+    padding: 14px var(--edge) 22px;
+  }
+  .bill .amount {
+    font-size: 60px;
+  }
+}
+
+/* Each movement below runs over its own stretch of the tour, so the picture is whole well before the
+   end and there is time to read it. */
+@keyframes leaves {
+  to {
+    opacity: 0;
+    transform: translateY(-70px);
+  }
+}
+@keyframes hands-over {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes takes-over {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lies-flat {
+  from {
+    transform: none;
+  }
+}
+@keyframes lifts {
+  from {
+    transform: none;
+  }
+}
+@keyframes heading-comes {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+@keyframes words-come {
+  from {
+    opacity: 0;
+    transform: translateX(36px);
+  }
+}
+/* The cords are uncovered from their rows towards the labels. The window moves one way and what is in
+   it the other, so only transforms change and nothing has to be drawn again. */
+@keyframes window-opens {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes window-stays {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sheet,
+    .sheet-paper,
+    .cords,
+    .cords-in {
+      animation: linear both;
+      animation-timeline: --tour;
+      will-change: transform;
+    }
+    .sheet {
+      animation-name: lifts;
+      animation-range: contain 38% contain 62%;
+    }
+    .sheet-paper {
+      animation-name: takes-over;
+      animation-range: contain 34% contain 44%;
+      will-change: opacity;
+    }
+    .cords {
+      animation-name: window-opens;
+      animation-range: contain 58% contain 74%;
+    }
+    .cords-in {
+      animation-name: window-stays;
+      animation-range: contain 58% contain 74%;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1000px) and (min-height: 680px) {
+    .tour {
+      --pinned: 1;
+      height: 380vh;
+      view-timeline: --tour block;
+    }
+    .stage {
+      position: sticky;
+      top: 0;
+      height: var(--scene);
+      padding-top: 0;
+    }
+    .apart {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      pointer-events: none;
+    }
+    .lede,
+    .steps,
+    .thread-room,
+    .phone,
+    .world,
+    .apart-lede,
+    .apart .labels,
+    .apart .bill,
+    .stack {
+      animation: linear both;
+      animation-timeline: --tour;
+    }
+    .lede,
+    .steps,
+    .thread-room {
+      animation-name: leaves;
+      animation-range: contain 4% contain 18%;
+    }
+    .stack {
+      animation-name: lies-flat;
+      animation-range: contain 10% contain 42%;
+    }
+    .phone {
+      animation-name: hands-over;
+      animation-range: contain 9.8% contain 10%;
+    }
+    .world {
+      animation-name: takes-over;
+      animation-range: contain 9% contain 9.2%;
+    }
+    .apart-lede {
+      animation-name: heading-comes;
+      animation-range: contain 36% contain 46%;
+    }
+    .apart .labels,
+    .apart .bill {
+      animation-name: words-come;
+      animation-range: contain 62% contain 76%;
+    }
+    /* From here on it lies over the shop and the slips, which have faded but can still be pressed. */
+    .tour[data-scene="apart"] .apart {
+      z-index: 4;
+      pointer-events: auto;
+    }
+  }
+  /* Narrow: the shop scrolls away as usual, then the page comes apart while its own scene is pinned. */
+  @media (prefers-reduced-motion: no-preference) and (max-width: 999px) {
+    .apart {
+      height: calc(max(100svh, var(--pin-height, 100svh)) + 110svh);
+      view-timeline: --tour block;
+    }
+    .sheet {
+      animation-range: contain 0% contain 60%;
+    }
+    .sheet-paper {
+      animation-range: contain 0% contain 20%;
+    }
+    /* When the scene is taller than the window its heading may leave, the stack never does. */
+    .apart-pin {
+      position: sticky;
+      top: min(0px, max(100svh - var(--pin-height, 100svh), -1 * var(--lede-height, 0px)));
+    }
+  }
+}

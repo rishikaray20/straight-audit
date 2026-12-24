@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    {{> head}}
+    <link rel="stylesheet" href="{{> base}}shop/shop.css" vite-ignore>
+    <script type="module" src="/src/journey/main.tsx"></script>
+  </head>
+  <body class="home">
+    {{> skip}}
+    <main id="main">
+      <section class="tour" id="tour">
+        <div class="stage" data-thread-ground>
+          {{> top}}
+          <div class="shopping" id="shopping">
+            <div class="lede">
+              <h1>{{app.line|lines}}</h1>
+              <p>{{site.demo.line}}</p>
+              <noscript><p>{{site.demo.noScript}} <a href="{{> base}}sample-report.html">{{site.nav.sample}}</a></p></noscript>
+            </div>
+            <div class="steps" id="steps"></div>
+            <div class="phone">
+              <iframe id="shop" src="{{> base}}shop/" title="{{site.demo.frame}}"></iframe>
+            </div>
+            <div class="thread-room" id="thread"></div>
+            <div class="strip-room" id="strip"></div>
+          </div>
+          <div class="apart" id="apart">
+            <div class="apart-pin" id="apart-pin">
+              <div class="apart-lede">
+                <h2>{{apart.title}}</h2>
+                <p>{{apart.line}}</p>
+              </div>
+              <div class="layers" id="layers"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="book-room" id="book"></section>
+
+      <section class="rest">
+        <!--if:panel-->
+        <div class="rest-part rest-panel">
+          <div>
+            <h2>{{site.panel.title}}</h2>
+            <p>{{site.panel.line}}</p>
+          </div>
+          <img src="{{> base}}shots/panel.webp" width="1280" height="800" loading="lazy" alt="{{site.panel.alt}}">
+        </div>
+        <!--end-->
+
+        <div class="rest-part rest-proof">
+          <h2>{{site.proof.title}}</h2>
+          <p>{{site.proof.line}}</p>
+          <p><a href="{{> base}}sample-report.html">{{site.proof.link}}</a></p>
+        </div>
+
+        <div class="rest-part rest-compare" data-on="page">
+          <h2>{{site.compare.title}}</h2>
+          <p>{{site.compare.line}}</p>
+          <div class="table-room" tabindex="0" role="region" aria-label="{{site.compare.caption}}">
+            <table>
+              <caption class="heard">{{site.compare.caption}}</caption>
+              <thead>
+                <tr><th scope="col">{{site.compare.question}}</th><th scope="col">{{app.name}}</th><th scope="col">{{site.compare.scanner}}</th><th scope="col">{{site.compare.person}}</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">{{site.compare.follow}}</th><td>{{site.compare.follow.us}}</td><td>{{site.compare.follow.scanner}}</td><td>{{site.compare.follow.person}}</td></tr>
+                <tr><th scope="row">{{site.compare.sum}}</th><td>{{site.compare.sum.us}}</td><td>{{site.compare.sum.scanner}}</td><td>{{site.compare.sum.person}}</td></tr>
+                <tr><th scope="row">{{site.compare.script}}</th><td>{{site.compare.script.us}}</td><td>{{site.compare.script.scanner}}</td><td>{{site.compare.script.person}}</td></tr>
+                <tr><th scope="row">{{site.compare.many}}</th><td>{{site.compare.many.us}}</td><td>{{site.compare.many.scanner}}</td><td>{{site.compare.many.person}}</td></tr>
+                <tr><th scope="row">{{site.compare.judge}}</th><td>{{site.compare.judge.us}}</td><td>{{site.compare.judge.scanner}}</td><td>{{site.compare.judge.person}}</td></tr>
+                <tr><th scope="row">{{site.compare.again}}</th><td>{{site.compare.again.us}}</td><td>{{site.compare.again.scanner}}</td><td>{{site.compare.again.person}}</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="rest-part rest-install" id="install">
+          <h2>{{site.install.title}}</h2>
+          <ol>
+            <li>{{site.install.1}}</li>
+            <li>{{site.install.2}}</li>
+            <li>{{site.install.3}}</li>
+            <li>{{site.install.4}}</li>
+          </ol>
+          <div class="rest-go">
+            <a class="primary" href="{{> releases}}"><span class="primary-face">{{site.install}}</span></a>
+            <p>{{site.install.note}}</p>
+          </div>
+        </div>
+      </section>
+    </main>
+    {{> foot}}
+  </body>
+</html>

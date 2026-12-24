@@ -137,11 +137,23 @@ describe('gliding tabs', () => {
   const boxOf = (id: Id) => find(`[data-option="${id}"]`).getBoundingClientRect();
 
   test('the marker stretches over both options on its way', () => {
-    expect(glideFrames({ start: 0, size: 50 }, { start: 120, size: 80 })).toEqual([
-      { start: 0, size: 50 },
-      { start: 0, size: 200 },
-      { start: 120, size: 80 },
+    expect(glideFrames({ start: 0, size: 50, top: 0 }, { start: 120, size: 80, top: 0 })).toEqual([
+      { start: 0, size: 50, top: 0 },
+      { start: 0, size: 200, top: 0 },
+      { start: 120, size: 80, top: 0 },
     ]);
+  });
+
+  test('the marker goes straight to an option on another row', async () => {
+    const [, middle] = glideFrames({ start: 0, size: 50, top: 0 }, { start: 120, size: 80, top: 46 });
+    expect(middle).toEqual({ start: 60, size: 65, top: 23 });
+    host.style.width = '120px';
+    draw('all');
+    draw('loose');
+    await find('.tabs-marker').getAnimations().at(-1)?.finished;
+    expect(boxOf('loose').top).toBeGreaterThan(boxOf('all').top);
+    expect(markerBox().top).toBeCloseTo(boxOf('loose').top, 0);
+    host.style.width = '';
   });
 
   test('starts under the chosen option and glides to the next', async () => {

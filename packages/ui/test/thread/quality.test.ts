@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { FULL, hasFibres, hasTwist, isSharp, judgeFrame, nameOf, ticksDue } from '../../src/thread/index.ts';
+import { FULL, hasFibres, hasTwist, isSharp, judgeFrame, nameOf, recover, ticksDue } from '../../src/thread/index.ts';
 
 const after = (...frames: number[]) => frames.reduce(judgeFrame, FULL);
 
@@ -9,6 +9,12 @@ describe('quality', () => {
     expect(nameOf(after(45, 45))).toBe('no-fibres');
     expect(nameOf(after(45, 45, 45, 45))).toBe('no-twist');
     expect(nameOf(after(...Array(40).fill(45)))).toBe('one-to-one');
+  });
+
+  test('each rest wins one step back, and never more than there is', () => {
+    const tired = after(45, 45, 45, 45);
+    expect(nameOf(recover(tired))).toBe('no-fibres');
+    expect(recover(recover(recover(tired)))).toEqual(FULL);
   });
 
   test('fibres go first, then the twist, then the resolution', () => {

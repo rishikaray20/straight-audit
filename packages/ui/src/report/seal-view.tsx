@@ -1,8 +1,8 @@
 import type { VerifyProblem, VerifyResult } from '@straight-audit/core';
 import { say } from '@straight-audit/core/copy';
 import { PrimaryButton } from '../parts/primary-button.tsx';
+import { QuietButton } from '../parts/quiet-button.tsx';
 import type { Checked } from './memory.ts';
-import { QuietButton } from './quiet-button.tsx';
 import './seal-view.css';
 
 const MOST_LISTED = 20;

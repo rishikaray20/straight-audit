@@ -123,7 +123,7 @@ describe('an amount', () => {
   test('gets smaller until it fits, then changes face, then gives up', () => {
     const text = writeAmount(129_900 as Paise, 'price');
     expect(fitAmount(text, 68, 480)).toBe(68);
-    expect(fitAmount(text, 68, 100)).toBe(34);
+    expect(fitAmount(text, 68, 100)).toBe(33);
     expect(fitAmount(text, 68, 60)).toBe('small');
     expect(fitAmount(text, 68, 20)).toBeNull();
   });

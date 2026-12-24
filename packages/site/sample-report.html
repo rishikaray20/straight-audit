@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    {{> head}}
+    <script type="module" src="/src/pages.ts"></script>
+  </head>
+  <body>
+    {{> skip}}
+    {{> top}}
+    <main class="sheet-of-text" id="main">
+      <div class="opening">
+        <h1>{{site.sample.heading}}</h1>
+        <!--if:sample-->
+        <p>{{site.sample.line}}</p>
+        <p class="actions"><a href="{{> base}}sample/pack.html">{{site.sample.open}}</a> <a href="{{> base}}sample/pack.html" download="straight-audit-sample.html">{{site.sample.save}}</a></p>
+        <!--else-->
+        <p>{{site.sample.absent}}</p>
+        <p class="actions"><a href="{{> base}}">{{site.sample.absent.link}}</a></p>
+        <!--end-->
+      </div>
+      <!--if:sample-->
+      <iframe class="pack" src="{{> base}}sample/pack.html" title="{{site.sample.frame}}"></iframe>
+      <!--end-->
+    </main>
+    {{> foot}}
+  </body>
+</html>

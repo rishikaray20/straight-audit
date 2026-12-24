@@ -1,0 +1,124 @@
+/* Laid out at 800 by 420 and pictured one and a half times larger, so the words can still be read when
+   the picture is shown 300 pixels wide. */
+.card {
+  position: relative;
+  width: 800px;
+  height: 420px;
+  overflow: hidden;
+  padding: 20px 40px;
+}
+.card *,
+.card *::before,
+.card *::after {
+  animation: none;
+  transition: none;
+}
+.card-brand {
+  margin-bottom: 8px;
+  font-size: 19px;
+  font-weight: 800;
+  font-stretch: var(--wide);
+  line-height: 1;
+}
+.card .stitches {
+  margin: 0 -4px;
+}
+.card h1 {
+  margin-top: 14px;
+  font-size: 47px;
+}
+.card-home h1 {
+  width: 660px;
+}
+.card-home .thread {
+  --price-lift: 36px;
+  position: absolute;
+  inset: 0;
+}
+.card-home .thread .thread-price {
+  right: 38px;
+  font-size: 60px;
+  line-height: 1;
+}
+.card-first {
+  position: absolute;
+  left: 40px;
+  top: 222px;
+  font-size: 44px;
+  line-height: 1;
+}
+.card-sample .page {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  top: 190px;
+  padding: 20px 30px;
+}
+.card-sample :is(h2, .tabs, .page-foot) {
+  display: none;
+}
+.card-sample .entries {
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0 -30px;
+}
+.card-sample .entry,
+.card-sample .entry:nth-child(n) {
+  display: block;
+  padding: 0 0 8px 26px;
+}
+.card-sample .entry p {
+  display: none;
+}
+.card-sample .entry h3 {
+  font-size: 18px;
+}
+.card-how h1 {
+  width: 400px;
+  margin-top: 34px;
+  font-size: 47px;
+}
+.card-how .world {
+  position: absolute;
+  right: 10px;
+  top: 78px;
+  width: 390px;
+  height: 336px;
+}
+.card-how :is(.labels, .bill) {
+  display: none;
+}
+.card-privacy h1 {
+  width: 340px;
+  margin-top: 34px;
+  font-size: 47px;
+}
+.card-privacy .tied {
+  inset: 150px 40px auto auto;
+  display: block;
+  padding: 0;
+  zoom: 0.66;
+}
+.card-privacy .cover {
+  width: 560px;
+}
+.card-privacy :is(.tied-next, .tie[data-round="across"], .cover-words) {
+  display: none;
+}
+.card-missing svg {
+  position: absolute;
+  left: -20px;
+  top: 190px;
+  width: 840px;
+}
+.icon {
+  display: block;
+}
+.icon-cloth {
+  fill: var(--cloth);
+}
+body:has(> .icon) {
+  width: 512px;
+}
+.icon[data-detail="plain"] :is(.cord-twist, .cord-shadow) {
+  display: none;
+}

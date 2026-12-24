@@ -5,6 +5,7 @@
   "description": "Pure functions: money, ledger, detectors, pack and diff.",
   "license": "MIT",
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
     "./copy": "./src/copy/index.ts",
