@@ -80,7 +80,7 @@ dist/viewer.js, dist/viewer.css                // drawn inside each pack file; r
 `runner`
 
 ```
-straight-audit replay --config straight-audit.json [--out pack.html] [--json]
+straight-audit replay --config straight-audit.json [--out pack.html] [--before pack.html] [--history folder] [--json]
 straight-audit verify <pack.html> [--json]
 straight-audit diff <before.html> <after.html> [--json]
 straight-audit lab [--port 4600]

@@ -6,8 +6,10 @@ What the tool cannot do, does not do, or does by its own rule of thumb.
 
 - **What happens after payment.** It stops before the pay button, so a charge that differs from the checkout is not caught.
 - **The server's clock.** The runner moves the browser's clock only. A price set by the server may change when a timer really ends.
-- **Inside a frame it was not allowed to read.** Those steps are loose ends and the frame is painted out of pictures.
+- **Inside a frame it was not allowed to read, or a part of a page that the browser keeps closed.** When these fill a tenth of the window or more, wherever on the page they stand, the step is a loose end. They are painted out of pictures. A closed part that also shows ordinary text beside it may go unnoticed.
 - **Other shoppers.** One journey is one journey. A different phone, city, basket or day may see something else.
+
+- **Words in languages other than English, Hindi and Hinglish.** On the page where one pays, the runner refuses any button whose words it cannot read, so a journey through such a shop stops there.
 
 ## It does not judge
 
@@ -52,10 +54,14 @@ These are this project's choices. The guidelines set no numbers. They live in `p
 | Refusal button called narrow | Narrower than 0.6 of what its shorter words explain (`interface-interference.ts`) |
 | Nagging | Shown again after being closed: 3 times is Found, 2 is Needs your eyes |
 | Harder to cancel | 2 more screens or required fields than it took to subscribe |
+| Joining was seen to its end | A page asks for money, has a button that pays, or says that the plan has started |
+| Leaving was seen to its end | A heading says that the plan has ended, or the page sends the shopper to a person. A button that says "Cancel membership" is not enough |
 | Close titles, not the same | 75 percent of their words in common |
 | Title cut short by the page | 8 letters in a row must match (`reading/names.ts`) |
 | Price read as a quantity | Up to 20 times the price of one (`reading/bag.ts`) |
-| Frames that could not be read | Covering 10 percent of the window or more makes the step unread |
+| Frames and closed parts that could not be read | Together the size of 10 percent of the window or more makes the step unread |
+| Two countdowns with the same words | More than 2 seconds apart they are two clocks, and neither is called settled |
+| Countdown longer than a year | Not read as a countdown (`packages/capture/src/collect/timers.ts`) |
 | Lines in a bag | More than 100 makes the step unread |
 | Findings kept for one pattern | 30, those marked Found first |
 

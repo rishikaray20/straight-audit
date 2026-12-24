@@ -1,0 +1,81 @@
+name: Straight Audit
+description: Replays your own checkout, accounts for every rupee and keeps a sealed evidence pack.
+author: Rishika Ray
+branding:
+  icon: scissors
+  color: red
+inputs:
+  config:
+    description: Your config file. It lists the hosts that may be opened, the journeys and the made-up guest.
+    default: straight-audit.json
+  out:
+    description: Where to write the pack.
+    default: straight-audit-pack.html
+  before:
+    description: The last pack. With it, only something that is Found now and was not Found then fails the job.
+    default: ''
+  history:
+    description: A folder with packs of earlier days. Their timers are compared with the timers of today.
+    default: ''
+  artifact-name:
+    description: The name under which the pack is uploaded.
+    default: straight-audit-pack
+  store-seal:
+    description: >-
+      Set to true to add the seal of each pack to a file in your own repository and push it. A seal kept there
+      shows whether the pack was changed later. The job then needs the permission `contents: write`, and it must
+      run on a branch. Nothing else is ever committed.
+    default: 'false'
+  seal-file:
+    description: The file the seals are added to, one line for each run.
+    default: straight-audit-seals.txt
+outputs:
+  pack:
+    description: The path of the pack.
+    value: ${{ steps.replay.outputs.pack }}
+  seal:
+    description: The seal of the pack.
+    value: ${{ steps.replay.outputs.seal }}
+  result:
+    description: 0 nothing new, 1 something new was found, 2 the audit could not start, 3 the replay did not finish.
+    value: ${{ steps.replay.outputs.result }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 22
+        package-manager-cache: false
+    - name: Install the browser at its pinned version
+      shell: bash
+      run: |
+        npm ci --prefix "$GITHUB_ACTION_PATH/action" --ignore-scripts --no-audit --no-fund
+        "$GITHUB_ACTION_PATH/action/node_modules/.bin/playwright" install --with-deps chromium
+    - id: replay
+      name: Replay the journeys
+      shell: bash
+      env:
+        AUDIT_CONFIG: ${{ inputs.config }}
+        AUDIT_OUT: ${{ inputs.out }}
+        AUDIT_BEFORE: ${{ inputs.before }}
+        AUDIT_HISTORY: ${{ inputs.history }}
+        AUDIT_STORE_SEAL: ${{ inputs.store-seal }}
+        AUDIT_SEAL_FILE: ${{ inputs.seal-file }}
+      run: node "$GITHUB_ACTION_PATH/action/dist/main.mjs"
+    - name: Keep the pack
+      if: ${{ always() && steps.replay.outputs.pack != '' }}
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ steps.replay.outputs.pack }}
+    - name: Say whether something new was found
+      if: ${{ always() }}
+      shell: bash
+      env:
+        RESULT: ${{ steps.replay.outputs.result }}
+      run: |
+        case "$RESULT" in
+          0) ;;
+          3) echo "::warning::The replay did not reach the end. The job summary names the step." ;;
+          *) exit 1 ;;
+        esac

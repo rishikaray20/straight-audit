@@ -1,0 +1,11 @@
+{
+  "name": "straight-audit-action",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pins the browser driver that the bundled Action runs with.",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "playwright": "1.66.1"
+  }
+}

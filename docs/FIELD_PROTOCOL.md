@@ -11,10 +11,11 @@ How real shops will be recorded and labelled later, by hand. No real shop was vi
 ## Recording
 
 1. One person records each shop twice, on two different days, from a product page to the payment step. Stop there. Never pay.
-2. Do what an ordinary shopper would do. Do not hunt for tricks.
-3. If a phone code is asked for, enter your own.
-4. Save the pack and write down its seal in a separate place on the same day.
-5. Note anything the tool did wrong while recording: a missed page, a wrong total, a picture that should have been painted out. If a picture shows anything private, delete the pack.
+2. If the shop sells a plan, also record joining it, up to the payment, and leaving it, until a page says that the plan has ended. Leave only a plan that was taken out for this test.
+3. Do what an ordinary shopper would do. Do not hunt for tricks.
+4. If a phone code is asked for, enter your own.
+5. Save the pack and write down its seal in a separate place on the same day.
+6. Note anything the tool did wrong while recording: a missed page, a wrong total, a picture that should have been painted out. If a picture shows anything private, delete the pack.
 
 ## Labelling
 
