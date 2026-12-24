@@ -7,7 +7,13 @@ const DECK = /\/packages\/core\/src\/copy\/en\.ts$/;
 const NOT_ASKED_FOR =
   /^(?:action|change|cli|diff|how|pack|panel|privacy|problem|replay|report|verify|viewer)\.|^site\.(?!demo\.|install$)/;
 
-export const wordsForScripts = () => Object.fromEntries(Object.entries(en).filter(([key]) => !NOT_ASKED_FOR.test(key)));
+const wordsWith = (isWanted: (key: string) => boolean) =>
+  Object.fromEntries(Object.entries(en).filter(([key]) => isWanted(key)));
+
+export const wordsForScripts = () => wordsWith((key) => !NOT_ASKED_FOR.test(key));
+
+/** The collector only has words for where a script came from. */
+export const wordsForCollector = () => wordsWith((key) => key.startsWith('origin.'));
 
 const QUOTES = ['"', "'", '`'];
 
@@ -15,8 +21,7 @@ const QUOTES = ['"', "'", '`'];
 export const missingWords = (code: string, words: Readonly<Record<string, string>>): string[] =>
   Object.keys(en).filter((key) => !(key in words) && QUOTES.some((quote) => code.includes(quote + key + quote)));
 
-export const fewerWords = (): Plugin => {
-  const words = wordsForScripts();
+export const fewerWords = (words = wordsForScripts()): Plugin => {
   return {
     name: 'site-words',
     load: (id) => (DECK.test(id) ? `export const en = ${JSON.stringify(words)};` : null),

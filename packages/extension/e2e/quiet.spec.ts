@@ -55,6 +55,8 @@ const caseFor = (style: LabCase['style']) => {
 
 type Meanwhile = (page: Page, leads: string) => Promise<void>;
 
+const LEADS_ON = new Set(['#checkout', '#to-payment']);
+
 /** The same journey, with something else going on between the screens. */
 const shop = async (page: Page, style: LabCase['style'], meanwhile: Meanwhile): Promise<Seen[]> => {
   const journey = caseFor(style);
@@ -63,8 +65,9 @@ const shop = async (page: Page, style: LabCase['style'], meanwhile: Meanwhile): 
     for (const step of screen) await doStep(page, lab.url, step);
     const last = screen.at(-1);
     const leads = last?.do === 'click' ? last.target.css : '';
-    // A shop drawn by one script loads nothing between its pages, so the button that led on has to be gone.
-    if (style === 'spa' && leads) await expect(page.locator(leads)).toHaveCount(0);
+    // These two draw the next step by script and may load nothing, so the button that led on has to be gone.
+    if (LEADS_ON.has(leads) && (style === 'spa' || style === 'drawer'))
+      await expect(page.locator(leads)).toHaveCount(0);
     await meanwhile(page, leads);
     await expect(checkoutIn(page).locator('#summary .bill, h1').first()).toBeVisible();
     screens.push(await readScreen(page));

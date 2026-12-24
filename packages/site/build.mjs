@@ -3,6 +3,7 @@ import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 import { withPolicy } from './plugin/policy.ts';
+import { fewerWords, wordsForCollector } from './plugin/words.ts';
 import { drawImages } from './scripts/images.ts';
 import { TREESHAKE } from './vite.config.ts';
 
@@ -16,6 +17,7 @@ const buildCollector = () =>
     configFile: false,
     publicDir: false,
     logLevel: 'warn',
+    plugins: [fewerWords(wordsForCollector())],
     build: {
       outDir: COLLECTOR,
       emptyOutDir: true,

@@ -7,9 +7,9 @@
   <body>
     {{> skip}}
     {{> top}}
-    <main class="sheet-of-text" id="main">
+    <main class="sheet-of-text" id="main" aria-labelledby="title">
       <div class="opening">
-        <h1>{{site.sample.heading}}</h1>
+        <h1 id="title">{{site.sample.heading}}</h1>
         <!--if:sample-->
         <p>{{site.sample.line}}</p>
         <p class="actions"><a href="{{> base}}sample/pack.html">{{site.sample.open}}</a> <a href="{{> base}}sample/pack.html" download="straight-audit-sample.html">{{site.sample.save}}</a></p>

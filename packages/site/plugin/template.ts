@@ -96,7 +96,7 @@ const PARTS: Readonly<Record<string, (page: Page) => string>> = {
   skip: () => `<a class="skip" href="#main">${wordHtml('site.nav.skip')}</a>`,
   top: (page) =>
     [
-      `<header class="top"><a class="brand" href="${BASE}" aria-label="${wordHtml('site.nav.home')}">${wordHtml('app.name')}</a>`,
+      `<header class="top" aria-label="${wordHtml('app.name')}"><a class="brand" href="${BASE}" aria-label="${wordHtml('site.nav.home')}">${wordHtml('app.name')}</a>`,
       `<nav aria-label="${wordHtml('site.nav')}">${navLinks(page)}<a href="${SOURCE}">${wordHtml('site.nav.source')}</a></nav></header>`,
       `<div class="binding" id="binding"><div class="stitches">${holes}</div></div>`,
     ].join(''),
