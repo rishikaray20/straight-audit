@@ -24,6 +24,9 @@ export const watchClosedParts = (win: Window & typeof globalThis) => {
   };
 };
 
+/** What a closed part holds, or nothing when none was noted here. */
+export const closedPartOf = (element: Element): ShadowRoot | undefined => closed.get(element);
+
 const clean = (text: string | null | undefined) => (text ?? '').replace(/\s+/g, ' ').trim().slice(0, LONGEST);
 
 /** The nearest thing that can be pressed. Some shops use plain boxes, and only the hand over them says so. */

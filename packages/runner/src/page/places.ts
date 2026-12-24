@@ -1,4 +1,5 @@
 // Says where an element stands, so that the debugging protocol can find the same one from outside the page.
+import { portOf } from '@straight-audit/capture';
 import type { FrameRoom, Place, Standing } from './api.ts';
 
 const SHADOW = -1;
@@ -62,6 +63,7 @@ const isOpen = (frame: Element): boolean => {
 export const roomOf = (frame: Element, parts: ReadonlyMap<string, Element>): FrameRoom => {
   const { left, top } = frame.getBoundingClientRect();
   const over = windowAround(frame);
+  const port = portOf(frame);
   return {
     place: placeOf(frame),
     rect: {
@@ -70,6 +72,7 @@ export const roomOf = (frame: Element, parts: ReadonlyMap<string, Element>): Fra
       w: Math.round(frame.clientWidth),
       h: Math.round(frame.clientHeight),
     },
+    port: port && { x: Math.round(port.x), y: Math.round(port.y) },
     isShown: frame.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && frame.clientWidth > 1,
     isOpen: isOpen(frame),
     over: over && [...parts].filter(([, element]) => over.contains(element)).map(([id]) => id),

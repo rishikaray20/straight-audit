@@ -37,7 +37,7 @@ const renameFor = (outer: Observation, inner: Observation): ReadonlyMap<string, 
     }),
   );
 
-const moved = ({ x, y, w, h }: Rect, to: FrameRoom['rect']): Rect => ({ x: x + to.x, y: y + to.y, w, h });
+const moved = ({ x, y, w, h }: Rect, to: Pick<Rect, 'x' | 'y'>): Rect => ({ x: x + to.x, y: y + to.y, w, h });
 
 /** The note of this frame in the page around it. A border lies between the two rectangles. */
 const isSame = ({ rect }: FrameNote, { rect: inside }: FrameRoom) =>
@@ -53,7 +53,7 @@ const placed = (seen: Observation, room: FrameRoom, names: ReadonlyMap<string, s
   const own = <T extends { readonly id: string }>(parts: readonly T[]): T[] =>
     parts.map((part) => ({ ...part, id: names.get(part.id) ?? part.id }));
   const inRoom = <T extends { readonly id: string; readonly rect: Rect }>(parts: readonly T[]): T[] =>
-    own(parts).map((part) => ({ ...part, rect: moved(part.rect, room.rect) }));
+    own(parts).map((part) => ({ ...part, rect: moved(part.rect, room.port ?? room.rect) }));
   // A group is a dialog's id, or a name that another frame may have used too.
   const group = (name: string) => names.get(name) ?? `${mark}${name}`.slice(0, 40);
   return {
@@ -111,7 +111,7 @@ const putIn = (behind: Observation, { room, seen }: FrameSeen, mark: string) => 
     frames: join(
       outer.frames.map((note) => (isSame(note, room) ? { ...note, readable: true } : note)),
       seen.frames.map((note) => {
-        const rect = moved(note.rect, room.rect);
+        const rect = moved(note.rect, room.port ?? room.rect);
         return { ...note, rect, covers: shareOfWindow(rect, outer.viewport) };
       }),
     ),

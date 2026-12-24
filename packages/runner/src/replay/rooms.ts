@@ -28,10 +28,16 @@ const roomOf = async (frame: Frame): Promise<FrameRoom | null> => {
   }
 };
 
-const within = (room: FrameRoom, around: FrameRoom | null): FrameRoom =>
-  around === null
-    ? room
-    : { ...room, rect: { ...room.rect, x: room.rect.x + around.rect.x, y: room.rect.y + around.rect.y }, over: null };
+const within = (room: FrameRoom, around: FrameRoom | null): FrameRoom => {
+  if (around === null) return room;
+  const { rect, port } = room;
+  const by = around.port ?? around.rect;
+  return {
+    ...{ ...room, over: null },
+    rect: { ...rect, x: rect.x + by.x, y: rect.y + by.y },
+    port: port && around.port && { x: port.x + by.x, y: port.y + by.y },
+  };
+};
 
 const collect = async (parent: Room, hosts: readonly string[]): Promise<(Room & { room: FrameRoom })[]> => {
   const found = await Promise.all(

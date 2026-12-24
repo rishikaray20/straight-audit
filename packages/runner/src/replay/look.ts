@@ -85,8 +85,10 @@ export const measureRooms = async (page: Page, { read }: Rooms, typed: readonly 
   const view = page.viewportSize() ?? { width: 0, height: 0 };
   const measured = await Promise.all(
     read.map(async ({ frame, room }) => {
+      const at = room ? room.port : { x: 0, y: 0 };
+      // Nobody can say where its places are on the screen, so the page around it keeps it covered whole.
+      if (at === null) return { cover: null, areas: [] };
       const areas = await frame.evaluate(ASK.areas, typed);
-      const at = room?.rect ?? { x: 0, y: 0 };
       return {
         cover: room && coverOf(room.rect, { w: view.width, h: view.height }),
         areas: areas.map((area) => ({ ...area, x: area.x + at.x, y: area.y + at.y })),

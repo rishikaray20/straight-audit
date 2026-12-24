@@ -34,13 +34,22 @@ export interface Described extends Told {
 
 export interface FrameRoom {
   readonly place: Place;
-  /** Where the page inside the frame begins, in the window of the page around it. */
+  /** The frame within its border, in the window of the page around it. */
   readonly rect: { readonly x: number; readonly y: number; readonly w: number; readonly h: number };
+  /** Where the page inside it begins. Null for a frame that is scaled or turned, where no place inside is known. */
+  readonly port: { readonly x: number; readonly y: number } | null;
   readonly isShown: boolean;
   /** True when the page around it can read it, so its content is in that page's own look. */
   readonly isOpen: boolean;
   /** Set when it stands in a window that covers the page: the parts of the last look that are in that window. */
   readonly over: readonly string[] | null;
+}
+
+interface Area {
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
 }
 
 export interface Helper {
@@ -54,6 +63,8 @@ export interface Helper {
   readonly describe: (element: Element) => Described;
   readonly standingOf: (ids: readonly string[]) => (Standing | null)[];
   readonly roomOf: (frame: Element) => FrameRoom;
+  /** What a picture of this page must not show, also in the parts the page keeps closed. */
+  readonly areas: (typed: readonly string[]) => Area[];
   /** The words of everything that would have paid and was stopped at the last moment. */
   readonly stopped: () => string[];
 }
@@ -67,7 +78,7 @@ export interface Collector {
     readonly rows: readonly { readonly id: string; readonly label: string }[];
   };
   readonly elementOf: (id: string) => Element | null;
-  readonly privateAreas: (typed?: readonly string[]) => { x: number; y: number; w: number; h: number }[];
+  readonly privateAreas: (typed: readonly string[], shadowOf: (element: Element) => ShadowRoot | undefined) => Area[];
 }
 
 /** The globals of a prepared page. Code sent to a page has to name them through `globalThis`. */

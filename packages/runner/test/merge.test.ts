@@ -16,6 +16,7 @@ const dialog = (id: string, controls: string[]): Dialog => ({
 const room: FrameRoom = {
   ...{ place: [0], isShown: true, isOpen: false, over: null },
   rect: { x: 500, y: 100, w: 400, h: 600 },
+  port: { x: 500, y: 100 },
 };
 const note = { origin: 'https://pay.example.in', rect: { x: 499, y: 99, w: 402, h: 602 }, covers: 73, readable: false };
 

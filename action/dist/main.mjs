@@ -569,7 +569,7 @@ var en = {
   "site.sample.share": "One checkout. Every rupee explained.",
   "site.sample.image": "A yellow ledger page with thirteen patterns, each marked with a piece of thread",
   "site.sample.heading": "A report from the practice shop.",
-  "site.sample.line": "This is the whole file, as the tool saves it. Press \u201CCheck this file\u201D inside it and it will work out every finding again.",
+  "site.sample.line": "This is the whole file, as the tool saves it. Press \u201CCheck this file\u201D inside it and it will work out every finding again. It shows another purchase than the first page of this site.",
   "site.sample.open": "Open it on its own",
   "site.sample.save": "Save the file",
   "site.sample.frame": "The sample report",
@@ -5404,7 +5404,7 @@ var ASK = {
   still: ({ quietMs, longestMs }) => globalThis.straightAuditRunner.still(quietMs, longestMs),
   nextChange: (longest2) => globalThis.straightAuditRunner.nextChange(longest2),
   standingOf: (ids) => globalThis.straightAuditRunner.standingOf(ids),
-  areas: (typed) => globalThis.straightAudit.privateAreas(typed)
+  areas: (typed) => globalThis.straightAuditRunner.areas(typed)
 };
 
 // packages/runner/src/replay/find.ts
@@ -5455,7 +5455,7 @@ var moved = ({ x, y, w, h }, to) => ({ x: x + to.x, y: y + to.y, w, h });
 var isSame = ({ rect: rect2 }, { rect: inside2 }) => inside2.x >= rect2.x && inside2.y >= rect2.y && inside2.x + inside2.w <= rect2.x + rect2.w + 1 && inside2.y + inside2.h <= rect2.y + rect2.h + 1 && inside2.w * inside2.h >= 0.8 * rect2.w * rect2.h;
 var placed = (seen, room, names, mark) => {
   const own = (parts) => parts.map((part) => ({ ...part, id: names.get(part.id) ?? part.id }));
-  const inRoom = (parts) => own(parts).map((part) => ({ ...part, rect: moved(part.rect, room.rect) }));
+  const inRoom = (parts) => own(parts).map((part) => ({ ...part, rect: moved(part.rect, room.port ?? room.rect) }));
   const group2 = (name) => names.get(name) ?? `${mark}${name}`.slice(0, 40);
   return {
     rows: inRoom(seen.rows).map((row) => ({ ...row, group: group2(row.group) })),
@@ -5509,7 +5509,7 @@ var putIn = (behind, { room, seen }, mark) => {
     frames: join2(
       outer.frames.map((note) => isSame(note, room) ? { ...note, readable: true } : note),
       seen.frames.map((note) => {
-        const rect2 = moved(note.rect, room.rect);
+        const rect2 = moved(note.rect, room.port ?? room.rect);
         return { ...note, rect: rect2, covers: shareOfWindow(rect2, outer.viewport) };
       })
     ),
@@ -5584,8 +5584,9 @@ var measureRooms = async (page, { read: read3 }, typed) => {
   const view = page.viewportSize() ?? { width: 0, height: 0 };
   const measured = await Promise.all(
     read3.map(async ({ frame, room }) => {
+      const at = room ? room.port : { x: 0, y: 0 };
+      if (at === null) return { cover: null, areas: [] };
       const areas = await frame.evaluate(ASK.areas, typed);
-      const at = room?.rect ?? { x: 0, y: 0 };
       return {
         cover: room && coverOf(room.rect, { w: view.width, h: view.height }),
         areas: areas.map((area2) => ({ ...area2, x: area2.x + at.x, y: area2.y + at.y }))
@@ -5747,7 +5748,16 @@ var roomOf = async (frame) => {
     return null;
   }
 };
-var within = (room, around) => around === null ? room : { ...room, rect: { ...room.rect, x: room.rect.x + around.rect.x, y: room.rect.y + around.rect.y }, over: null };
+var within = (room, around) => {
+  if (around === null) return room;
+  const { rect: rect2, port } = room;
+  const by = around.port ?? around.rect;
+  return {
+    ...{ ...room, over: null },
+    rect: { ...rect2, x: rect2.x + by.x, y: rect2.y + by.y },
+    port: port && around.port && { x: port.x + by.x, y: port.y + by.y }
+  };
+};
 var collect = async (parent, hosts) => {
   const found = await Promise.all(
     parent.frame.childFrames().map(async (frame) => {

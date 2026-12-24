@@ -9,7 +9,7 @@ Updated at each gate, so that work can go on from here after a stop. Measured va
 | Phase 1, report, lab and site | Done | 2026-12-24 |
 | Phase 1, runner and extension | Done | 2026-12-24 |
 | Phase 2, integration | Done | 2026-12-24 |
-| Phase 3, hardening | In part. The reviews of the code and of its security are done. The interface review, the comprehension test and the newcomer test are not | |
+| Phase 3, hardening | Done in one round. Code, security and interface were reviewed, a stranger read the first page, and a newcomer followed `docs/START_HERE.md`. Neither of the last two was repeated after the fixes | 2026-12-24 |
 | Phase 4, publish | Done for v0.1.0 | 2026-12-24 |
 
 ## Targets missed
@@ -38,8 +38,9 @@ An answer that is changed after a run could hide a miss, so every change is list
 
 ## Open issues
 
-- **Pictures made by the runner.** In a listed payment frame of another host with padding, the covers over private areas are moved by that padding. A closed part of a page on an ordinary element is not covered. The extension has neither problem. See `docs/SECURITY_REVIEW.md`.
 - **Three browser tests for the privacy fixes are not written to the end.** The fixes have unit tests.
+- **The first page does not say in a sentence what the product is and for whom.** Someone who saw only that page could say what was added, how much and by which script, but not who the tool is for or what "Pull it straight" does.
+- **Smaller faults of the interface.** The sample report is titled with the address of the practice shop. On a phone the thread of a report leaves out the names of the first and last step. The plus sign before an added amount is thin. A cord has a grey shadow where it lies on paper.
 
 ## Not built
 

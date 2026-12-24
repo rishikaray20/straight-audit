@@ -9,5 +9,5 @@ export const ASK = {
     (globalThis as unknown as Prepared).straightAuditRunner.still(quietMs, longestMs),
   nextChange: (longest: number) => (globalThis as unknown as Prepared).straightAuditRunner.nextChange(longest),
   standingOf: (ids: readonly string[]) => (globalThis as unknown as Prepared).straightAuditRunner.standingOf(ids),
-  areas: (typed: readonly string[]) => (globalThis as unknown as Prepared).straightAudit.privateAreas(typed),
+  areas: (typed: readonly string[]) => (globalThis as unknown as Prepared).straightAuditRunner.areas(typed),
 };

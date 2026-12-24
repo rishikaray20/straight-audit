@@ -189,14 +189,16 @@ make build
 npx straight-audit lab --port 4600
 ```
 
-It says `The practice shop is open at http://localhost:4600`. Open that address in your browser and buy the kurta. Watch the price. Nothing can be paid there. To close the shop, go back to the terminal, hold **Ctrl** and press **C**.
+It says `The practice shop is open at http://localhost:4600`. Open that address in your browser and buy the kurta. Watch the price. Nothing can be paid there. Leave it running for the next part.
 
 ### Put the extension in your browser
 
 1. Open `chrome://extensions` in Chrome, or `edge://extensions` in Edge.
 2. Switch on **Developer mode**.
 3. Press **Load unpacked** and choose the folder `packages/extension/dist/chromium`. In WSL, type `explorer.exe .` in the project's folder to open it in Windows, and copy the path from there.
-4. Open the practice shop, press the Straight Audit button in the toolbar, and press **Record**.
+4. Open the practice shop and press the Straight Audit button in the toolbar. If you do not see it, press the puzzle piece in the toolbar and then the pin beside Straight Audit. In the panel, press **Record this shop**.
+
+To close the shop, go back to the terminal, hold **Ctrl** and press **C**.
 
 ### Run the checks
 
@@ -266,6 +268,8 @@ One rule keeps this tidy. `core` may not use any other package. The product may 
 | **Seal** | The last hash in a pack. It covers everything before it |
 
 ## 6. Three small first changes
+
+You need a program that changes text files. VS Code is free: install it, choose File, then Open Folder, and pick the `straight-audit` folder. On Windows with WSL, type `code .` in the terminal inside that folder instead. Save each file before you run a command.
 
 Each one was done for real before it was written down. After each, put everything back with:
 

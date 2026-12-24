@@ -1,7 +1,7 @@
 // The runner's own part of a page: it waits, reads and refuses, and never presses anything.
 import type { Collector, Described, Helper, LookInput } from './api.ts';
 import { watchChanges } from './changes.ts';
-import { type Known, pressableAt, tellOf, watchClosedParts } from './controls.ts';
+import { closedPartOf, type Known, pressableAt, tellOf, watchClosedParts } from './controls.ts';
 import { installGuard } from './guard.ts';
 import { roomOf, standingOf } from './places.ts';
 
@@ -72,6 +72,7 @@ const createHelper = (win: Win): Helper => {
         return element ? standingOf(element) : null;
       }),
     roomOf: (frame) => roomOf(frame, parts()),
+    areas: (typed) => win.straightAudit.privateAreas(typed, closedPartOf),
   };
 };
 

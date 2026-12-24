@@ -592,7 +592,7 @@ export const en = {
   'site.sample.image': 'A yellow ledger page with thirteen patterns, each marked with a piece of thread',
   'site.sample.heading': 'A report from the practice shop.',
   'site.sample.line':
-    'This is the whole file, as the tool saves it. Press \u201cCheck this file\u201d inside it and it will work out every finding again.',
+    'This is the whole file, as the tool saves it. Press \u201cCheck this file\u201d inside it and it will work out every finding again. It shows another purchase than the first page of this site.',
   'site.sample.open': 'Open it on its own',
   'site.sample.save': 'Save the file',
   'site.sample.frame': 'The sample report',

@@ -2,6 +2,7 @@
 // takes snapshots on request, and can follow a shopper.
 import type { Observation, Rect } from '@straight-audit/core';
 import { type Attribution, installAttribution } from './attribution/index.ts';
+import type { ShadowOf } from './page/walk.ts';
 import { privateAreas } from './privacy/areas.ts';
 import { type SnapshotInput, takeSnapshot } from './snapshot.ts';
 import { type Watcher, type WatchOptions, watch } from './watch/watch.ts';
@@ -17,7 +18,8 @@ interface StraightAudit {
   readonly snapshot: (input: PageInput) => Observation;
   /** The live element of the latest snapshot, by the id it has there, such as "o3.r2". */
   readonly elementOf: (id: string) => Element | null;
-  readonly privateAreas: (typed?: readonly string[]) => Rect[];
+  /** A host that noted the closed parts of the page as they were made can say how to look into them. */
+  readonly privateAreas: (typed?: readonly string[], shadowOf?: ShadowOf) => Rect[];
   /** Starts following the shopper. A second call ends the first. */
   readonly watch: (options: Omit<WatchOptions, 'win' | 'attribution' | 'attributionIn'>) => Watcher;
   readonly attribution: Attribution;
@@ -51,7 +53,7 @@ const createPage = (win: Win): StraightAudit => {
     },
     elementOf: (id) => elementOf(id),
     // A watcher knows what was typed since the page was loaded, also in fields that are gone.
-    privateAreas: (typed) => watcher?.privateAreas() ?? privateAreas(win.document, new Set(typed)),
+    privateAreas: (typed, shadowOf) => watcher?.privateAreas() ?? privateAreas(win.document, new Set(typed), shadowOf),
     watch(options) {
       watcher?.stop();
       watcher = watch({ ...options, win, attribution, attributionIn });
