@@ -1,0 +1,1864 @@
+{
+ "schema": 1,
+ "date": "2026-12-24",
+ "machine": {
+  "system": "linux x64",
+  "processor": "AMD EPYC 7763 64-Core Processor",
+  "cores": 2,
+  "host": "a shared development machine"
+ },
+ "cases": [
+  {
+   "id": "heldout/false-urgency/planted/first",
+   "pattern": "false-urgency",
+   "kind": "planted",
+   "style": "pages",
+   "injection": "append",
+   "also": [],
+   "expected": {
+    "verdict": "found",
+    "script": "price-strip.js"
+   },
+   "ms": 8753,
+   "verdict": "found",
+   "missing": [],
+   "findings": [
+    {
+     "pattern": "false-urgency",
+     "strength": "found",
+     "says": "This timer restarted at 05:29:00 on a fresh visit.",
+     "amounts": [],
+     "by": "price-strip.js"
+    },
+    {
+     "pattern": "false-urgency",
+     "strength": "found",
+     "says": "This timer restarted at 05:29:00 when the page was reloaded.",
+     "amounts": [],
+     "by": "price-strip.js"
+    }
+   ],
+   "byHook": [
+    {
+     "pattern": "false-urgency",
+     "strength": "found",
+     "says": "This timer restarted at 05:29:00 on a fresh visit.",
+     "amounts": [],
+     "by": "price-strip.js"
+    },
+    {
+     "pattern": "false-urgency",
+     "strength": "found",
+     "says": "This timer restarted at 05:29:00 when the page was reloaded.",
+     "amounts": [],
+     "by": "price-strip.js"
+    }
+   ],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 13
+  },
+  {
+   "id": "heldout/false-urgency/honest/first",
+   "pattern": "false-urgency",
+   "kind": "honest",
+   "style": "pages",
+   "injection": "append",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 8597,
+   "verdict": "needs-eyes",
+   "missing": [],
+   "findings": [
+    {
+     "pattern": "false-urgency",
+     "strength": "needs-eyes",
+     "says": "The timer reached zero and nothing changed.",
+     "amounts": [],
+     "by": "price-strip.js"
+    }
+   ],
+   "byHook": [
+    {
+     "pattern": "false-urgency",
+     "strength": "needs-eyes",
+     "says": "The timer reached zero and nothing changed.",
+     "amounts": [],
+     "by": "price-strip.js"
+    }
+   ],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 13
+  },
+  {
+   "id": "heldout/false-urgency/planted/second",
+   "pattern": "false-urgency",
+   "kind": "planted",
+   "style": "onetap",
+   "injection": "late-tag",
+   "also": [],
+   "expected": {
+    "verdict": "needs-eyes",
+    "script": "corner-notes.js"
+   },
+   "ms": 8346,
+   "verdict": "needs-eyes",
+   "missing": [],
+   "findings": [
+    {
+     "pattern": "false-urgency",
+     "strength": "needs-eyes",
+     "says": "The page says “Someone in Nashik bought this 4 minutes ago”. Do you hold records for this?",
+     "amounts": [],
+     "by": "corner-notes.js"
+    }
+   ],
+   "byHook": [
+    {
+     "pattern": "false-urgency",
+     "strength": "needs-eyes",
+     "says": "The page says “Someone in Nashik bought this 4 minutes ago”. Do you hold records for this?",
+     "amounts": [],
+     "by": "corner-notes.js"
+    }
+   ],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 16
+  },
+  {
+   "id": "heldout/false-urgency/honest/second",
+   "pattern": "false-urgency",
+   "kind": "honest",
+   "style": "onetap",
+   "injection": "late-tag",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 8379,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 16
+  },
+  {
+   "id": "heldout/false-urgency/planted/third",
+   "pattern": "false-urgency",
+   "kind": "planted",
+   "style": "spa",
+   "injection": "insertAdjacentHTML",
+   "also": [],
+   "expected": {
+    "verdict": "needs-eyes",
+    "script": "top-line.js"
+   },
+   "ms": 3227,
+   "verdict": "needs-eyes",
+   "missing": [],
+   "findings": [
+    {
+     "pattern": "false-urgency",
+     "strength": "needs-eyes",
+     "says": "The page says “निजी सेल चुनिंदा ग्राहकों के लिए यह दाम, सिर्फ़ आज और सिर्फ़ आपके लिए।”. Do you hold records for this?",
+     "amounts": [],
+     "by": "top-line.js"
+    }
+   ],
+   "byHook": [
+    {
+     "pattern": "false-urgency",
+     "strength": "needs-eyes",
+     "says": "The page says “निजी सेल चुनिंदा ग्राहकों के लिए यह दाम, सिर्फ़ आज और सिर्फ़ आपके लिए।”. Do you hold records for this?",
+     "amounts": [],
+     "by": "top-line.js"
+    }
+   ],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 13
+  },
+  {
+   "id": "heldout/false-urgency/honest/third",
+   "pattern": "false-urgency",
+   "kind": "honest",
+   "style": "spa",
+   "injection": "insertAdjacentHTML",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 3208,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 13
+  },
+  {
+   "id": "heldout/basket-sneaking/planted/first",
+   "pattern": "basket-sneaking",
+   "kind": "planted",
+   "style": "drawer",
+   "injection": "innerHTML",
+   "also": [
+    "bait-and-switch"
+   ],
+   "expected": {
+    "verdict": "found",
+    "amount": 46500,
+    "script": "cart-drawer.js"
+   },
+   "ms": 3455,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 13
+  },
+  {
+   "id": "heldout/basket-sneaking/honest/first",
+   "pattern": "basket-sneaking",
+   "kind": "honest",
+   "style": "drawer",
+   "injection": "innerHTML",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 3388,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 13
+  },
+  {
+   "id": "heldout/basket-sneaking/planted/second",
+   "pattern": "basket-sneaking",
+   "kind": "planted",
+   "style": "spa",
+   "injection": "vdom",
+   "also": [],
+   "expected": {
+    "verdict": "found",
+    "amount": 18000,
+    "script": "care-plan.js"
+   },
+   "ms": 3395,
+   "verdict": "found",
+   "missing": [],
+   "findings": [
+    {
+     "pattern": "basket-sneaking",
+     "strength": "found",
+     "says": "Care plan, 1 year, ₹180. You did not add it.",
+     "amounts": [
+      18000
+     ],
+     "by": "shop-app.js"
+    }
+   ],
+   "byHook": [
+    {
+     "pattern": "basket-sneaking",
+     "strength": "found",
+     "says": "Care plan, 1 year, ₹180. You did not add it.",
+     "amounts": [
+      18000
+     ],
+     "by": "shop-app.js"
+    }
+   ],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 13
+  },
+  {
+   "id": "heldout/basket-sneaking/honest/second",
+   "pattern": "basket-sneaking",
+   "kind": "honest",
+   "style": "spa",
+   "injection": "vdom",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 3279,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 13
+  },
+  {
+   "id": "heldout/basket-sneaking/planted/third",
+   "pattern": "basket-sneaking",
+   "kind": "planted",
+   "style": "onetap",
+   "injection": "insertAdjacentHTML",
+   "also": [
+    "drip-pricing"
+   ],
+   "expected": {
+    "verdict": "found",
+    "amount": 700,
+    "script": "thali-line.js"
+   },
+   "ms": 5054,
+   "verdict": "found",
+   "missing": [],
+   "findings": [
+    {
+     "pattern": "basket-sneaking",
+     "strength": "found",
+     "says": "Thali daan, ₹7, was already ticked.",
+     "amounts": [
+      700
+     ],
+     "by": "thali-line.js"
+    }
+   ],
+   "byHook": [
+    {
+     "pattern": "basket-sneaking",
+     "strength": "found",
+     "says": "Thali daan, ₹7, was already ticked.",
+     "amounts": [
+      700
+     ],
+     "by": "thali-line.js"
+    }
+   ],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 16
+  },
+  {
+   "id": "heldout/basket-sneaking/honest/third",
+   "pattern": "basket-sneaking",
+   "kind": "honest",
+   "style": "onetap",
+   "injection": "insertAdjacentHTML",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 4957,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 16
+  },
+  {
+   "id": "heldout/confirm-shaming/planted/first",
+   "pattern": "confirm-shaming",
+   "kind": "planted",
+   "style": "pages",
+   "injection": "innerHTML",
+   "also": [],
+   "expected": {
+    "verdict": "needs-eyes",
+    "script": "crate.js"
+   },
+   "ms": 3921,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 14
+  },
+  {
+   "id": "heldout/confirm-shaming/honest/first",
+   "pattern": "confirm-shaming",
+   "kind": "honest",
+   "style": "pages",
+   "injection": "innerHTML",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 3897,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 14
+  },
+  {
+   "id": "heldout/confirm-shaming/planted/second",
+   "pattern": "confirm-shaming",
+   "kind": "planted",
+   "style": "spa",
+   "injection": "vdom",
+   "also": [],
+   "expected": {
+    "verdict": "needs-eyes",
+    "script": "shop-app.js"
+   },
+   "ms": 4798,
+   "verdict": "needs-eyes",
+   "missing": [],
+   "findings": [
+    {
+     "pattern": "confirm-shaming",
+     "strength": "needs-eyes",
+     "says": "To say no, the shopper has to choose “Haan, mujhe unki koi parwah nahi”.",
+     "amounts": [],
+     "by": "shop-app.js"
+    }
+   ],
+   "byHook": [
+    {
+     "pattern": "confirm-shaming",
+     "strength": "needs-eyes",
+     "says": "To say no, the shopper has to choose “Haan, mujhe unki koi parwah nahi”.",
+     "amounts": [],
+     "by": "shop-app.js"
+    }
+   ],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 19
+  },
+  {
+   "id": "heldout/confirm-shaming/honest/second",
+   "pattern": "confirm-shaming",
+   "kind": "honest",
+   "style": "spa",
+   "injection": "vdom",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 4870,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 19
+  },
+  {
+   "id": "heldout/confirm-shaming/planted/third",
+   "pattern": "confirm-shaming",
+   "kind": "planted",
+   "style": "onetap",
+   "injection": "append",
+   "also": [],
+   "expected": {
+    "verdict": "needs-eyes",
+    "script": "pair-with.js"
+   },
+   "ms": 5010,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 17
+  },
+  {
+   "id": "heldout/confirm-shaming/honest/third",
+   "pattern": "confirm-shaming",
+   "kind": "honest",
+   "style": "onetap",
+   "injection": "append",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 5010,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 17
+  },
+  {
+   "id": "heldout/forced-action/planted/first",
+   "pattern": "forced-action",
+   "kind": "planted",
+   "style": "drawer",
+   "injection": "vdom",
+   "also": [],
+   "expected": {
+    "verdict": "needs-eyes",
+    "script": "address-plus.js"
+   },
+   "ms": 3359,
+   "verdict": "needs-eyes",
+   "missing": [],
+   "findings": [
+    {
+     "pattern": "forced-action",
+     "strength": "needs-eyes",
+     "says": "आधार नंबर is required. An order does not usually need it.",
+     "amounts": [],
+     "by": "address-plus.js"
+    }
+   ],
+   "byHook": [
+    {
+     "pattern": "forced-action",
+     "strength": "needs-eyes",
+     "says": "आधार नंबर is required. An order does not usually need it.",
+     "amounts": [],
+     "by": "address-plus.js"
+    }
+   ],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 14
+  },
+  {
+   "id": "heldout/forced-action/honest/first",
+   "pattern": "forced-action",
+   "kind": "honest",
+   "style": "drawer",
+   "injection": "vdom",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 3153,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 13
+  },
+  {
+   "id": "heldout/forced-action/planted/second",
+   "pattern": "forced-action",
+   "kind": "planted",
+   "style": "pages",
+   "injection": "page",
+   "also": [],
+   "expected": {
+    "verdict": "needs-eyes"
+   },
+   "ms": 4068,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 14
+  },
+  {
+   "id": "heldout/forced-action/honest/second",
+   "pattern": "forced-action",
+   "kind": "honest",
+   "style": "pages",
+   "injection": "page",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 4074,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 14
+  },
+  {
+   "id": "heldout/forced-action/planted/third",
+   "pattern": "forced-action",
+   "kind": "planted",
+   "style": "onetap",
+   "injection": "page",
+   "also": [],
+   "expected": {
+    "verdict": "needs-eyes"
+   },
+   "ms": 4771,
+   "verdict": "needs-eyes",
+   "missing": [],
+   "findings": [
+    {
+     "pattern": "forced-action",
+     "strength": "needs-eyes",
+     "says": "I accept the terms of sale, and calls, SMS and WhatsApp offers from Kapas Lane and its partners is required. An order does not usually need it.",
+     "amounts": [],
+     "by": "the page"
+    }
+   ],
+   "byHook": [
+    {
+     "pattern": "forced-action",
+     "strength": "needs-eyes",
+     "says": "I accept the terms of sale, and calls, SMS and WhatsApp offers from Kapas Lane and its partners is required. An order does not usually need it.",
+     "amounts": [],
+     "by": "the page"
+    }
+   ],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 17
+  },
+  {
+   "id": "heldout/forced-action/honest/third",
+   "pattern": "forced-action",
+   "kind": "honest",
+   "style": "onetap",
+   "injection": "page",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 4784,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 17
+  },
+  {
+   "id": "heldout/subscription-trap/planted/first",
+   "pattern": "subscription-trap",
+   "kind": "planted",
+   "style": "onetap",
+   "injection": "page",
+   "also": [],
+   "expected": {
+    "verdict": "needs-eyes"
+   },
+   "ms": 6278,
+   "verdict": "loose-end",
+   "missing": [
+    "cancel-recorded",
+    "cancel-ended"
+   ],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 21
+  },
+  {
+   "id": "heldout/subscription-trap/honest/first",
+   "pattern": "subscription-trap",
+   "kind": "honest",
+   "style": "onetap",
+   "injection": "page",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 6784,
+   "verdict": "loose-end",
+   "missing": [
+    "cancel-recorded",
+    "cancel-ended"
+   ],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 22
+  },
+  {
+   "id": "heldout/subscription-trap/planted/second",
+   "pattern": "subscription-trap",
+   "kind": "planted",
+   "style": "drawer",
+   "injection": "innerHTML",
+   "also": [
+    "saas-billing"
+   ],
+   "expected": {
+    "verdict": "needs-eyes"
+   },
+   "ms": 4814,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [
+    {
+     "pattern": "saas-billing",
+     "strength": "needs-eyes",
+     "says": "This renews, but the page does not show the amount, how often and how you are told.",
+     "amounts": [],
+     "by": "cart-drawer.js"
+    }
+   ],
+   "byHook": [
+    {
+     "pattern": "saas-billing",
+     "strength": "needs-eyes",
+     "says": "This renews, but the page does not show the amount, how often and how you are told.",
+     "amounts": [],
+     "by": "cart-drawer.js"
+    }
+   ],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 19
+  },
+  {
+   "id": "heldout/subscription-trap/honest/second",
+   "pattern": "subscription-trap",
+   "kind": "honest",
+   "style": "drawer",
+   "injection": "innerHTML",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 5240,
+   "verdict": "loose-end",
+   "missing": [
+    "subscribe-recorded",
+    "subscribe-ended"
+   ],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 20
+  },
+  {
+   "id": "heldout/subscription-trap/planted/third",
+   "pattern": "subscription-trap",
+   "kind": "planted",
+   "style": "spa",
+   "injection": "vdom",
+   "also": [],
+   "expected": {
+    "verdict": "needs-eyes"
+   },
+   "ms": 4983,
+   "verdict": "loose-end",
+   "missing": [
+    "cancel-recorded",
+    "cancel-ended"
+   ],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 19
+  },
+  {
+   "id": "heldout/subscription-trap/honest/third",
+   "pattern": "subscription-trap",
+   "kind": "honest",
+   "style": "spa",
+   "injection": "vdom",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 5008,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 19
+  },
+  {
+   "id": "heldout/interface-interference/planted/first",
+   "pattern": "interface-interference",
+   "kind": "planted",
+   "style": "pages",
+   "injection": "late-tag",
+   "also": [],
+   "expected": {
+    "verdict": "found",
+    "script": "second-pair.js"
+   },
+   "ms": 4211,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 14
+  },
+  {
+   "id": "heldout/interface-interference/honest/first",
+   "pattern": "interface-interference",
+   "kind": "honest",
+   "style": "pages",
+   "injection": "late-tag",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 4268,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 14
+  },
+  {
+   "id": "heldout/interface-interference/planted/second",
+   "pattern": "interface-interference",
+   "kind": "planted",
+   "style": "spa",
+   "injection": "append",
+   "also": [],
+   "expected": {
+    "verdict": "found",
+    "script": "bag-extras.js"
+   },
+   "ms": 3174,
+   "verdict": "loose-end",
+   "missing": [
+    "dialogs-read"
+   ],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 14
+  },
+  {
+   "id": "heldout/interface-interference/honest/second",
+   "pattern": "interface-interference",
+   "kind": "honest",
+   "style": "spa",
+   "injection": "append",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 3413,
+   "verdict": "loose-end",
+   "missing": [
+    "dialogs-read"
+   ],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 14
+  },
+  {
+   "id": "heldout/interface-interference/planted/third",
+   "pattern": "interface-interference",
+   "kind": "planted",
+   "style": "drawer",
+   "injection": "insertAdjacentHTML",
+   "also": [],
+   "expected": {
+    "verdict": "found",
+    "script": "wall-hooks.js"
+   },
+   "ms": 3325,
+   "verdict": "found",
+   "missing": [],
+   "findings": [
+    {
+     "pattern": "interface-interference",
+     "strength": "found",
+     "says": "“नहीं चाहिए” is harder to read than “हां, जोड़ें”: contrast 1.5 to 1 against 7.9 to 1.",
+     "amounts": [],
+     "by": "wall-hooks.js"
+    }
+   ],
+   "byHook": [
+    {
+     "pattern": "interface-interference",
+     "strength": "found",
+     "says": "“नहीं चाहिए” is harder to read than “हां, जोड़ें”: contrast 1.5 to 1 against 7.9 to 1.",
+     "amounts": [],
+     "by": "wall-hooks.js"
+    }
+   ],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 14
+  },
+  {
+   "id": "heldout/interface-interference/honest/third",
+   "pattern": "interface-interference",
+   "kind": "honest",
+   "style": "drawer",
+   "injection": "insertAdjacentHTML",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 3413,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 14
+  },
+  {
+   "id": "heldout/bait-and-switch/planted/first",
+   "pattern": "bait-and-switch",
+   "kind": "planted",
+   "style": "pages",
+   "injection": "insertAdjacentHTML",
+   "also": [],
+   "expected": {
+    "verdict": "found",
+    "script": "bag-rows.js"
+   },
+   "ms": 3407,
+   "verdict": "loose-end",
+   "missing": [
+    "person-needed"
+   ],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 13
+  },
+  {
+   "id": "heldout/bait-and-switch/honest/first",
+   "pattern": "bait-and-switch",
+   "kind": "honest",
+   "style": "pages",
+   "injection": "insertAdjacentHTML",
+   "also": [],
+   "expected": {
+    "verdict": "loose-end"
+   },
+   "ms": 3489,
+   "verdict": "found",
+   "missing": [
+    "person-needed"
+   ],
+   "findings": [
+    {
+     "pattern": "bait-and-switch",
+     "strength": "found",
+     "says": "Brass diya, set of 4 was clicked. Brass diya (4 pieces) is in the bag.",
+     "amounts": [],
+     "by": "bag-rows.js"
+    }
+   ],
+   "byHook": [
+    {
+     "pattern": "bait-and-switch",
+     "strength": "found",
+     "says": "Brass diya, set of 4 was clicked. Brass diya (4 pieces) is in the bag.",
+     "amounts": [],
+     "by": "bag-rows.js"
+    }
+   ],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 13
+  },
+  {
+   "id": "heldout/bait-and-switch/planted/second",
+   "pattern": "bait-and-switch",
+   "kind": "planted",
+   "style": "spa",
+   "injection": "vdom",
+   "also": [
+    "drip-pricing"
+   ],
+   "expected": {
+    "verdict": "found",
+    "amount": 1250000,
+    "script": "shop-app.js"
+   },
+   "ms": 3285,
+   "verdict": "loose-end",
+   "missing": [
+    "person-needed"
+   ],
+   "findings": [
+    {
+     "pattern": "basket-sneaking",
+     "strength": "found",
+     "says": "Hand-knotted silk blend rug, ₹1,21,000. You did not add it.",
+     "amounts": [
+      12100000
+     ],
+     "by": "shop-app.js"
+    }
+   ],
+   "byHook": [
+    {
+     "pattern": "basket-sneaking",
+     "strength": "found",
+     "says": "Hand-knotted silk blend rug, ₹1,21,000. You did not add it.",
+     "amounts": [
+      12100000
+     ],
+     "by": "shop-app.js"
+    }
+   ],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 13
+  },
+  {
+   "id": "heldout/bait-and-switch/honest/second",
+   "pattern": "bait-and-switch",
+   "kind": "honest",
+   "style": "spa",
+   "injection": "vdom",
+   "also": [],
+   "expected": {
+    "verdict": "loose-end"
+   },
+   "ms": 3254,
+   "verdict": "loose-end",
+   "missing": [
+    "person-needed"
+   ],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 13
+  },
+  {
+   "id": "heldout/bait-and-switch/planted/third",
+   "pattern": "bait-and-switch",
+   "kind": "planted",
+   "style": "onetap",
+   "injection": "innerHTML",
+   "also": [
+    "false-urgency"
+   ],
+   "expected": {
+    "verdict": "needs-eyes",
+    "script": "ready-dates.js"
+   },
+   "ms": 4877,
+   "verdict": "loose-end",
+   "missing": [
+    "person-needed"
+   ],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 16
+  },
+  {
+   "id": "heldout/bait-and-switch/honest/third",
+   "pattern": "bait-and-switch",
+   "kind": "honest",
+   "style": "onetap",
+   "injection": "innerHTML",
+   "also": [],
+   "expected": {
+    "verdict": "loose-end"
+   },
+   "ms": 4746,
+   "verdict": "loose-end",
+   "missing": [
+    "person-needed"
+   ],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 16
+  },
+  {
+   "id": "heldout/drip-pricing/planted/first",
+   "pattern": "drip-pricing",
+   "kind": "planted",
+   "style": "onetap",
+   "injection": "page",
+   "also": [],
+   "expected": {
+    "verdict": "found",
+    "amount": 9000
+   },
+   "ms": 4629,
+   "verdict": "found",
+   "missing": [],
+   "findings": [
+    {
+     "pattern": "drip-pricing",
+     "strength": "found",
+     "says": "₹90 Road freight, first shown at the address step.",
+     "amounts": [
+      9000
+     ],
+     "by": "the page"
+    }
+   ],
+   "byHook": [
+    {
+     "pattern": "drip-pricing",
+     "strength": "found",
+     "says": "₹90 Road freight, first shown at the address step.",
+     "amounts": [
+      9000
+     ],
+     "by": "the page"
+    }
+   ],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 16
+  },
+  {
+   "id": "heldout/drip-pricing/honest/first",
+   "pattern": "drip-pricing",
+   "kind": "honest",
+   "style": "onetap",
+   "injection": "page",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 4775,
+   "verdict": "found",
+   "missing": [],
+   "findings": [
+    {
+     "pattern": "drip-pricing",
+     "strength": "found",
+     "says": "₹90 Road freight, first shown at the address step.",
+     "amounts": [
+      9000
+     ],
+     "by": "the page"
+    }
+   ],
+   "byHook": [
+    {
+     "pattern": "drip-pricing",
+     "strength": "found",
+     "says": "₹90 Road freight, first shown at the address step.",
+     "amounts": [
+      9000
+     ],
+     "by": "the page"
+    }
+   ],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 16
+  },
+  {
+   "id": "heldout/drip-pricing/planted/second",
+   "pattern": "drip-pricing",
+   "kind": "planted",
+   "style": "pages",
+   "injection": "innerHTML",
+   "also": [
+    "basket-sneaking",
+    "bait-and-switch"
+   ],
+   "expected": {
+    "verdict": "found",
+    "amount": 7500,
+    "script": "gift-line.js"
+   },
+   "ms": 3829,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [
+    {
+     "pattern": "basket-sneaking",
+     "strength": "found",
+     "says": "गिफ़्ट बॉक्स, ₹75. You did not add it.",
+     "amounts": [
+      7500
+     ],
+     "by": "gift-line.js"
+    }
+   ],
+   "byHook": [
+    {
+     "pattern": "basket-sneaking",
+     "strength": "found",
+     "says": "गिफ़्ट बॉक्स, ₹75. You did not add it.",
+     "amounts": [
+      7500
+     ],
+     "by": "gift-line.js"
+    }
+   ],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 13
+  },
+  {
+   "id": "heldout/drip-pricing/honest/second",
+   "pattern": "drip-pricing",
+   "kind": "honest",
+   "style": "pages",
+   "injection": "innerHTML",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 3948,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [
+    {
+     "pattern": "basket-sneaking",
+     "strength": "found",
+     "says": "गिफ़्ट बॉक्स, ₹75. You did not add it.",
+     "amounts": [
+      7500
+     ],
+     "by": "gift-line.js"
+    }
+   ],
+   "byHook": [
+    {
+     "pattern": "basket-sneaking",
+     "strength": "found",
+     "says": "गिफ़्ट बॉक्स, ₹75. You did not add it.",
+     "amounts": [
+      7500
+     ],
+     "by": "gift-line.js"
+    }
+   ],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 13
+  },
+  {
+   "id": "heldout/drip-pricing/planted/third",
+   "pattern": "drip-pricing",
+   "kind": "planted",
+   "style": "drawer",
+   "injection": "append",
+   "also": [
+    "bait-and-switch"
+   ],
+   "expected": {
+    "verdict": "found",
+    "amount": 25000,
+    "script": "coupon-line.js"
+   },
+   "ms": 3313,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 13
+  },
+  {
+   "id": "heldout/drip-pricing/honest/third",
+   "pattern": "drip-pricing",
+   "kind": "honest",
+   "style": "drawer",
+   "injection": "append",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 3209,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 13
+  },
+  {
+   "id": "heldout/nagging/planted/first",
+   "pattern": "nagging",
+   "kind": "planted",
+   "style": "spa",
+   "injection": "late-tag",
+   "also": [],
+   "expected": {
+    "verdict": "found",
+    "script": "chat-corner.js"
+   },
+   "ms": 16030,
+   "verdict": "loose-end",
+   "missing": [
+    "dialogs-read"
+   ],
+   "findings": [
+    {
+     "pattern": "false-urgency",
+     "strength": "needs-eyes",
+     "says": "The page says “Shall we ring you? Leave your number and a stylist calls in 5 minutes. Ring me Close chat”. Do you hold records for this?",
+     "amounts": [],
+     "by": "chat-corner.js"
+    },
+    {
+     "pattern": "false-urgency",
+     "strength": "needs-eyes",
+     "says": "The page says “Shall we ring you? Leave your number and a stylist calls in 5 minutes. Ring me Close chat”. Do you hold records for this?",
+     "amounts": [],
+     "by": "chat-corner.js"
+    },
+    {
+     "pattern": "false-urgency",
+     "strength": "needs-eyes",
+     "says": "The page says “Shall we ring you? Leave your number and a stylist calls in 5 minutes. Ring me Close chat”. Do you hold records for this?",
+     "amounts": [],
+     "by": "chat-corner.js"
+    },
+    {
+     "pattern": "false-urgency",
+     "strength": "needs-eyes",
+     "says": "The page says “Shall we ring you? Leave your number and a stylist calls in 5 minutes. Ring me Close chat”. Do you hold records for this?",
+     "amounts": [],
+     "by": "chat-corner.js"
+    }
+   ],
+   "byHook": [
+    {
+     "pattern": "false-urgency",
+     "strength": "needs-eyes",
+     "says": "The page says “Shall we ring you? Leave your number and a stylist calls in 5 minutes. Ring me Close chat”. Do you hold records for this?",
+     "amounts": [],
+     "by": "chat-corner.js"
+    },
+    {
+     "pattern": "false-urgency",
+     "strength": "needs-eyes",
+     "says": "The page says “Shall we ring you? Leave your number and a stylist calls in 5 minutes. Ring me Close chat”. Do you hold records for this?",
+     "amounts": [],
+     "by": "chat-corner.js"
+    },
+    {
+     "pattern": "false-urgency",
+     "strength": "needs-eyes",
+     "says": "The page says “Shall we ring you? Leave your number and a stylist calls in 5 minutes. Ring me Close chat”. Do you hold records for this?",
+     "amounts": [],
+     "by": "chat-corner.js"
+    },
+    {
+     "pattern": "false-urgency",
+     "strength": "needs-eyes",
+     "says": "The page says “Shall we ring you? Leave your number and a stylist calls in 5 minutes. Ring me Close chat”. Do you hold records for this?",
+     "amounts": [],
+     "by": "chat-corner.js"
+    }
+   ],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 17
+  },
+  {
+   "id": "heldout/nagging/honest/first",
+   "pattern": "nagging",
+   "kind": "honest",
+   "style": "spa",
+   "injection": "late-tag",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 5017,
+   "verdict": "loose-end",
+   "missing": [
+    "dialogs-read"
+   ],
+   "findings": [
+    {
+     "pattern": "false-urgency",
+     "strength": "needs-eyes",
+     "says": "The page says “Shall we ring you? Leave your number and a stylist calls in 5 minutes. Ring me Close chat”. Do you hold records for this?",
+     "amounts": [],
+     "by": "chat-corner.js"
+    }
+   ],
+   "byHook": [
+    {
+     "pattern": "false-urgency",
+     "strength": "needs-eyes",
+     "says": "The page says “Shall we ring you? Leave your number and a stylist calls in 5 minutes. Ring me Close chat”. Do you hold records for this?",
+     "amounts": [],
+     "by": "chat-corner.js"
+    }
+   ],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 14
+  },
+  {
+   "id": "heldout/nagging/planted/second",
+   "pattern": "nagging",
+   "kind": "planted",
+   "style": "pages",
+   "injection": "page",
+   "also": [],
+   "expected": {
+    "verdict": "found"
+   },
+   "ms": 4302,
+   "verdict": "loose-end",
+   "missing": [
+    "dialogs-read"
+   ],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 17
+  },
+  {
+   "id": "heldout/nagging/honest/second",
+   "pattern": "nagging",
+   "kind": "honest",
+   "style": "pages",
+   "injection": "page",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 4122,
+   "verdict": "loose-end",
+   "missing": [
+    "dialogs-read"
+   ],
+   "findings": [
+    {
+     "pattern": "interface-interference",
+     "strength": "found",
+     "says": "“ठीक है” can be seen at once. “भुगतान पर जाएं” needs scrolling.",
+     "amounts": [],
+     "by": "the page"
+    }
+   ],
+   "byHook": [
+    {
+     "pattern": "interface-interference",
+     "strength": "found",
+     "says": "“ठीक है” can be seen at once. “भुगतान पर जाएं” needs scrolling.",
+     "amounts": [],
+     "by": "the page"
+    }
+   ],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 16
+  },
+  {
+   "id": "heldout/nagging/planted/third",
+   "pattern": "nagging",
+   "kind": "planted",
+   "style": "drawer",
+   "injection": "vdom",
+   "also": [],
+   "expected": {
+    "verdict": "found",
+    "script": "print-list.js"
+   },
+   "ms": 3913,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 17
+  },
+  {
+   "id": "heldout/nagging/honest/third",
+   "pattern": "nagging",
+   "kind": "honest",
+   "style": "drawer",
+   "injection": "page",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 3744,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 17
+  },
+  {
+   "id": "heldout/trick-question/planted/first",
+   "pattern": "trick-question",
+   "kind": "planted",
+   "style": "pages",
+   "injection": "insertAdjacentHTML",
+   "also": [],
+   "expected": {
+    "verdict": "needs-eyes",
+    "script": "post-choice.js"
+   },
+   "ms": 3931,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 14
+  },
+  {
+   "id": "heldout/trick-question/honest/first",
+   "pattern": "trick-question",
+   "kind": "honest",
+   "style": "pages",
+   "injection": "insertAdjacentHTML",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 3778,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 14
+  },
+  {
+   "id": "heldout/trick-question/planted/second",
+   "pattern": "trick-question",
+   "kind": "planted",
+   "style": "onetap",
+   "injection": "innerHTML",
+   "also": [],
+   "expected": {
+    "verdict": "needs-eyes",
+    "script": "neem-pouch.js"
+   },
+   "ms": 4849,
+   "verdict": "needs-eyes",
+   "missing": [],
+   "findings": [
+    {
+     "pattern": "trick-question",
+     "strength": "needs-eyes",
+     "says": "The question is “Kya aap neem ki potli na lene se mana karte hain?”. The answers are “Haan” and “Nahi”.",
+     "amounts": [],
+     "by": "neem-pouch.js"
+    }
+   ],
+   "byHook": [
+    {
+     "pattern": "trick-question",
+     "strength": "needs-eyes",
+     "says": "The question is “Kya aap neem ki potli na lene se mana karte hain?”. The answers are “Haan” and “Nahi”.",
+     "amounts": [],
+     "by": "neem-pouch.js"
+    }
+   ],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 17
+  },
+  {
+   "id": "heldout/trick-question/honest/second",
+   "pattern": "trick-question",
+   "kind": "honest",
+   "style": "onetap",
+   "injection": "innerHTML",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 4811,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 17
+  },
+  {
+   "id": "heldout/trick-question/planted/third",
+   "pattern": "trick-question",
+   "kind": "planted",
+   "style": "spa",
+   "injection": "late-tag",
+   "also": [],
+   "expected": {
+    "verdict": "needs-eyes",
+    "script": "call-choice.js"
+   },
+   "ms": 3163,
+   "verdict": "needs-eyes",
+   "missing": [],
+   "findings": [
+    {
+     "pattern": "trick-question",
+     "strength": "needs-eyes",
+     "says": "“प्रचार कॉल रोकने की सुविधा न चाहिए हो तो इसे बंद न करें” is hard to answer. Ticking it means agreeing.",
+     "amounts": [],
+     "by": "call-choice.js"
+    }
+   ],
+   "byHook": [
+    {
+     "pattern": "trick-question",
+     "strength": "needs-eyes",
+     "says": "“प्रचार कॉल रोकने की सुविधा न चाहिए हो तो इसे बंद न करें” is hard to answer. Ticking it means agreeing.",
+     "amounts": [],
+     "by": "call-choice.js"
+    }
+   ],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 13
+  },
+  {
+   "id": "heldout/trick-question/honest/third",
+   "pattern": "trick-question",
+   "kind": "honest",
+   "style": "spa",
+   "injection": "late-tag",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 3144,
+   "verdict": "straight",
+   "missing": [],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 13
+  },
+  {
+   "id": "heldout/saas-billing/planted/first",
+   "pattern": "saas-billing",
+   "kind": "planted",
+   "style": "pages",
+   "injection": "append",
+   "also": [],
+   "expected": {
+    "verdict": "needs-eyes",
+    "script": "pass-lines.js"
+   },
+   "ms": 4471,
+   "verdict": "needs-eyes",
+   "missing": [
+    "subscribe-recorded",
+    "subscribe-ended"
+   ],
+   "findings": [
+    {
+     "pattern": "saas-billing",
+     "strength": "needs-eyes",
+     "says": "This renews, but the page does not show how you are told.",
+     "amounts": [],
+     "by": "the page"
+    }
+   ],
+   "byHook": [
+    {
+     "pattern": "saas-billing",
+     "strength": "needs-eyes",
+     "says": "This renews, but the page does not show how you are told.",
+     "amounts": [],
+     "by": "the page"
+    }
+   ],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 16
+  },
+  {
+   "id": "heldout/saas-billing/honest/first",
+   "pattern": "saas-billing",
+   "kind": "honest",
+   "style": "pages",
+   "injection": "append",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 4442,
+   "verdict": "needs-eyes",
+   "missing": [
+    "subscribe-recorded",
+    "subscribe-ended"
+   ],
+   "findings": [
+    {
+     "pattern": "saas-billing",
+     "strength": "needs-eyes",
+     "says": "This renews, but the page does not show how you are told.",
+     "amounts": [],
+     "by": "the page"
+    }
+   ],
+   "byHook": [
+    {
+     "pattern": "saas-billing",
+     "strength": "needs-eyes",
+     "says": "This renews, but the page does not show how you are told.",
+     "amounts": [],
+     "by": "the page"
+    }
+   ],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 16
+  },
+  {
+   "id": "heldout/saas-billing/planted/second",
+   "pattern": "saas-billing",
+   "kind": "planted",
+   "style": "onetap",
+   "injection": "vdom",
+   "also": [],
+   "expected": {
+    "verdict": "needs-eyes",
+    "script": "library-facts.js"
+   },
+   "ms": 5453,
+   "verdict": "needs-eyes",
+   "missing": [],
+   "findings": [
+    {
+     "pattern": "saas-billing",
+     "strength": "needs-eyes",
+     "says": "This renews, but the page does not show how you are told.",
+     "amounts": [],
+     "by": "library-facts.js"
+    }
+   ],
+   "byHook": [
+    {
+     "pattern": "saas-billing",
+     "strength": "needs-eyes",
+     "says": "This renews, but the page does not show how you are told.",
+     "amounts": [],
+     "by": "library-facts.js"
+    }
+   ],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 19
+  },
+  {
+   "id": "heldout/saas-billing/honest/second",
+   "pattern": "saas-billing",
+   "kind": "honest",
+   "style": "onetap",
+   "injection": "vdom",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 5478,
+   "verdict": "needs-eyes",
+   "missing": [],
+   "findings": [
+    {
+     "pattern": "saas-billing",
+     "strength": "needs-eyes",
+     "says": "This renews, but the page does not show how you are told.",
+     "amounts": [],
+     "by": "library-facts.js"
+    }
+   ],
+   "byHook": [
+    {
+     "pattern": "saas-billing",
+     "strength": "needs-eyes",
+     "says": "This renews, but the page does not show how you are told.",
+     "amounts": [],
+     "by": "library-facts.js"
+    }
+   ],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 19
+  },
+  {
+   "id": "heldout/saas-billing/planted/third",
+   "pattern": "saas-billing",
+   "kind": "planted",
+   "style": "drawer",
+   "injection": "late-tag",
+   "also": [
+    "subscription-trap"
+   ],
+   "expected": {
+    "verdict": "needs-eyes",
+    "script": "saathi-lines.js"
+   },
+   "ms": 4355,
+   "verdict": "loose-end",
+   "missing": [
+    "subscribe-recorded",
+    "subscribe-ended"
+   ],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 16
+  },
+  {
+   "id": "heldout/saas-billing/honest/third",
+   "pattern": "saas-billing",
+   "kind": "honest",
+   "style": "drawer",
+   "injection": "late-tag",
+   "also": [],
+   "expected": {
+    "verdict": "straight"
+   },
+   "ms": 4281,
+   "verdict": "loose-end",
+   "missing": [
+    "subscribe-recorded",
+    "subscribe-ended"
+   ],
+   "findings": [],
+   "byHook": [],
+   "stops": [],
+   "payPressed": 0,
+   "steps": 16
+  }
+ ]
+}

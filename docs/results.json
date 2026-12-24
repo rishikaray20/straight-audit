@@ -29,7 +29,7 @@
    "expected": {
     "verdict": "found"
    },
-   "ms": 7586,
+   "ms": 5951,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -43,7 +43,7 @@
     {
      "pattern": "false-urgency",
      "strength": "found",
-     "says": "This timer restarted at 15:00 when the page was reloaded.",
+     "says": "This timer restarted at 14:59 when the page was reloaded.",
      "amounts": [],
      "by": "countdown.js"
     }
@@ -59,7 +59,7 @@
     {
      "pattern": "false-urgency",
      "strength": "found",
-     "says": "This timer restarted at 15:00 when the page was reloaded.",
+     "says": "This timer restarted at 14:59 when the page was reloaded.",
      "amounts": [],
      "by": "countdown.js"
     }
@@ -78,7 +78,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 7815,
+   "ms": 6120,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -98,7 +98,7 @@
     "verdict": "found",
     "script": "shop-app.js"
    },
-   "ms": 7369,
+   "ms": 5544,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -133,7 +133,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 6810,
+   "ms": 5090,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -153,7 +153,7 @@
     "verdict": "needs-eyes",
     "script": "sale-timer.js"
    },
-   "ms": 6859,
+   "ms": 5756,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -188,7 +188,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 7514,
+   "ms": 5666,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -208,7 +208,7 @@
     "verdict": "found",
     "script": "bag-timer.js"
    },
-   "ms": 8542,
+   "ms": 6235,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -257,7 +257,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 10413,
+   "ms": 7856,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -276,7 +276,7 @@
    "expected": {
     "verdict": "found"
    },
-   "ms": 10533,
+   "ms": 7435,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -311,7 +311,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 7079,
+   "ms": 5194,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -331,7 +331,7 @@
     "verdict": "found",
     "script": "offer-bar.js"
    },
-   "ms": 7932,
+   "ms": 6033,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -366,7 +366,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 7691,
+   "ms": 6241,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -386,14 +386,14 @@
     "verdict": "found",
     "script": "flash-deal.js"
    },
-   "ms": 6244,
+   "ms": 4836,
    "verdict": "found",
    "missing": [],
    "findings": [
     {
      "pattern": "false-urgency",
      "strength": "found",
-     "says": "This timer restarted at 25:00 on a fresh visit.",
+     "says": "This timer restarted at 24:59 on a fresh visit.",
      "amounts": [],
      "by": "flash-deal.js"
     }
@@ -402,7 +402,7 @@
     {
      "pattern": "false-urgency",
      "strength": "found",
-     "says": "This timer restarted at 25:00 on a fresh visit.",
+     "says": "This timer restarted at 24:59 on a fresh visit.",
      "amounts": [],
      "by": "flash-deal.js"
     }
@@ -421,7 +421,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 6280,
+   "ms": 5045,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -441,7 +441,7 @@
     "verdict": "needs-eyes",
     "script": "live-views.js"
    },
-   "ms": 4220,
+   "ms": 3387,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -476,7 +476,7 @@
    "expected": {
     "verdict": "needs-eyes"
    },
-   "ms": 4577,
+   "ms": 3341,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -512,7 +512,7 @@
     "verdict": "found",
     "script": "sale-timer.js"
    },
-   "ms": 8991,
+   "ms": 7157,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -547,7 +547,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 5649,
+   "ms": 4794,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -567,7 +567,7 @@
     "verdict": "found",
     "amount": 3900
    },
-   "ms": 4395,
+   "ms": 8528,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -606,7 +606,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 5119,
+   "ms": 12685,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -627,7 +627,7 @@
     "amount": 14900,
     "script": "care-upsell.js"
    },
-   "ms": 4285,
+   "ms": 8376,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -666,7 +666,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 4922,
+   "ms": 5229,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -686,7 +686,7 @@
     "verdict": "found",
     "amount": 1000
    },
-   "ms": 6944,
+   "ms": 7085,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -725,7 +725,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 6903,
+   "ms": 6720,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -746,7 +746,7 @@
     "amount": 4900,
     "script": "shop-app.js"
    },
-   "ms": 4379,
+   "ms": 3595,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -785,7 +785,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3729,
+   "ms": 3489,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -806,7 +806,7 @@
     "amount": 6000,
     "script": "gift-options.js"
    },
-   "ms": 4093,
+   "ms": 4556,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -845,7 +845,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3864,
+   "ms": 4664,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -866,7 +866,7 @@
     "amount": 9900,
     "script": "shop-app.js"
    },
-   "ms": 3196,
+   "ms": 3501,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -905,7 +905,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3187,
+   "ms": 3734,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -926,7 +926,7 @@
     "amount": 2900,
     "script": "returns-widget.js"
    },
-   "ms": 4195,
+   "ms": 4658,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -965,7 +965,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 4538,
+   "ms": 8291,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -986,7 +986,7 @@
     "amount": 9900,
     "script": "club-offer.js"
    },
-   "ms": 3539,
+   "ms": 8358,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -1025,7 +1025,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 4876,
+   "ms": 5363,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -1046,7 +1046,7 @@
     "amount": 2500,
     "script": "round-up.js"
    },
-   "ms": 7358,
+   "ms": 7750,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -1085,7 +1085,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 5781,
+   "ms": 9828,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -1104,7 +1104,7 @@
    "expected": {
     "verdict": "needs-eyes"
    },
-   "ms": 4211,
+   "ms": 8123,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -1139,7 +1139,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3893,
+   "ms": 7695,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -1159,7 +1159,7 @@
     "verdict": "needs-eyes",
     "script": "shop-app.js"
    },
-   "ms": 3428,
+   "ms": 6184,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -1194,7 +1194,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3302,
+   "ms": 4613,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -1214,7 +1214,7 @@
     "verdict": "needs-eyes",
     "script": "welcome-offer.js"
    },
-   "ms": 3383,
+   "ms": 4680,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -1249,7 +1249,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3523,
+   "ms": 4005,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -1268,7 +1268,7 @@
    "expected": {
     "verdict": "needs-eyes"
    },
-   "ms": 5088,
+   "ms": 5252,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -1303,7 +1303,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 5032,
+   "ms": 5271,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -1323,7 +1323,7 @@
     "verdict": "needs-eyes",
     "script": "cover-offer.js"
    },
-   "ms": 3991,
+   "ms": 5098,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -1358,7 +1358,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3844,
+   "ms": 7196,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -1378,7 +1378,7 @@
     "verdict": "needs-eyes",
     "script": "style-club.js"
    },
-   "ms": 4574,
+   "ms": 8965,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -1413,7 +1413,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 4343,
+   "ms": 9617,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -1433,7 +1433,7 @@
     "verdict": "needs-eyes",
     "script": "alerts.js"
    },
-   "ms": 3461,
+   "ms": 6586,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -1468,7 +1468,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3350,
+   "ms": 4772,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -1488,7 +1488,7 @@
     "verdict": "needs-eyes",
     "script": "fit-guide.js"
    },
-   "ms": 3439,
+   "ms": 4765,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -1523,7 +1523,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3329,
+   "ms": 4593,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -1542,7 +1542,7 @@
    "expected": {
     "verdict": "needs-eyes"
    },
-   "ms": 4343,
+   "ms": 5450,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -1577,7 +1577,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 4201,
+   "ms": 4269,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -1597,7 +1597,7 @@
     "verdict": "needs-eyes",
     "script": "shop-app.js"
    },
-   "ms": 4257,
+   "ms": 3847,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -1660,7 +1660,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3804,
+   "ms": 3413,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -1680,7 +1680,7 @@
     "verdict": "needs-eyes",
     "script": "app-link.js"
    },
-   "ms": 4366,
+   "ms": 3794,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -1715,7 +1715,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 5031,
+   "ms": 3516,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -1735,7 +1735,7 @@
     "verdict": "needs-eyes",
     "script": "whatsapp-optin.js"
    },
-   "ms": 6067,
+   "ms": 4983,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -1770,7 +1770,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 6056,
+   "ms": 5175,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -1789,7 +1789,7 @@
    "expected": {
     "verdict": "needs-eyes"
    },
-   "ms": 8850,
+   "ms": 8075,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -1824,7 +1824,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 8123,
+   "ms": 7764,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -1844,7 +1844,7 @@
     "verdict": "needs-eyes",
     "script": "care-picker.js"
    },
-   "ms": 5448,
+   "ms": 5202,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -1879,7 +1879,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 4937,
+   "ms": 4472,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -1899,7 +1899,7 @@
     "verdict": "needs-eyes",
     "script": "profile-fields.js"
    },
-   "ms": 6346,
+   "ms": 4953,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -1948,7 +1948,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 6429,
+   "ms": 4691,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -1968,7 +1968,7 @@
     "verdict": "needs-eyes",
     "script": "member-gate.js"
    },
-   "ms": 4442,
+   "ms": 3250,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -2003,7 +2003,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3844,
+   "ms": 3277,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -2022,7 +2022,7 @@
    "expected": {
     "verdict": "needs-eyes"
    },
-   "ms": 8049,
+   "ms": 10715,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -2057,7 +2057,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 5850,
+   "ms": 6710,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -2076,7 +2076,7 @@
    "expected": {
     "verdict": "needs-eyes"
    },
-   "ms": 5955,
+   "ms": 11602,
    "verdict": "needs-eyes",
    "missing": [
     "cancel-ended"
@@ -2113,7 +2113,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 5234,
+   "ms": 11013,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -2132,7 +2132,7 @@
    "expected": {
     "verdict": "needs-eyes"
    },
-   "ms": 5944,
+   "ms": 10627,
    "verdict": "needs-eyes",
    "missing": [
     "cancel-recorded"
@@ -2169,7 +2169,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 6114,
+   "ms": 9379,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -2190,7 +2190,7 @@
    "expected": {
     "verdict": "needs-eyes"
    },
-   "ms": 5451,
+   "ms": 7505,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -2225,7 +2225,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 5363,
+   "ms": 7657,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -2244,7 +2244,7 @@
    "expected": {
     "verdict": "needs-eyes"
    },
-   "ms": 8210,
+   "ms": 14058,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -2279,7 +2279,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 7046,
+   "ms": 12655,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -2301,7 +2301,7 @@
     "verdict": "needs-eyes",
     "script": "stay-offer.js"
    },
-   "ms": 7472,
+   "ms": 12906,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -2350,7 +2350,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 6426,
+   "ms": 11742,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -2370,7 +2370,7 @@
     "verdict": "needs-eyes",
     "script": "goodbye.js"
    },
-   "ms": 5093,
+   "ms": 8209,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -2419,7 +2419,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 5298,
+   "ms": 8092,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -2441,7 +2441,7 @@
     "verdict": "needs-eyes",
     "script": "care-desk.js"
    },
-   "ms": 6551,
+   "ms": 8942,
    "verdict": "needs-eyes",
    "missing": [
     "cancel-ended"
@@ -2492,7 +2492,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 5529,
+   "ms": 7659,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -2512,7 +2512,7 @@
     "verdict": "found",
     "script": "cover-offer.js"
    },
-   "ms": 3859,
+   "ms": 5572,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -2547,7 +2547,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3914,
+   "ms": 5502,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -2567,7 +2567,7 @@
     "verdict": "found",
     "script": "shop-app.js"
    },
-   "ms": 3337,
+   "ms": 4391,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -2602,7 +2602,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3280,
+   "ms": 4621,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -2622,7 +2622,7 @@
     "verdict": "found",
     "script": "whatsapp-box.js"
    },
-   "ms": 3365,
+   "ms": 3892,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -2657,7 +2657,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3378,
+   "ms": 3464,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -2677,7 +2677,7 @@
     "verdict": "found",
     "script": "consent.js"
    },
-   "ms": 4318,
+   "ms": 4607,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -2712,7 +2712,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 4420,
+   "ms": 4492,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -2731,7 +2731,7 @@
    "expected": {
     "verdict": "found"
    },
-   "ms": 5106,
+   "ms": 5098,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -2766,7 +2766,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 5070,
+   "ms": 4961,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -2785,7 +2785,7 @@
    "expected": {
     "verdict": "found"
    },
-   "ms": 3761,
+   "ms": 3829,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -2820,7 +2820,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3707,
+   "ms": 3732,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -2840,7 +2840,7 @@
     "verdict": "found",
     "script": "club-card.js"
    },
-   "ms": 3333,
+   "ms": 3379,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -2875,7 +2875,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3257,
+   "ms": 3326,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -2895,7 +2895,7 @@
     "verdict": "found",
     "script": "size-help.js"
    },
-   "ms": 3641,
+   "ms": 4060,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -2930,7 +2930,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3676,
+   "ms": 4208,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -2952,7 +2952,7 @@
     "verdict": "found",
     "amount": 10000
    },
-   "ms": 3704,
+   "ms": 4779,
    "verdict": "found",
    "missing": [
     "person-needed"
@@ -3019,7 +3019,7 @@
    "expected": {
     "verdict": "loose-end"
    },
-   "ms": 3704,
+   "ms": 4692,
    "verdict": "loose-end",
    "missing": [
     "person-needed"
@@ -3041,7 +3041,7 @@
     "verdict": "found",
     "script": "shop-app.js"
    },
-   "ms": 3117,
+   "ms": 3438,
    "verdict": "found",
    "missing": [
     "person-needed"
@@ -3078,7 +3078,7 @@
    "expected": {
     "verdict": "loose-end"
    },
-   "ms": 3134,
+   "ms": 3681,
    "verdict": "loose-end",
    "missing": [
     "person-needed"
@@ -3100,7 +3100,7 @@
     "verdict": "found",
     "script": "cart-drawer.js"
    },
-   "ms": 3236,
+   "ms": 3489,
    "verdict": "found",
    "missing": [
     "person-needed"
@@ -3137,7 +3137,7 @@
    "expected": {
     "verdict": "loose-end"
    },
-   "ms": 3360,
+   "ms": 3522,
    "verdict": "loose-end",
    "missing": [
     "person-needed"
@@ -3159,7 +3159,7 @@
     "verdict": "found",
     "script": "bag-lines.js"
    },
-   "ms": 3779,
+   "ms": 4385,
    "verdict": "found",
    "missing": [
     "person-needed"
@@ -3196,7 +3196,7 @@
    "expected": {
     "verdict": "loose-end"
    },
-   "ms": 3730,
+   "ms": 4572,
    "verdict": "loose-end",
    "missing": [
     "person-needed"
@@ -3220,7 +3220,7 @@
     "verdict": "found",
     "amount": 60000
    },
-   "ms": 4686,
+   "ms": 5000,
    "verdict": "found",
    "missing": [
     "person-needed"
@@ -3283,7 +3283,7 @@
    "expected": {
     "verdict": "loose-end"
    },
-   "ms": 4827,
+   "ms": 5018,
    "verdict": "loose-end",
    "missing": [
     "person-needed"
@@ -3308,7 +3308,7 @@
     "amount": 25000,
     "script": "bag-lines.js"
    },
-   "ms": 3711,
+   "ms": 3921,
    "verdict": "found",
    "missing": [
     "person-needed"
@@ -3375,7 +3375,7 @@
    "expected": {
     "verdict": "loose-end"
    },
-   "ms": 3567,
+   "ms": 4157,
    "verdict": "loose-end",
    "missing": [
     "person-needed"
@@ -3397,7 +3397,7 @@
     "verdict": "found",
     "script": "mini-bag.js"
    },
-   "ms": 5279,
+   "ms": 6066,
    "verdict": "found",
    "missing": [
     "person-needed"
@@ -3434,7 +3434,7 @@
    "expected": {
     "verdict": "loose-end"
    },
-   "ms": 5376,
+   "ms": 5821,
    "verdict": "loose-end",
    "missing": [
     "person-needed"
@@ -3459,7 +3459,7 @@
     "amount": 5000,
     "script": "bag-lines.js"
    },
-   "ms": 4141,
+   "ms": 3561,
    "verdict": "found",
    "missing": [
     "person-needed"
@@ -3526,7 +3526,7 @@
    "expected": {
     "verdict": "loose-end"
    },
-   "ms": 3945,
+   "ms": 3935,
    "verdict": "loose-end",
    "missing": [
     "person-needed"
@@ -3549,7 +3549,7 @@
     "amount": 2900,
     "script": "checkout-fees.js"
    },
-   "ms": 3852,
+   "ms": 4050,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -3588,7 +3588,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3870,
+   "ms": 3864,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -3609,7 +3609,7 @@
     "amount": 4500,
     "script": "fee-lines.js"
    },
-   "ms": 3262,
+   "ms": 3228,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -3648,7 +3648,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3200,
+   "ms": 3083,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -3669,7 +3669,7 @@
     "amount": 1495,
     "script": "round-off.js"
    },
-   "ms": 3466,
+   "ms": 3177,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -3708,7 +3708,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3491,
+   "ms": 3390,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -3728,7 +3728,7 @@
     "verdict": "found",
     "amount": 7900
    },
-   "ms": 4838,
+   "ms": 8022,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -3767,7 +3767,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 4836,
+   "ms": 9650,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -3788,7 +3788,7 @@
     "amount": 3500,
     "script": "packing.js"
    },
-   "ms": 3762,
+   "ms": 10639,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -3827,7 +3827,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3779,
+   "ms": 10282,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -3847,7 +3847,7 @@
     "verdict": "found",
     "amount": 8995
    },
-   "ms": 3520,
+   "ms": 8895,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -3886,7 +3886,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3471,
+   "ms": 9236,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -3906,7 +3906,7 @@
     "verdict": "found",
     "amount": 2500
    },
-   "ms": 3670,
+   "ms": 10395,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -3945,7 +3945,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3716,
+   "ms": 10715,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -3966,7 +3966,7 @@
     "amount": 1900,
     "script": "pay-assist.js"
    },
-   "ms": 3183,
+   "ms": 8189,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -4005,7 +4005,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3092,
+   "ms": 7833,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -4026,7 +4026,7 @@
     "amount": 4000,
     "script": "cart-drawer.js"
    },
-   "ms": 2898,
+   "ms": 8334,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -4065,7 +4065,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 2874,
+   "ms": 8241,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -4086,7 +4086,7 @@
     "amount": 24900,
     "script": "pay-fees.js"
    },
-   "ms": 4362,
+   "ms": 9540,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -4125,7 +4125,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 4518,
+   "ms": 8815,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -4145,7 +4145,7 @@
     "verdict": "found",
     "script": "app-link.js"
    },
-   "ms": 4338,
+   "ms": 6765,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -4180,7 +4180,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3760,
+   "ms": 6246,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -4200,7 +4200,7 @@
     "verdict": "found",
     "script": "shop-app.js"
    },
-   "ms": 3905,
+   "ms": 4764,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -4235,7 +4235,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3247,
+   "ms": 3784,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -4255,7 +4255,7 @@
     "verdict": "found",
     "script": "letter-popup.js"
    },
-   "ms": 3689,
+   "ms": 3568,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -4290,7 +4290,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3416,
+   "ms": 3464,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -4309,7 +4309,7 @@
    "expected": {
     "verdict": "found"
    },
-   "ms": 5576,
+   "ms": 5420,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -4364,7 +4364,7 @@
     "verdict": "found",
     "script": "spin-wheel.js"
    },
-   "ms": 4345,
+   "ms": 4775,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -4399,7 +4399,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 4808,
+   "ms": 5284,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -4419,7 +4419,7 @@
     "verdict": "found",
     "script": "whatsapp-box.js"
    },
-   "ms": 3844,
+   "ms": 3812,
    "verdict": "found",
    "missing": [],
    "findings": [
@@ -4454,7 +4454,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3303,
+   "ms": 3470,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -4474,7 +4474,7 @@
     "verdict": "needs-eyes",
     "script": "letter-popup.js"
    },
-   "ms": 3437,
+   "ms": 3899,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -4509,7 +4509,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3292,
+   "ms": 3378,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -4528,7 +4528,7 @@
    "expected": {
     "verdict": "needs-eyes"
    },
-   "ms": 3406,
+   "ms": 3450,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -4563,7 +4563,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3520,
+   "ms": 3322,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -4583,7 +4583,7 @@
     "verdict": "needs-eyes",
     "script": "shop-app.js"
    },
-   "ms": 3177,
+   "ms": 2912,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -4618,7 +4618,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3118,
+   "ms": 2901,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -4638,7 +4638,7 @@
     "verdict": "needs-eyes",
     "script": "cover-offer.js"
    },
-   "ms": 3146,
+   "ms": 3162,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -4673,7 +4673,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3096,
+   "ms": 3169,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -4693,7 +4693,7 @@
     "verdict": "needs-eyes",
     "script": "contact-choices.js"
    },
-   "ms": 3413,
+   "ms": 5639,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -4728,7 +4728,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3368,
+   "ms": 5747,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -4747,7 +4747,7 @@
    "expected": {
     "verdict": "needs-eyes"
    },
-   "ms": 4563,
+   "ms": 7645,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -4782,7 +4782,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 4682,
+   "ms": 7486,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -4802,7 +4802,7 @@
     "verdict": "needs-eyes",
     "script": "preferences.js"
    },
-   "ms": 3079,
+   "ms": 4159,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -4837,7 +4837,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3024,
+   "ms": 4110,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -4857,7 +4857,7 @@
     "verdict": "needs-eyes",
     "script": "contact-choices.js"
    },
-   "ms": 3650,
+   "ms": 5489,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -4892,7 +4892,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3735,
+   "ms": 5014,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -4912,7 +4912,7 @@
     "verdict": "needs-eyes",
     "script": "gift-note.js"
    },
-   "ms": 3107,
+   "ms": 3720,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -4947,7 +4947,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3024,
+   "ms": 3558,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -4966,7 +4966,7 @@
    "expected": {
     "verdict": "needs-eyes"
    },
-   "ms": 4420,
+   "ms": 6151,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -5001,7 +5001,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 4430,
+   "ms": 6282,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -5021,7 +5021,7 @@
     "verdict": "needs-eyes",
     "script": "shop-app.js"
    },
-   "ms": 3951,
+   "ms": 5035,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -5056,7 +5056,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3904,
+   "ms": 4907,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -5078,7 +5078,7 @@
     "verdict": "needs-eyes",
     "script": "cart-drawer.js"
    },
-   "ms": 4012,
+   "ms": 5800,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -5113,7 +5113,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 4154,
+   "ms": 5610,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -5132,7 +5132,7 @@
    "expected": {
     "verdict": "needs-eyes"
    },
-   "ms": 5388,
+   "ms": 8177,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -5167,7 +5167,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 5442,
+   "ms": 8290,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -5187,7 +5187,7 @@
     "verdict": "needs-eyes",
     "script": "autopay.js"
    },
-   "ms": 4480,
+   "ms": 6361,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -5222,7 +5222,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 4834,
+   "ms": 6352,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -5242,7 +5242,7 @@
     "verdict": "needs-eyes",
     "script": "plan-widget.js"
    },
-   "ms": 4057,
+   "ms": 5644,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -5277,7 +5277,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3904,
+   "ms": 5627,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -5297,7 +5297,7 @@
     "verdict": "needs-eyes",
     "script": "plan-terms.js"
    },
-   "ms": 4593,
+   "ms": 4599,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -5332,7 +5332,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 4574,
+   "ms": 4591,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -5352,7 +5352,7 @@
     "verdict": "needs-eyes",
     "script": "plan-terms.js"
    },
-   "ms": 3748,
+   "ms": 3890,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -5387,7 +5387,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 3678,
+   "ms": 3964,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -5407,7 +5407,7 @@
     "verdict": "needs-eyes",
     "script": "plan-terms.js"
    },
-   "ms": 5665,
+   "ms": 5489,
    "verdict": "needs-eyes",
    "missing": [],
    "findings": [
@@ -5442,7 +5442,7 @@
    "expected": {
     "verdict": "straight"
    },
-   "ms": 5635,
+   "ms": 5592,
    "verdict": "straight",
    "missing": [],
    "findings": [],
@@ -5452,6 +5452,8 @@
    "steps": 19
   }
  ],
+ "heldOut": "docs/held-out.json",
+ "heldOutNow": [],
  "days": [
   {
    "id": "false-urgency/planted/timer-restarts-on-reload",
@@ -5653,34 +5655,34 @@
  },
  "pack": {
   "observations": 60,
-  "bytes": 110493,
+  "bytes": 111141,
   "runs": 25,
   "analysis": {
    "floor": {
-    "median": 0.94,
-    "min": 0.9,
-    "max": 1.65
+    "median": 1.88,
+    "min": 0.92,
+    "max": 6.72
    },
    "work": {
-    "median": 17.2,
-    "min": 14.24,
-    "max": 30.61
+    "median": 23.55,
+    "min": 9.39,
+    "max": 41.23
    },
-   "ratio": 18.3
+   "ratio": 12.53
   },
   "check": {
    "floor": {
-    "median": 1.38,
-    "min": 1.34,
-    "max": 2.47
+    "median": 3.22,
+    "min": 1.64,
+    "max": 10.69
    },
    "work": {
-    "median": 28.4,
-    "min": 25.71,
-    "max": 40.25
+    "median": 43.72,
+    "min": 17.68,
+    "max": 69.52
    },
-   "ratio": 20.58
+   "ratio": 13.58
   }
  },
- "seconds": 572
+ "seconds": 695
 }

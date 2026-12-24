@@ -1,5 +1,6 @@
 // Measures the tool against the practice shop and writes docs/RESULTS.md and docs/results.json.
 // A word after the command plays only the cases whose id holds it, and prints instead of writing.
+// With --page it writes docs/RESULTS.md again from the stored measurements and plays nothing.
 // With --held-out it measures the held-out cases, which can be done once, and writes docs/held-out.json.
 import { readFile, writeFile } from 'node:fs/promises';
 import { availableParallelism } from 'node:os';
@@ -32,6 +33,10 @@ if (only === '--held-out') {
   const measured = await measureHeldOut({ kit, atOnce });
   await writeFile(HELD_OUT, `${JSON.stringify(measured, null, 1)}\n`, { flag: 'wx' });
   console.log(`held-out: ${measured.cases.length} cases, see ${HELD_OUT}`);
+} else if (only === '--page') {
+  const stored = JSON.parse(await readFile('docs/results.json', 'utf8'));
+  await writeFile('docs/RESULTS.md', writeUp({ ...stored, heldOut }));
+  console.log('results: the page is written again from the stored measurements');
 } else {
   const results = await runAll({ kit, only, atOnce }, heldOut);
   const page = writeUp(results);

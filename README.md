@@ -49,6 +49,17 @@ npx straight-audit verify report.html
 ## How well it works
 
 <!-- results -->
+On shops it had never met, it gave the right answer in **36 of 66** cases, and called 10 of 33 planted patterns Straight. Read a Straight from it as "nothing seen", not as "nothing there".
+
+| | Practice shop, which the rules were tuned on | Held-out set, measured once |
+|---|---|---|
+| Exact verdict | 184 of 184 (131 of 184 on the first run) | 36 of 66 |
+| Planted patterns caught | 92 of 92 | 14 of 33 |
+| Planted patterns called Straight | 0 of 92 (21 on the first run) | 10 of 33 |
+| Honest shops wrongly flagged | 0 of 92 | 5 of 33 |
+| Amounts right to the paisa | 23 of 23 | 3 of 7 |
+
+The held-out cases were written by an author who had not seen the detectors. No rule has changed since they were measured.
 <!-- /results -->
 
 The same project wrote the practice shop and the detectors, so real shops will be harder. [docs/RESULTS.md](docs/RESULTS.md) has every case, including each planted one that was missed.

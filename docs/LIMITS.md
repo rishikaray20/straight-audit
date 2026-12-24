@@ -6,7 +6,7 @@ What the tool cannot do, does not do, or does by its own rule of thumb.
 
 - **What happens after payment.** It stops before the pay button, so a charge that differs from the checkout is not caught.
 - **The server's clock.** The runner moves the browser's clock only. A price set by the server may change when a timer really ends.
-- **Inside a frame it was not allowed to read, or a part of a page that the browser keeps closed.** When these fill a tenth of the window or more, wherever on the page they stand, the step is a loose end. They are painted out of pictures. A closed part that also shows ordinary text beside it may go unnoticed.
+- **Inside a frame it was not allowed to read, or a part of a page that the browser keeps closed.** When these fill a tenth of the window or more, wherever on the page they stand, the step is a loose end. They are painted out of pictures. A closed part that also shows ordinary text beside it may go unnoticed. The extension can read closed parts. The runner cannot, and does not cover such a part in its pictures.
 - **Other shoppers.** One journey is one journey. A different phone, city, basket or day may see something else.
 
 - **Words in languages other than English, Hindi and Hinglish.** On the page where one pays, the runner refuses any button whose words it cannot read, so a journey through such a shop stops there.

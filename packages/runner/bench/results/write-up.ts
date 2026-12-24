@@ -167,8 +167,12 @@ const heldOutPart = ({ heldOut, heldOutNow }: Results): string[] => {
     '### What was reported in honest held-out shops',
     extraTable(foundInHonest(cases)),
     '### The same cases with the rules of today',
-    `The exact verdict comes out in ${exact(heldOutNow)}. This number is no longer held out: rules may have changed after the misses above were read.`,
-    caseTable(mismatches(heldOutNow)),
+    ...(heldOutNow.length === 0
+      ? ['Not played again. No rule has changed since the one measurement.']
+      : [
+          `The exact verdict comes out in ${exact(heldOutNow)}. This number is no longer held out: rules may have changed after the misses above were read.`,
+          caseTable(mismatches(heldOutNow)),
+        ]),
   ];
 };
 
