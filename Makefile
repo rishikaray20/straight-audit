@@ -4,7 +4,7 @@ BIN := node_modules/.bin
 JOBS ?= 2
 PACKAGES := core capture ui extension runner lab site
 .DEFAULT_GOAL := help
-.PHONY: help setup check-fast check full types lint unit deps text identity coverage duplication e2e bundle build results bench layout audit $(addprefix types-,$(PACKAGES))
+.PHONY: help setup check-fast check-code check full types lint unit deps text identity coverage duplication e2e bundle build results bench overhead layout audit $(addprefix types-,$(PACKAGES))
 
 help: ## Show the targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "%-14s %s\n", $$1, $$2}'
@@ -17,16 +17,19 @@ setup: ## Install packages, hooks and the test browser
 check-fast: ## Types, lint, unit tests, dependency direction, text and identity
 	@$(MAKE) --no-print-directory -j$(JOBS) --output-sync=target types lint deps text identity unit
 
-check: ## check-fast plus coverage, duplication, bundle and end-to-end tests
+check: check-code ## check-fast plus coverage, duplication, bundle and end-to-end tests
+	@$(MAKE) --no-print-directory e2e
+
+check-code: ## Everything in check but the end-to-end tests
 	@$(MAKE) --no-print-directory -j$(JOBS) --output-sync=target types lint deps text identity duplication
 	@$(MAKE) --no-print-directory build
 	@$(MAKE) --no-print-directory -j$(JOBS) --output-sync=target coverage bundle
-	@$(MAKE) --no-print-directory e2e
 
 full: check ## check plus layout seeds, results, benchmark and site audit
 	@$(MAKE) --no-print-directory layout
 	@$(MAKE) --no-print-directory results
 	@$(MAKE) --no-print-directory bench
+	@$(MAKE) --no-print-directory overhead
 	@$(MAKE) --no-print-directory audit
 
 types: $(addprefix types-,$(PACKAGES)) ; @$(BIN)/tsc -p tsconfig.json
@@ -41,8 +44,9 @@ coverage: ; @$(BIN)/vitest run --coverage
 duplication: ; @$(BIN)/jscpd
 build: ; @node scripts/build.mjs
 bundle: ; @node scripts/check-bundle.mjs
-e2e: ; @$(BIN)/playwright test
+e2e: ; @$(BIN)/playwright test $(PART)
 layout: ; @node scripts/layout.mjs
 results: ; @node scripts/results.mjs
 bench: ; @node scripts/bench.mjs
+overhead: ; @$(BIN)/playwright test --config playwright.bench.config.ts
 audit: ; @node packages/site/bench/lighthouse.mjs

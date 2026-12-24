@@ -22,7 +22,7 @@ Updated at each gate, so that work can go on from here after a stop. Measured va
 | Nothing on the home page moves by itself | Layout shift of 0.00135 at most | `packages/site/bench/lighthouse.mjs`. 0.1 is what browsers call good |
 | Every journey of the practice shops walked in about a minute | 97 seconds | `packages/lab/test/walk.test.ts`, 184 cases |
 | The held-out set comes out as the practice shop does | 36 of 66 exact, against 184 of 184. 10 of 33 planted patterns were called Straight | `docs/held-out.json`, measured once. Weakest: subscription traps, bait and switch and nagging, 0 of 3 each |
-| Recording adds no task over 50 ms to the page | 40.7 to 59.7 ms in five runs | `packages/extension/e2e/overhead.spec.ts`, before the last privacy fixes, which add work that has not been measured |
+| Recording adds no task over 50 ms to the page | 59.8 ms of processor time with the last privacy fixes, 40.7 to 59.7 ms in five runs before them | `make overhead`, on a machine that was doing other work |
 
 ## Changes to the answers of the lab
 

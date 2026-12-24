@@ -62,7 +62,10 @@ const shop = async (page: Page, style: LabCase['style'], meanwhile: Meanwhile): 
   for (const screen of screensOf({ ...journey, steps: journey.steps.slice(1) })) {
     for (const step of screen) await doStep(page, lab.url, step);
     const last = screen.at(-1);
-    await meanwhile(page, last?.do === 'click' ? last.target.css : '');
+    const leads = last?.do === 'click' ? last.target.css : '';
+    // A shop drawn by one script loads nothing between its pages, so the button that led on has to be gone.
+    if (style === 'spa' && leads) await expect(page.locator(leads)).toHaveCount(0);
+    await meanwhile(page, leads);
     await expect(checkoutIn(page).locator('#summary .bill, h1').first()).toBeVisible();
     screens.push(await readScreen(page));
   }

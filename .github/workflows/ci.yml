@@ -12,6 +12,11 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        # Together these are `make check`.
+        what: [check-code, build e2e PART=--shard=1/2, build e2e PART=--shard=2/2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -23,7 +28,7 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
-      - run: make check
+      - run: make ${{ matrix.what }}
   # The Action as a merchant would use it, on a shop with one planted fee: it fails when the fee is new, and does
   # not fail when the last pack already had it.
   action:

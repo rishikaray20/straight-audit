@@ -2,10 +2,10 @@
 // extension's own time and not the difference between two noisy runs.
 import { expect, test } from '@playwright/test';
 import { CASES, startLab } from '@straight-audit/lab';
-import { startOn, stepsAreIn } from './rig/audit.ts';
-import { openRecorder } from './rig/recorder.ts';
-import { doStep, screensOf } from './rig/shopper.ts';
-import { busyWith, type Time } from './rig/tasks.ts';
+import { startOn, stepsAreIn } from '../e2e/rig/audit.ts';
+import { openRecorder } from '../e2e/rig/recorder.ts';
+import { doStep, screensOf } from '../e2e/rig/shopper.ts';
+import { busyWith, type Time } from '../e2e/rig/tasks.ts';
 
 const LONG_TASK_MS = 50;
 
