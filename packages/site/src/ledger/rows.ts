@@ -40,6 +40,7 @@ export const countOf = (rows: readonly LedgerRow[], filter: Filter) =>
 
 export const sayCount = (rows: readonly LedgerRow[]) => {
   const loose = countOf(rows, 'loose-end');
+  if (rows.length === loose) return say('book.count.none', { loose: sayNumber(loose) });
   const tested = sayNumber(rows.length - loose);
   return loose === 1 ? say('book.count.one', { tested }) : say('book.count', { tested, loose: sayNumber(loose) });
 };

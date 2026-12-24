@@ -4,6 +4,7 @@ import { Mark } from '../parts/mark.tsx';
 import { FindingView } from './finding-view.tsx';
 import { patternName } from './journey-thread.ts';
 import { type OnAnswer, Question } from './question.tsx';
+import { UNSEEN } from './unseen.ts';
 import './verdict-group.css';
 
 export interface GroupContext {
@@ -93,6 +94,7 @@ export const VerdictGroup = ({ verdict, context }: VerdictGroupProps) => {
           </span>
         </h2>
         <p>{say(`verdict.${verdict}.means`)}</p>
+        {verdict === 'straight' && <p>{say('verdict.straight.unseen', UNSEEN)}</p>}
       </header>
       {withFindings ? (
         sections.map((section) => <Entry key={section.pattern} section={section} context={context} />)

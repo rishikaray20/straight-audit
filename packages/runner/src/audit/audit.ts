@@ -87,7 +87,11 @@ const readTimers = async (run: Run, { config, history }: Job, recorded: Recorded
     const pass = (since: readonly Draft[]) => run.clock.pass(stillToPass(since, run.clock.now()), null);
     drafts.push(...(await tryPage(page, follow, pass)));
   }
-  const earlier = earlierReadings(history, { site: script.site, purpose: script.purpose, today: drafts });
+  const earlier = earlierReadings(history, {
+    site: config.name ?? script.site,
+    purpose: script.purpose,
+    today: drafts,
+  });
   return numbered([...drafts, ...earlier]);
 };
 
@@ -118,7 +122,13 @@ export const runAudit = async (run: Run, job: Job): Promise<Audit> => {
   for (const one of recorded) {
     const { script, startedAt, finishedAt, kept } = one;
     const readings = await readTimers(run, job, one, nextName);
-    const cover = { id: idOf(one), purpose: script.purpose, site: script.site, startedAt, finishedAt };
+    const cover = {
+      id: idOf(one),
+      purpose: script.purpose,
+      site: job.config.name ?? script.site,
+      startedAt,
+      finishedAt,
+    };
     journeys[script.purpose] = bind(cover, kept, readings);
   }
   return {

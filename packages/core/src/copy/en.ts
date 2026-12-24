@@ -50,6 +50,8 @@ export const en = {
   'verdict.found.means': 'Seen, measured, and there to check in the evidence.',
   'verdict.needs-eyes.means': 'Something was seen. A person has to judge it.',
   'verdict.straight.means': 'Nothing found for this on this journey.',
+  'verdict.straight.unseen':
+    'Straight is not a clean bill. In our test on unseen shops, {missed} of {planted} planted tricks were called Straight. Look for yourself too.',
   'verdict.loose-end.means': 'Not tested. This says what would test it.',
   'verdict.answered': 'Answered by you, not tested',
 
@@ -275,6 +277,7 @@ export const en = {
 
   // The book
   'book.count': '{tested} tested. {loose} loose ends.',
+  'book.count.none': 'Nothing tested yet. {loose} loose ends.',
   'book.count.one': '{tested} tested. One loose end.',
   'book.hint': 'Record one cancellation and two of the four loose ends are tied.',
   'book.more': 'And {count} more.',
@@ -500,7 +503,8 @@ export const en = {
   'viewer.unreadable.line': 'The data inside this file is damaged or was not written by Straight Audit.',
 
   // Site
-  'site.demo.line': 'This little shop has tricks in it. The thread shows you where they are.',
+  'site.demo.line':
+    'Straight Audit follows your checkout the way a customer would, and names the script behind every added rupee. For online shops in India. Try it on this little shop.',
   'site.demo.frame': 'Kapas Lane, a made-up shop to practise on',
   'site.demo.auto': 'Shop it for me',
   'site.demo.again': 'Shop again',

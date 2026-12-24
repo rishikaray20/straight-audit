@@ -13,7 +13,7 @@ const GUEST = {
 };
 
 /** Gives the path of the config. It is written last, so whoever waits for it can start. */
-export const writePracticeFiles = async (folder, { url, frameUrl }, journeys) => {
+export const writePracticeFiles = async (folder, { url, frameUrl }, journeys, name) => {
   await mkdir(folder, { recursive: true });
   for (const { purpose, steps } of journeys)
     await writeFile(join(folder, `${purpose}.json`), JSON.stringify({ schema: 1, site: url, purpose, steps }, null, 2));
@@ -21,6 +21,7 @@ export const writePracticeFiles = async (folder, { url, frameUrl }, journeys) =>
     schema: 1,
     hosts: [url, frameUrl].map((address) => new URL(address).host),
     journeys: journeys.map(({ purpose }) => `${purpose}.json`),
+    ...(name && { name }),
     pauseMs: 0,
     guest: GUEST,
   };

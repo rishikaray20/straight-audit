@@ -82,6 +82,8 @@ Targets that were missed are in [docs/STATUS.md](docs/STATUS.md), with what was 
 |---|---|---|
 | [Dark Radar](https://github.com/dakidarts/dark-radar) | An open source Firefox add-on for shoppers. It marks countdowns, pressing words, ticked boxes and hidden costs on any site | Works on any page without setting up. Its description does not mention following one checkout or adding up a bill |
 | Jagriti app and dashboard, Department of Consumer Affairs | Shoppers report a page to the authority | For complaints about a shop, not for a shop's own check |
+| [DarkScan](https://github.com/vinnnnay/darkscan) | A crawler and a Chrome extension that walk Indian checkouts up to payment. Rules find seven patterns, and a language model on the same computer reads the wording for others | Uses a model for wording, which this does not. Its page does not mention naming the script that added a charge |
+| [autoauditAI](https://github.com/deepanshu-iitm/autoauditAI) | A web app. A hosted browser agent shops as a guest up to payment, and fixed rules report the rupees added, with screenshots, and which of the 13 patterns were not checked | Starts from one product address, with no recording. The agent runs on an outside service with a key, which this does not need. Its page does not mention naming the script |
 | [Dark Patterns at Scale](https://webtransparency.cs.princeton.edu/dark-patterns/), Princeton, 2019 | A study of about 11,000 shopping sites, with its crawler and data | Measures many shops once. This follows one shop closely and repeats it |
 
 Audits by people see things that no tool does. This gives them something to start from.

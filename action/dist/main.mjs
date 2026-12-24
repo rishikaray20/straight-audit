@@ -81,6 +81,7 @@ var en = {
   "verdict.found.means": "Seen, measured, and there to check in the evidence.",
   "verdict.needs-eyes.means": "Something was seen. A person has to judge it.",
   "verdict.straight.means": "Nothing found for this on this journey.",
+  "verdict.straight.unseen": "Straight is not a clean bill. In our test on unseen shops, {missed} of {planted} planted tricks were called Straight. Look for yourself too.",
   "verdict.loose-end.means": "Not tested. This says what would test it.",
   "verdict.answered": "Answered by you, not tested",
   // Steps of a journey
@@ -283,6 +284,7 @@ var en = {
   "apart.off": "Without it",
   // The book
   "book.count": "{tested} tested. {loose} loose ends.",
+  "book.count.none": "Nothing tested yet. {loose} loose ends.",
   "book.count.one": "{tested} tested. One loose end.",
   "book.hint": "Record one cancellation and two of the four loose ends are tied.",
   "book.more": "And {count} more.",
@@ -488,7 +490,7 @@ var en = {
   "viewer.unreadable.title": "This book cannot be opened.",
   "viewer.unreadable.line": "The data inside this file is damaged or was not written by Straight Audit.",
   // Site
-  "site.demo.line": "This little shop has tricks in it. The thread shows you where they are.",
+  "site.demo.line": "Straight Audit follows your checkout the way a customer would, and names the script behind every added rupee. For online shops in India. Try it on this little shop.",
   "site.demo.frame": "Kapas Lane, a made-up shop to practise on",
   "site.demo.auto": "Shop it for me",
   "site.demo.again": "Shop again",
@@ -1287,6 +1289,8 @@ var auditConfig = object({
   /** Hosts the runner may open. Anything else is refused, whatever the journey says. */
   hosts: list(text(200), 10),
   journeys: list(text(300), 3),
+  /** What the report calls the shop. Without it, the report shows the address. */
+  name: optional(text(80)),
   pauseMs: optional(integer()),
   guest: object({
     name: text(80),
@@ -5958,7 +5962,11 @@ var readTimers2 = async (run2, { config, history }, recorded, nextName) => {
     const pass = (since) => run2.clock.pass(stillToPass(since, run2.clock.now()), null);
     drafts.push(...await tryPage(page, follow4, pass));
   }
-  const earlier = earlierReadings(history, { site: script.site, purpose: script.purpose, today: drafts });
+  const earlier = earlierReadings(history, {
+    site: config.name ?? script.site,
+    purpose: script.purpose,
+    today: drafts
+  });
   return numbered([...drafts, ...earlier]);
 };
 var recordAll = async (run2, { config, scripts }) => {
@@ -5986,7 +5994,13 @@ var runAudit = async (run2, job) => {
   for (const one of recorded) {
     const { script, startedAt, finishedAt, kept } = one;
     const readings = await readTimers2(run2, job, one, nextName);
-    const cover = { id: idOf(one), purpose: script.purpose, site: script.site, startedAt, finishedAt };
+    const cover = {
+      id: idOf(one),
+      purpose: script.purpose,
+      site: job.config.name ?? script.site,
+      startedAt,
+      finishedAt
+    };
     journeys[script.purpose] = bind(cover, kept, readings);
   }
   return {
@@ -6074,7 +6088,7 @@ var outcomeOf = ({ audit: audit2, plan, pack, before }) => {
   const earlier = readings.filter(({ condition }) => condition === "another-day").length;
   return {
     exit: exitOf(changes ? changes.some(({ breaks }) => breaks) : found.length > 0, audit2.halts),
-    site: plan.scripts[0]?.site ?? "",
+    site: plan.config.name ?? plan.scripts[0]?.site ?? "",
     seal: pack.seal,
     journeys: plan.scripts.map(({ purpose, steps, byHand = [] }) => ({
       ...{ purpose, steps: steps.length, byHand },

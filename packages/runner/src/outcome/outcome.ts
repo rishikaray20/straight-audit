@@ -99,7 +99,7 @@ export const outcomeOf = ({ audit, plan, pack, before }: Facts): Outcome => {
   const earlier = readings.filter(({ condition }) => condition === 'another-day').length;
   return {
     exit: exitOf(changes ? changes.some(({ breaks }) => breaks) : found.length > 0, audit.halts),
-    site: plan.scripts[0]?.site ?? '',
+    site: plan.config.name ?? plan.scripts[0]?.site ?? '',
     seal: pack.seal,
     journeys: plan.scripts.map(({ purpose, steps, byHand = [] }) => ({
       ...{ purpose, steps: steps.length, byHand },

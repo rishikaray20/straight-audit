@@ -110,6 +110,8 @@ html:has(> body > .kapas) body {
   min-height: 0;
   width: 100%;
   object-fit: cover;
+  /* Where there is no room for all of it, the collar stays and the hem goes. */
+  object-position: 50% 20%;
   background: #cfe5d6;
 }
 .kapas-offer {

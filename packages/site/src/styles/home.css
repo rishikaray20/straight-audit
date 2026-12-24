@@ -116,8 +116,9 @@
     padding: 14px var(--edge) 0;
   }
   .lede p {
-    margin-top: 10px;
-    font-size: 19px;
+    margin-top: 8px;
+    max-width: none;
+    font-size: 16px;
   }
   .steps .tabs {
     display: flex;
@@ -129,7 +130,7 @@
     font-size: 17px;
   }
   .phone {
-    height: min(476px, calc(100svh - 130px));
+    height: min(441px, calc(100svh - 165px));
     min-height: 420px;
   }
   /* As tall as the thread will be, so that nothing below it moves when it is drawn. */
@@ -246,6 +247,11 @@
   /* Leaves room for the price at the other end of the line. */
   .lede h1 {
     font-size: min(58px, (100vw - 700px) * 0.11);
+  }
+  .lede p {
+    max-width: min(650px, calc(100vw - 2 * var(--edge) - 366px - 220px));
+    font-size: 17px;
+    text-wrap: pretty;
   }
   .phone {
     position: absolute;

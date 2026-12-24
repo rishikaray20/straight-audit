@@ -41,8 +41,9 @@ An answer that is changed after a run could hide a miss, so every change is list
 ## Open issues
 
 - **Three browser tests for the privacy fixes are not written to the end.** The fixes have unit tests.
-- **The first page does not say in a sentence what the product is and for whom.** Someone who saw only that page could say what was added, how much and by which script, but not who the tool is for or what "Pull it straight" does.
-- **Smaller faults of the interface.** The sample report is titled with the address of the practice shop. On a phone the thread of a report leaves out the names of the first and last step. The plus sign before an added amount is thin. A cord has a grey shadow where it lies on paper.
+- **The button "Pull it straight" does not say what it does.** Someone who saw only the first page could not tell.
+- **Smaller faults of the interface.** On a phone the thread of a report leaves out the names of the first and last step. A cord has a grey shadow where it lies on paper.
+- **The work after v0.1.0 has the same version number.** `verify` compares the page of a report with its own, so v0.1.0 calls a report from later work changed, and the other way round. The next release needs a new number.
 
 ## Not built
 

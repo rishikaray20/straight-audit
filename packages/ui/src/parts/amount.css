@@ -18,6 +18,11 @@
   display: inline-block;
   text-align: center;
 }
+/* The plus of the amount face is a hairline. This one is as heavy as the digits beside it. */
+.amount-drawn > .amount-plus {
+  font-family: "Anek", sans-serif;
+  font-weight: 800;
+}
 /* The slot is as wide as a 6 or a 9 in the amount face, so digits keep their places while they turn. */
 .amount-drawn > .amount-digit {
   display: inline-grid;

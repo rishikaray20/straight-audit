@@ -31,6 +31,8 @@ export const auditConfig = object({
   /** Hosts the runner may open. Anything else is refused, whatever the journey says. */
   hosts: list(text(200), 10),
   journeys: list(text(300), 3),
+  /** What the report calls the shop. Without it, the report shows the address. */
+  name: optional(text(80)),
   pauseMs: optional(integer()),
   guest: object({
     name: text(80),
