@@ -89,6 +89,18 @@ const parsePack = (text: string): { readonly pack: PackData; readonly again: str
   }
 };
 
+/**
+ * A changed record can point to something that is gone. A number is then worked out from nothing, and there is
+ * no way to write it. Findings that cannot be made again are not the ones in the file.
+ */
+const isFoundAgain = (dossier: Dossier, assessment: Assessment | null): boolean => {
+  try {
+    return canonical(assess(dossier)) === canonical(assessment);
+  } catch {
+    return false;
+  }
+};
+
 /** Recomputes the chain and runs the detectors again. Both have to agree with what the file says. */
 export const verifyPack = async (text: string, sha256: Sha256): Promise<VerifyResult> => {
   const parsed = parsePack(text);
@@ -100,7 +112,7 @@ export const verifyPack = async (text: string, sha256: Sha256): Promise<VerifyRe
     ...(await chainProblems(pack, sha256)),
     ...orderProblems(pack, dossier, assessment),
     ...(await pictureProblems(pack, dossier, sha256)),
-    ...(canonical(assess(dossier)) === canonical(assessment) ? [] : [problem('findings-differ', 'assessment')]),
+    ...(isFoundAgain(dossier, assessment) ? [] : [problem('findings-differ', 'assessment')]),
   ];
   return { ok: problems.length === 0, seal: pack.seal, problems };
 };

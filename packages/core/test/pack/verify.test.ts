@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { canonical, type PackData, type Payload, refIn } from '../../src/index.ts';
 import { linkHash } from '../../src/pack/chain.ts';
-import { makeJourney, makeObservation, rupees } from '../fixtures/index.ts';
+import { demoJourney, makeJourney, makeObservation, rupees } from '../fixtures/index.ts';
 import { sha256 } from '../fixtures/sha256.ts';
 import { build, check, forged, kindsIn, shots } from './helpers.ts';
 
@@ -49,6 +49,18 @@ describe('one changed record is one problem, at the record that was changed', ()
     expect(relinked.problems.filter(({ kind }) => kind === 'chain-broken')).toEqual([
       { kind: 'chain-broken', at: 'record 10' },
     ]);
+  });
+  test('the name of a whole observation, so that a finding points to nothing', async () => {
+    const found = await build({ dossier: { purchase: demoJourney(), answers: [] }, shots: [] });
+    const renamed = found.records.flatMap(({ payload }, index) => {
+      if (payload.kind !== 'observation') return [];
+      const other = { ...payload, observation: { ...payload.observation, id: 'o9' } };
+      const records = found.records.map((record, at) => (at === index ? { ...record, payload: other } : record));
+      return [{ ...found, records }];
+    });
+    expect(renamed.length).toBeGreaterThan(1);
+    const results = await Promise.all(renamed.map(kindsIn));
+    for (const kinds of results) expect(kinds).toEqual(expect.arrayContaining(['payload-changed', 'findings-differ']));
   });
   test('its number, its hash or the one before', async () => {
     expect((await check(at(3, () => ({ seq: 30 })))).problems).toEqual([

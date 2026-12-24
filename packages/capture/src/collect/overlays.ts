@@ -1,7 +1,7 @@
 // Finds what lies on top of the page. Some of it is a request the shopper has to answer. Some of it is
 // the bag or a step of the checkout in a drawer, which is part of the shop and not a request.
 import type { Rect } from '@straight-audit/core';
-import { elementAt, encloses, isElement, matches, parentOf } from '../page/dom.ts';
+import { attributeOf, closest, elementAt, encloses, isElement, matches, parentOf } from '../page/dom.ts';
 import type { Scene } from '../page/walk.ts';
 import { isSpotSeen, type Reading } from './reading.ts';
 
@@ -68,8 +68,19 @@ const boxInside = ({ look }: Reading, element: Element, scene: Scene): Element =
   return box;
 };
 
+/** The button that closes it often comes first and says nothing about what it is. */
 const headOf = ({ lines }: Reading, element: Element): string =>
-  lines.find(({ runs, text }) => runs[0] && /\p{L}/u.test(text) && encloses(element, runs[0].node))?.text ?? '';
+  lines.find(
+    ({ runs: [first], text }) =>
+      first &&
+      /\p{L}/u.test(text) &&
+      encloses(element, first.node) &&
+      !closest(first.parent, 'button, [role="button"]'),
+  )?.text ?? '';
+
+/** Named as the bag or the checkout, by its title or by the name it gives to a screen reader. */
+const isStep = (head: string, ...elements: readonly Element[]): boolean =>
+  [head, ...elements.map((element) => attributeOf(element, 'aria-label') ?? '')].some((name) => STEP.test(name));
 
 const isModal = (element: Element): boolean =>
   matches(element, ':modal, [aria-modal="true"]') || element.querySelector('[aria-modal="true"]') !== null;
@@ -88,7 +99,14 @@ export const readOverlays = (reading: Reading): Overlay[] => {
     const box = boxInside(reading, element, scene);
     const head = headOf(reading, box);
     const rect = look.rectOf(box, scene);
-    return { element: box, scene, rect, blocking: isBlocking(element, scene), head, isStep: STEP.test(head) };
+    return {
+      element: box,
+      scene,
+      rect,
+      blocking: isBlocking(element, scene),
+      head,
+      isStep: isStep(head, element, box),
+    };
   };
   return [
     ...said.map(({ element, scene }) => toOverlay(element, scene)),

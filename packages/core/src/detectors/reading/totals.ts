@@ -15,9 +15,12 @@ export interface Unexplained {
   readonly sure: boolean;
 }
 
+/** The last total that later ones are compared with. */
 interface Settled {
   readonly amount: number;
   readonly ref: string;
+  /** False when nobody could say what that total was made of. A rise from it is real, its reason may be unread. */
+  readonly sure: boolean;
 }
 
 const PRICED = new Set(['cart', 'payment']);
@@ -40,11 +43,12 @@ const wasPicked = (evidence: Evidence, step: StepLedger, amount: number) =>
 
 const sinceSettled = (evidence: Evidence, step: StepLedger, now: LedgerRow, settled: Settled): Unexplained | null => {
   const firstRows = new Set(evidence.ledger?.components.map(({ firstRow }) => firstRow));
-  const fresh = (step.readings[0]?.rows ?? []).filter((row) => isPart(row) && firstRows.has(row.row));
+  const isHere = ({ row }: LedgerRow) => observationAt(evidence, row)?.id === step.observation;
+  const fresh = (step.readings[0]?.rows ?? []).filter((row) => isPart(row) && firstRows.has(row.row) && isHere(row));
   const rest = now.amount - settled.amount - fresh.reduce((sum, { sign, amount }) => sum + sign * amount, 0);
   if (rest <= THRESHOLDS.roundOffPaise || wasPicked(evidence, step, rest)) return null;
   const from = [now.row, settled.ref, ...fresh.map(({ row }) => row)];
-  return { kind: 'rise', from, total: now.row, at: step.observation, sure: true };
+  return { kind: 'rise', from, total: now.row, at: step.observation, sure: settled.sure };
 };
 
 /** With no bill to compare with, only the first price is left, and the number of pieces is not known. */
@@ -68,24 +72,48 @@ const explain = (evidence: Evidence, step: StepLedger, settled: Settled | null):
   const [reading] = step.readings;
   if (!reading || step.state !== 'remainder' || !PRICED.has(step.stage) || !matters(reading.remainder)) return null;
   const now = totalRow(reading);
-  if (now && settled) return sinceSettled(evidence, step, now, settled);
-  if (now && !hasBill(evidence, reading)) return sinceOffer(evidence, step, now);
+  const isBare = !hasBill(evidence, reading);
+  if (now && settled && (settled.sure || isBare)) return sinceSettled(evidence, step, now, settled);
+  if (now && isBare) return sinceOffer(evidence, step, now);
   return inBill(step, reading);
 };
 
-export const unexplained = (evidence: Evidence): Unexplained[] => {
+const isPriceOfGoods = (evidence: Evidence, total: number) => {
+  const [first] = offersOf(evidence);
+  return first !== undefined && isMultiple(first.offer.price, total);
+};
+
+interface Followed {
+  readonly found: readonly Unexplained[];
+  /** Steps whose total nobody could explain, with nothing to compare it with. Silence there means nothing. */
+  readonly lost: readonly string[];
+}
+
+const addsUp = ({ state, readings: [reading] }: StepLedger) => state !== 'remainder' && !!reading?.rows.some(isPart);
+
+/** Somebody can say what this total is made of, or at least that it is the price of the goods. */
+const isUnderstood = (evidence: Evidence, step: StepLedger, total: LedgerRow) =>
+  addsUp(step) || step.readings.some((reading) => hasBill(evidence, reading)) || isPriceOfGoods(evidence, total.amount);
+
+const follow = (evidence: Evidence): Followed => {
   const found: Unexplained[] = [];
+  const lost: string[] = [];
   let settled: Settled | null = null;
   for (const step of evidence.ledger?.steps ?? []) {
     const problem = explain(evidence, step, settled);
     if (problem) found.push(problem);
     const now = step.readings[0] && totalRow(step.readings[0]);
-    const addsUp = step.state !== 'remainder' && step.readings[0]?.rows.some(isPart);
+    if (!now) continue;
+    const sure = isUnderstood(evidence, step, now);
+    if (!problem && !sure && !settled?.sure && PRICED.has(step.stage)) lost.push(step.observation);
     // Once told, the same gap is not told again at the next step.
-    if (now && (addsUp || problem)) settled = { amount: now.amount, ref: now.row };
+    if (problem || addsUp(step) || (!settled && !sure)) settled = { amount: now.amount, ref: now.row, sure };
   }
-  return found;
+  return { found, lost };
 };
+
+export const unexplained = (evidence: Evidence): readonly Unexplained[] => follow(evidence).found;
+export const isEveryTotalFollowed = (evidence: Evidence): boolean => follow(evidence).lost.length === 0;
 
 export const firstTwoReadings = (evidence: Evidence): StepLedger | undefined =>
   evidence.ledger?.steps.find(({ state, stage }) => state === 'two-readings' && PRICED.has(stage));

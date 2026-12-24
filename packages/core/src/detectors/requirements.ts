@@ -12,6 +12,7 @@ import {
 import { contrastsOf, pairsIn } from './reading/answers.ts';
 import { groupTimers, wasTested } from './reading/deadlines.ts';
 import { journeysOf, placesOf } from './reading/places.ts';
+import { isEveryTotalFollowed } from './reading/totals.ts';
 import { THRESHOLDS } from './thresholds.ts';
 
 type Test = (evidence: Evidence) => boolean;
@@ -60,7 +61,8 @@ const isFollowed = ({ items, rows }: Observation) =>
 
 const totalsRead: Test = (evidence) =>
   (evidence.purchase?.observations ?? []).every((seen) => looked('rows')(seen) && isFollowed(seen)) &&
-  (evidence.ledger?.steps.every((step) => !isPriced(step) || step.state !== 'no-total') ?? false);
+  (evidence.ledger?.steps.every((step) => !isPriced(step) || step.state !== 'no-total') ?? false) &&
+  isEveryTotalFollowed(evidence);
 
 const withoutNumbers = (text: string) => text.replace(/\p{N}+/gu, '#');
 

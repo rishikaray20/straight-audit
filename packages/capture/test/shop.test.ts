@@ -189,6 +189,20 @@ test('the bag in a drawer is a step of the shop and not a request, and a menu is
   expect(menu.dialogs).toEqual([]);
 });
 
+test('a drawer that starts with its close button still has the bill in it', () => {
+  const page = read(
+    '<h1>Kurta</h1><p>₹1,299</p><aside aria-label=Bag style="position:fixed;right:0;top:0;bottom:0;width:360px;background:#fff"><button>Close</button><h2>Pay</h2><dl><dt>Subtotal</dt><dd>₹1,299</dd><dt>Round off</dt><dd>₹14.95</dd><dt>Amount payable</dt><dd>₹1,313.95</dd></dl></aside>',
+    { path: '/products/kurta' },
+  );
+  const inside = page.rows.filter(({ region }) => region === 'summary');
+  expect(inside.map(({ label, group }) => [label, group])).toEqual([
+    ['Subtotal', 'bill'],
+    ['Round off', 'bill'],
+    ['Amount payable', 'bill'],
+  ]);
+  expect(page.dialogs).toEqual([]);
+});
+
 test('a closed drawer off the screen is not on the page', () => {
   const page = read(
     '<h1>Kurta</h1><p>₹1,299</p><aside style="position:fixed;top:0;left:100%;width:300px;height:100%"><h2>Your bag</h2><p>Total ₹1,299</p></aside>',

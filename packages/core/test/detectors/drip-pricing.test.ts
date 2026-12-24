@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import type { LedgerRow } from '../../src/index.ts';
+import { unmet } from '../../src/detectors/requirements.ts';
+import { evidenceOf, type LedgerRow } from '../../src/index.ts';
 import { rupees, scriptOrigin } from '../fixtures/index.ts';
 import {
   action,
@@ -228,6 +229,30 @@ describe('money in a total that no row explains', () => {
     const { purchase } = { purchase: pages(1400) };
     const unpriced = { ...purchase, observations: purchase.observations.slice(1) };
     expect(look('drip-pricing', unpriced)).toEqual([]);
+  });
+  describe('after a total below the price, whose rows nobody could read', () => {
+    const only = (amount: number) => ({ rows: [total(amount)] });
+    const journey = (payment: Parameters<typeof purchaseWith>[0]) =>
+      purchaseWith({ cart: only(1234), address: only(1234), ...payment });
+    const missing = (payment: Parameters<typeof purchaseWith>[0]) =>
+      unmet(['totals-read'], evidenceOf({ purchase: journey(payment), answers: [] }));
+
+    test('a later rise is a question, not a silence', () => {
+      expect(told(look('drip-pricing', journey({ payment: only(1249) })))).toEqual([
+        'needs-eyes: The total went up by \u20b915. The page does not say what it is for.',
+      ]);
+    });
+    test('the bill counts as unread even when nothing rises', () => {
+      expect(look('drip-pricing', journey({ payment: only(1234) }))).toEqual([]);
+      expect(missing({ payment: only(1234) })).toEqual(['totals-read']);
+      expect(missing({ cart: only(2598), address: only(2598), payment: only(2598) })).toEqual([]);
+    });
+    test('a bill that can be read at last is judged by itself', () => {
+      const payment = { rows: [bagLine, total(1349)] };
+      expect(told(look('drip-pricing', journey({ payment })))).toEqual([
+        'found: \u20b950 does not add up. The page does not say what it is for.',
+      ]);
+    });
   });
   test.each([
     ['the same total without its rows', { rows: [total(1299)] }],
