@@ -51,7 +51,7 @@ const escaped = (json: string) =>
  * six letters somebody wrote on a page, not an escape of ours.
  */
 const ESCAPES = /\\(?:u(003c|003e|0026|2028|2029)|[\s\S])/g;
-const unescaped = (text: string) =>
+export const unescaped = (text: string): string =>
   text.replace(ESCAPES, (whole, code?: string) => (code ? String.fromCharCode(Number.parseInt(code, 16)) : whole));
 
 /** Our own program and styles go in untouched, or their hashes would not match. They must not end early. */

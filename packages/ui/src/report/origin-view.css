@@ -1,0 +1,15 @@
+.origin-says {
+  font-weight: 650;
+}
+.origin-chain {
+  padding-bottom: 6px;
+}
+.origin-chain li + li {
+  margin-top: 6px;
+}
+.origin-name {
+  font-weight: 650;
+}
+.origin-url {
+  font-size: var(--small);
+}

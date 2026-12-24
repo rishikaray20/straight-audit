@@ -1,0 +1,35 @@
+.amount {
+  position: relative;
+  display: inline-block;
+  font: 400 1em / 1 var(--amount);
+  white-space: nowrap;
+}
+.amount-text {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: transparent;
+}
+.amount-drawn {
+  pointer-events: none;
+  user-select: none;
+}
+.amount-drawn > span {
+  display: inline-block;
+  text-align: center;
+}
+.amount-digit {
+  width: 0.535em;
+  animation: amount-turn var(--short) var(--spring);
+}
+@keyframes amount-turn {
+  from {
+    transform: translateY(0.28em);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .amount-digit {
+    animation: none;
+  }
+}

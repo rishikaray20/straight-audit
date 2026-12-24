@@ -1,0 +1,11 @@
+.cord-end path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cord-end-outline {
+  stroke: var(--cord-outline);
+}
+.cord-end-hairs {
+  stroke: var(--thread);
+}

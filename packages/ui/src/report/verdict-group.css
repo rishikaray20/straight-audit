@@ -1,0 +1,113 @@
+.group {
+  margin-top: 64px;
+}
+.group-head {
+  margin-bottom: 26px;
+}
+.group-head p {
+  margin-top: 8px;
+  font-size: 19px;
+}
+/* The columns of a page. Text stands in from each crease, except at the page's own margin. */
+.entry {
+  display: grid;
+  grid-template-columns: 1fr 3fr;
+  margin-inline: calc(-1 * var(--side));
+}
+.entry-head {
+  padding: 14px 18px 24px var(--side);
+}
+.entry h3 {
+  font-size: 22px;
+  font-weight: 750;
+  line-height: 1.15;
+}
+.entry-findings {
+  min-width: 0;
+  padding: 0 var(--side) 0 var(--inset);
+}
+.lines {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  row-gap: 30px;
+  margin-inline: calc(-1 * var(--side));
+}
+.line {
+  padding: 0 16px 0 var(--inset);
+}
+.line:nth-child(4n + 1) {
+  padding-left: var(--side);
+}
+.line h3 {
+  margin-top: 12px;
+  font-size: 19px;
+  font-weight: 750;
+  line-height: 1.15;
+}
+.missing {
+  margin-top: 4px;
+}
+.missing li + li {
+  margin-top: 4px;
+}
+.entry .missing {
+  margin-top: 10px;
+}
+@container sheet (max-width: 1080px) {
+  .lines {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .line:nth-child(odd) {
+    padding-left: var(--side);
+  }
+  .line:nth-child(even) {
+    padding-left: var(--inset);
+  }
+  .entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .entry-head {
+    padding: 0 var(--side) 10px;
+  }
+  .entry-findings {
+    padding-left: var(--side);
+  }
+}
+@container sheet (max-width: 759px) {
+  .group {
+    margin-top: 48px;
+  }
+  .group-head p {
+    font-size: 17px;
+  }
+  .line {
+    padding-right: 8px;
+  }
+}
+@media print {
+  .group {
+    margin-top: 28px;
+  }
+  .group-head {
+    margin-bottom: 12px;
+    break-inside: avoid;
+    break-after: avoid;
+  }
+  .lines {
+    row-gap: 18px;
+  }
+  .line {
+    break-inside: avoid;
+  }
+  .entry-head {
+    padding-inline: 0;
+    break-inside: avoid;
+    break-after: avoid;
+  }
+  .entry-findings {
+    padding: 0;
+  }
+  .line:nth-child(odd) {
+    padding-left: 0;
+  }
+}

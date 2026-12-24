@@ -92,7 +92,7 @@ test('an empty document and one without a body are observations too', () => {
   expect(page.look().ran).toHaveLength(COLLECTORS.length);
 });
 
-test('any tree of any words is read without breaking the contract', () => {
+test('any tree of any words is read without breaking the contract', async () => {
   const page = openPage('<main></main>', { path: '/cart' });
   const main = page.doc.querySelector('main') as HTMLElement;
   const words = fc.oneof(
@@ -169,7 +169,7 @@ test('any tree of any words is read without breaking the contract', () => {
         return element;
       }),
   }));
-  fc.assert(
+  await fc.assert(
     fc.property(fc.array(tree, { maxLength: 6 }), (nodes) => {
       main.replaceChildren(...nodes.map((node) => node.cloneNode(true)));
       expect(page.look().ran).toHaveLength(COLLECTORS.length);

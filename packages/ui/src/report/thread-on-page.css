@@ -1,0 +1,97 @@
+.across-wrap {
+  margin: 30px calc(-1 * var(--side)) 0;
+}
+.across {
+  position: relative;
+  overflow: hidden;
+}
+.across-cord {
+  position: absolute;
+  inset: 0;
+}
+.across-mark,
+.across-stop {
+  position: absolute;
+}
+.across-mark {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 3px;
+}
+.across-mark:focus-visible {
+  outline: 3px solid var(--ink);
+}
+.across-amount {
+  display: block;
+  height: 34px;
+  white-space: nowrap;
+}
+.across-name {
+  display: -webkit-box;
+  max-height: 40px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.across-mark:hover .across-name,
+.across-mark[aria-current] .across-name {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 3px;
+}
+.across-mark[aria-current]::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 -8px 0;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--cloth);
+}
+.across-stage,
+.across-total {
+  display: block;
+  font-size: 17px;
+  line-height: 22px;
+}
+/* A price keeps its row when there is no room for the name above it. */
+.across-stop {
+  display: grid;
+  grid-template-rows: minmax(22px, auto) 22px;
+}
+.across-stage {
+  font-weight: 600;
+  font-stretch: 85%;
+}
+.across-total {
+  grid-row: 2;
+  font-weight: 750;
+  font-stretch: var(--narrow);
+  white-space: nowrap;
+}
+.across-hidden {
+  margin: 4px var(--side) 0;
+  font-size: var(--small);
+}
+.on-paper {
+  display: none;
+}
+@media print {
+  .on-screen {
+    display: none;
+  }
+  .on-paper {
+    display: block;
+  }
+  .across-wrap {
+    margin-inline: 0;
+  }
+  .across-name {
+    font-size: var(--small);
+    font-stretch: var(--narrow);
+  }
+}

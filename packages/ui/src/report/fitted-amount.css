@@ -1,0 +1,11 @@
+.amount-large {
+  display: inline-block;
+  line-height: 1;
+}
+.amount-small {
+  font-size: 17px;
+  font-weight: 750;
+  font-stretch: var(--narrow);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}

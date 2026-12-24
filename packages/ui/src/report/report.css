@@ -1,0 +1,42 @@
+.report-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 18px 40px;
+  align-items: start;
+}
+.report-words {
+  min-width: 0;
+}
+.report-when {
+  margin-top: 12px;
+  font-size: 19px;
+}
+.report-added {
+  max-width: 46ch;
+  margin-top: 16px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.report-price {
+  text-align: right;
+  font-size: 19px;
+}
+.report-amount {
+  display: block;
+}
+.group,
+.seal {
+  scroll-margin-top: 24px;
+}
+@container sheet (max-width: 759px) {
+  .report-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .report-price {
+    text-align: left;
+  }
+  .report-added {
+    font-size: 21px;
+  }
+}

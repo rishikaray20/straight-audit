@@ -54,6 +54,13 @@ describe('words', () => {
     expect(say('panel.recording')).toBe('Recording {site}');
     expect(say('panel.record', {}, { 'panel.record': 'other' })).toBe('other');
   });
+  test('leave out characters that would turn the amount after a name around', () => {
+    const turned = (letter: string) =>
+      say('finding.sneak.item', { label: `Gift${letter} wrap`, amount: '\u20b91,299' });
+    for (const letter of '\u061c\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069')
+      expect(turned(letter)).toBe('Gift wrap, \u20b91,299. You did not add it.');
+    expect(turned('\u200d')).toContain('\u200d');
+  });
   test('show each kind of number', () => {
     const shown = (['paise', 'percent', 'ratio', 'ms', 'px', 'count'] as const).map((unit) =>
       showMeasure({ unit, value: 3_605_000 }),

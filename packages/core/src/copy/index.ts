@@ -1,9 +1,10 @@
 import type { Finding, Measure, Origin, Paise } from '../contract/index.ts';
 import { formatRupees } from '../money/format.ts';
 import { type CopyKey, en } from './en.ts';
+import { inLine } from './in-line.ts';
 
 export type { CopyKey };
-export { en };
+export { en, inLine };
 export type Deck = Partial<Record<CopyKey, string>>;
 type Values = Readonly<Record<string, string | number>>;
 
@@ -12,7 +13,7 @@ export const isCopyKey = (key: string): key is CopyKey => Object.hasOwn(en, key)
 /** Fills one string. Values are plain text: whoever renders the result must never treat it as markup. */
 export const say = (key: CopyKey, values: Values = {}, deck: Deck = en): string =>
   (deck[key] ?? en[key]).replace(/\{(\w+)\}/g, (whole, name: string) =>
-    Object.hasOwn(values, name) ? String(values[name]) : whole,
+    Object.hasOwn(values, name) ? inLine(String(values[name])) : whole,
   );
 
 const two = (value: number) => String(Math.floor(value)).padStart(2, '0');

@@ -82,12 +82,12 @@ test('an address that carries a name or a number loses it', () => {
   expect(page.look({ typed }).path).not.toMatch(PRIVATE);
 });
 
-test('a private value never survives, whatever stands around it', () => {
+test('a private value never survives, whatever stands around it', async () => {
   const page = openPage('<main></main>');
   const main = page.doc.querySelector('main') as HTMLElement;
   const words = fc.string({ maxLength: 12 });
   const joiner = fc.constantFrom('', ' ', '-', ' . ', '\u00a0');
-  fc.assert(
+  await fc.assert(
     fc.property(words, words, joiner, fc.integer({ min: 1, max: 9 }), (before, after, between, at) => {
       const digits = '9876543210';
       main.textContent = `${before} ${digits.slice(0, at)}${between}${digits.slice(at)} ${after}`;

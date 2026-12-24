@@ -50,6 +50,9 @@
       "security": {
         "noDangerouslySetInnerHtml": "error"
       },
+      "nursery": {
+        "noFloatingPromises": "error"
+      },
       "style": {
         "noNonNullAssertion": "error",
         "useImportType": "error"

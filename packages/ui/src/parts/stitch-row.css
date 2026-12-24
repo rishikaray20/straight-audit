@@ -1,0 +1,54 @@
+.stitches {
+  display: flex;
+  height: 14px;
+}
+.stitch {
+  position: relative;
+  flex: 1;
+}
+/* The two holes. They stay visible when there is no thread in them. */
+.stitch::before {
+  content: "";
+  position: absolute;
+  inset: 3px 4px auto;
+  height: 8px;
+  background:
+    radial-gradient(circle at 4px 4px, var(--hole) 3.4px, transparent 4px),
+    radial-gradient(circle at calc(100% - 4px) 4px, var(--hole) 3.4px, transparent 4px);
+  animation: stitch-punch var(--short) calc(var(--turn) * 30ms) backwards var(--spring);
+}
+.stitch::after {
+  content: "";
+  position: absolute;
+  inset: 4px 5px auto;
+  height: 6px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(118deg, var(--thread) 0 3.2px, var(--thread-twist) 3.2px 4.2px);
+  box-shadow: 1px 5px 2px -1px color-mix(in oklab, var(--cord-shadow), transparent 35%);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--medium) calc(var(--turn) * 45ms) var(--spring);
+}
+.stitch[data-sewn]::after {
+  transform: none;
+}
+/* The last three are pulled tight, so the end of the row can be felt coming. */
+.stitch[data-tight]::after {
+  transition-duration: var(--short);
+}
+.stitch[data-sewn][data-tight]::after {
+  inset-inline: 7px;
+}
+@keyframes stitch-punch {
+  from {
+    transform: scaleY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stitch::before {
+    animation: none;
+  }
+  .stitch::after {
+    transition: none;
+  }
+}

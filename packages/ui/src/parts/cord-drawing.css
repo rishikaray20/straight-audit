@@ -1,0 +1,20 @@
+.cord path {
+  fill: none;
+  stroke-linejoin: round;
+}
+.cord .cord-shadow {
+  stroke: var(--cord-shadow);
+  stroke-opacity: 0.5;
+}
+.cord .cord-outline {
+  stroke: var(--cord-outline);
+}
+.cord .cord-edge {
+  stroke: var(--thread-edge);
+}
+.cord .cord-thread {
+  stroke: var(--thread);
+}
+.cord .cord-twist {
+  stroke: var(--thread-twist);
+}

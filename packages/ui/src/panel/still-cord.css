@@ -1,0 +1,24 @@
+.still {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 84px;
+}
+.still-piece {
+  position: absolute;
+  inset: 0 0 0;
+}
+.still-piece[data-piece="short"] {
+  bottom: auto;
+  height: 104px;
+}
+.still-piece[data-piece="fallen"] {
+  top: 140px;
+}
+.still-loop {
+  position: absolute;
+  top: 96px;
+  height: 8px;
+}
+.still-holes circle {
+  fill: var(--hole);
+}

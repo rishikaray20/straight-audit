@@ -1,0 +1,51 @@
+.primary {
+  display: inline-block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font:
+    750 21px / 1 "Anek",
+    system-ui,
+    sans-serif;
+  font-stretch: 112%;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.primary-face {
+  display: grid;
+  place-items: center;
+  min-height: 60px;
+  padding: 0 30px;
+  border-radius: 3px;
+  background: var(--turmeric);
+  box-shadow: var(--primary-shadow, var(--lift-on-cloth));
+  transition:
+    translate var(--long) var(--spring),
+    scale var(--quick) var(--leave);
+}
+.primary[data-leaning] .primary-face {
+  transition: translate var(--quick) linear;
+}
+.primary:active .primary-face {
+  scale: 0.97;
+}
+.primary:focus-visible {
+  outline: 0;
+}
+.primary:focus-visible .primary-face {
+  outline: 3px solid var(--thread);
+  outline-offset: 4px;
+}
+[data-on="page"] .primary {
+  --primary-shadow: var(--lift-on-page);
+}
+[data-on="page"] .primary:focus-visible .primary-face {
+  outline-color: var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .primary .primary-face {
+    transition: none;
+  }
+}

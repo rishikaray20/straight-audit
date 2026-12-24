@@ -1,0 +1,55 @@
+.quiet {
+  min-height: 46px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font:
+    650 18px / 1.2 "Anek",
+    system-ui,
+    sans-serif;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.quiet:hover {
+  text-decoration-thickness: 4px;
+}
+.quiet:focus-visible {
+  outline: 3px solid currentcolor;
+  outline-offset: 4px;
+}
+.even {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 12px;
+}
+.even button {
+  min-height: 60px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--thread);
+  color: var(--ink);
+  box-shadow: var(--even-shadow, var(--rest-on-cloth));
+  font:
+    700 18px / 1.2 "Anek",
+    system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+[data-on="page"] .even {
+  --even-shadow: var(--rest-on-page);
+}
+.even button:focus-visible {
+  outline: 3px solid var(--thread);
+  outline-offset: 4px;
+}
+[data-on="page"] .even button:focus-visible {
+  outline-color: var(--ink);
+}

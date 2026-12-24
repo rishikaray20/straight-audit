@@ -1,0 +1,44 @@
+.picture-cut {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--page-low);
+  box-shadow: var(--lift-on-page);
+}
+.picture-outline,
+.picture-measure {
+  fill: none;
+  stroke: var(--cloth);
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+}
+.picture-measure {
+  stroke-width: 2px;
+}
+.picture-tag rect {
+  fill: var(--page);
+  stroke: var(--cloth);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+.picture-tag text {
+  fill: var(--ink);
+  font-family: "Anek", system-ui, sans-serif;
+  font-weight: 700;
+}
+.picture-sizes {
+  margin-top: 14px;
+}
+.picture-sizes li + li {
+  margin-top: 6px;
+}
+.picture-none {
+  max-width: 34ch;
+}
+@media print {
+  .picture-cut {
+    box-shadow: none;
+    outline: 2px solid var(--shade-page);
+    outline-offset: -2px;
+  }
+}

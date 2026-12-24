@@ -1,0 +1,82 @@
+.finding {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 18px 0;
+  padding: 10px 0 40px;
+  scroll-margin-top: 24px;
+}
+.finding-says {
+  grid-column: 1 / -1;
+  max-width: 34ch;
+  font-size: 30px;
+  font-weight: 750;
+  font-stretch: 108%;
+  line-height: 1.14;
+  letter-spacing: -0.012em;
+}
+.finding:focus {
+  outline: 0;
+}
+.finding:focus-visible .finding-says {
+  outline: 3px solid var(--ink);
+  outline-offset: 6px;
+}
+.finding[data-chosen] .finding-says {
+  text-decoration: underline;
+  text-decoration-color: var(--cloth);
+  text-decoration-thickness: 5px;
+  text-underline-offset: 7px;
+}
+.finding-notes {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  padding-right: 26px;
+}
+.finding-strength {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  font-weight: 650;
+}
+.finding-head {
+  font-weight: 750;
+}
+.finding-records {
+  font-size: var(--small);
+}
+.finding > :last-child {
+  min-width: 0;
+  padding-left: var(--inset);
+}
+@container sheet (max-width: 759px) {
+  .finding > :last-child {
+    padding-left: 0;
+  }
+  .finding {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 34px;
+  }
+  .finding-says {
+    font-size: 25px;
+  }
+  .finding-notes {
+    order: 1;
+    padding-right: 0;
+  }
+}
+@media print {
+  .finding {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 28px;
+    padding-bottom: 20px;
+    break-inside: avoid;
+  }
+  .finding-says {
+    max-width: none;
+    font-size: 22px;
+  }
+  .finding-notes {
+    gap: 8px;
+  }
+}

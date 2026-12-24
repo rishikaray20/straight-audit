@@ -1,0 +1,54 @@
+.question {
+  margin-top: 8px;
+}
+.question-words {
+  font-weight: 650;
+}
+.answered {
+  margin-top: 8px;
+}
+.answered-by {
+  font-weight: 750;
+}
+.answered-day {
+  font-size: var(--small);
+}
+.ask form {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  padding: 6px 0 10px;
+}
+.ask textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: oklch(0.97 0.045 97);
+  color: var(--ink);
+  font: inherit;
+  resize: vertical;
+}
+.ask-keep {
+  min-height: 46px;
+  padding: 0 18px;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: none;
+  color: var(--ink);
+  font:
+    700 17px / 1.2 "Anek",
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+.ask textarea:focus-visible,
+.ask-keep:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+@media print {
+  .ask {
+    display: none;
+  }
+}

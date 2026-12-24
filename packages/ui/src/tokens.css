@@ -35,6 +35,15 @@
   --thread: oklch(0.965 0.012 90);
   --thread-edge: oklch(0.75 0.045 85);
   --thread-twist: oklch(0.56 0.07 60);
+  /* What a cord darkens around itself. On paper these are set again, by [data-on="page"]. */
+  --cord-shadow: oklch(0.17 0.075 20);
+  --cord-outline: oklch(0.29 0.1 21);
+  /* A hole in the cloth, and the wooden bead on a switch: lit, turned away, and red when it is off. */
+  --hole: oklch(0.24 0.09 21);
+  --bead-lit: oklch(0.99 0.02 92);
+  --bead-low: oklch(0.74 0.12 84);
+  --bead-off: oklch(0.62 0.15 25);
+  --bead-off-low: oklch(0.36 0.13 24);
   --page: oklch(0.93 0.085 96);
   --page-low: oklch(0.86 0.1 92);
   --ink: oklch(0.25 0.05 22);
@@ -90,4 +99,10 @@
   --wide: 125%;
   --narrow: 90%;
   --amount: "Rozha", "Anek", serif;
+}
+
+/* The same materials when they lie on the yellow page. */
+[data-on="page"] {
+  --cord-shadow: oklch(0.55 0.1 75);
+  --cord-outline: oklch(0.42 0.085 62);
 }

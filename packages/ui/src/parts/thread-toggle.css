@@ -1,0 +1,40 @@
+.toggle {
+  position: relative;
+  flex: none;
+  width: 82px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.toggle-thread {
+  position: absolute;
+  inset: 20px 6px auto;
+  height: 8px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(115deg, var(--thread) 0 4.4px, var(--thread-twist) 4.4px 5.8px);
+  box-shadow: 0 5px 4px -1px var(--shade-cloth);
+}
+.toggle-bead {
+  position: absolute;
+  left: 4px;
+  top: 7px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30% in oklab, var(--bead-lit), var(--page) 45%, var(--bead-low));
+  box-shadow: 0 7px 10px -2px var(--shade-cloth);
+  translate: 40px 0;
+  transition: translate var(--medium) var(--spring);
+}
+.toggle[aria-checked="false"] .toggle-bead {
+  translate: 0 0;
+  background: radial-gradient(circle at 36% 30% in oklab, var(--bead-off), var(--bead-off-low) 70%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .toggle-bead {
+    transition: none;
+  }
+}

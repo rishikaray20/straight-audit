@@ -1,0 +1,47 @@
+.tabs {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  isolation: isolate;
+}
+.tabs button {
+  height: 46px;
+  padding: 0 20px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font:
+    650 18px / 1 "Anek",
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color var(--short);
+}
+.tabs-marker {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  top: 0;
+  height: 46px;
+}
+.tabs[data-look="pill"] .tabs-marker {
+  border-radius: 23px;
+  background: var(--cloth);
+  box-shadow: var(--rest-on-page);
+}
+.tabs[data-look="pill"] button[aria-checked="true"] {
+  color: var(--thread);
+}
+.tabs[data-look="tag"] .tabs-marker {
+  background: var(--page);
+  box-shadow: var(--rest-on-cloth);
+}
+.tabs[data-look="tag"] button[aria-checked="true"] {
+  color: var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tabs button {
+    transition: none;
+  }
+}

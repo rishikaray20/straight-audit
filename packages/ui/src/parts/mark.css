@@ -1,0 +1,19 @@
+.mark {
+  display: block;
+  width: 118px;
+  height: 44px;
+  overflow: visible;
+}
+.mark-fray path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mark-fray-outline {
+  stroke: var(--cord-outline);
+  stroke-width: 4.6;
+}
+.mark-fray-hairs {
+  stroke: var(--thread);
+  stroke-width: 2.2;
+}

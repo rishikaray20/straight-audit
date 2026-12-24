@@ -1,0 +1,137 @@
+/* One long yellow page, hinged at the top where the book is bound. */
+.binding {
+  max-width: 1238px;
+  margin: 0 auto;
+  padding: 26px 0 14px;
+}
+.binding-name {
+  margin-bottom: 14px;
+  font-weight: 800;
+  font-size: 21px;
+  font-stretch: var(--wide);
+  letter-spacing: -0.01em;
+}
+.sheet-room {
+  padding: 0 64px 64px;
+  perspective: 1700px;
+}
+.sheet {
+  container: sheet / inline-size;
+  position: relative;
+  max-width: 1238px;
+  margin: 0 auto;
+  color: var(--ink);
+  transform-origin: 50% 0;
+  box-shadow:
+    0 3px 0 var(--page-low),
+    0 7px 0 var(--page),
+    0 10px 0 var(--page-low),
+    0 50px 60px -20px var(--shade-cloth);
+  animation: sheet-open var(--long) ease-out;
+}
+/* The creases that divide a page into columns. A khata is folded, not ruled. */
+.leaf {
+  --side: 48px;
+  --inset: 26px;
+  --crease: color-mix(in oklab, var(--shade-page), transparent 78%);
+  --ridge: oklch(0.98 0.05 98);
+  position: relative;
+  padding: 40px var(--side) 48px;
+  background:
+    linear-gradient(180deg in oklab, var(--page-low), transparent 26px),
+    linear-gradient(
+      90deg,
+      transparent calc(25cqw - 5px),
+      var(--crease) 25cqw,
+      var(--ridge) calc(25cqw + 1px),
+      transparent calc(25cqw + 7px),
+      transparent calc(50cqw - 5px),
+      var(--crease) 50cqw,
+      var(--ridge) calc(50cqw + 1px),
+      transparent calc(50cqw + 7px),
+      transparent calc(75cqw - 5px),
+      var(--crease) 75cqw,
+      var(--ridge) calc(75cqw + 1px),
+      transparent calc(75cqw + 7px)
+    ),
+    var(--page);
+}
+.leaf + .leaf {
+  border-top: 3px solid var(--page-low);
+}
+.leaf-title {
+  font-size: 42px;
+}
+.leaf h2 {
+  font-size: 38px;
+}
+@container sheet (max-width: 759px) {
+  .leaf {
+    --side: 18px;
+    --inset: 8px;
+    padding-block: 30px 36px;
+    background:
+      linear-gradient(180deg in oklab, var(--page-low), transparent 22px),
+      linear-gradient(
+        90deg,
+        transparent calc(50% - 5px),
+        var(--crease) 50%,
+        var(--ridge) calc(50% + 1px),
+        transparent calc(50% + 7px)
+      ),
+      var(--page);
+  }
+  .leaf-title {
+    font-size: 31px;
+  }
+  .leaf h2 {
+    font-size: 29px;
+  }
+}
+@media (max-width: 859px) {
+  .sheet-room {
+    padding: 0 12px 28px;
+  }
+  .binding {
+    padding: 18px 2px 12px;
+  }
+}
+@keyframes sheet-open {
+  from {
+    transform: rotateX(-68deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    animation: none;
+  }
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  .binding .stitches {
+    display: none;
+  }
+  .sheet-room {
+    padding: 0;
+    perspective: none;
+  }
+  .sheet {
+    max-width: none;
+    animation: none;
+    box-shadow: none;
+  }
+  .leaf {
+    --side: 0px;
+    --inset: 10px;
+    --page: oklch(1 0 0);
+    padding-block: 0 16px;
+    background: none;
+  }
+  .leaf + .leaf {
+    border-top: 0;
+    break-before: page;
+  }
+}

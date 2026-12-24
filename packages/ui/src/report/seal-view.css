@@ -1,0 +1,51 @@
+.seal {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px calc(var(--inset) * 2);
+  margin-top: 72px;
+}
+.seal-words {
+  max-width: 62ch;
+}
+.seal-hash {
+  margin: 14px 0 12px;
+  font-size: 19px;
+  font-weight: 700;
+  font-stretch: var(--narrow);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.seal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 30px;
+  align-items: center;
+}
+.seal-status {
+  margin-top: 22px;
+}
+.seal-answer {
+  font-size: 21px;
+  font-weight: 750;
+  line-height: 1.25;
+}
+.seal-problems {
+  margin-top: 8px;
+}
+@container sheet (max-width: 759px) {
+  .seal {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 52px;
+  }
+}
+@media print {
+  .seal {
+    display: block;
+    margin-top: 24px;
+    break-inside: avoid;
+  }
+  .seal-actions,
+  .seal-status:empty {
+    display: none;
+  }
+}

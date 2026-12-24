@@ -1,0 +1,99 @@
+/* The cloth everything lies on. It stays still while the page on it scrolls. */
+.ground {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  background: var(--cloth);
+  color: var(--thread);
+  font: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.ground,
+.ground *,
+.ground *::before,
+.ground *::after {
+  box-sizing: border-box;
+}
+.ground::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .9' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 0 0 0 0 0 .02 0 0 0 .55 -.12'/%3E%3C/filter%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .035' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .7 0 0 0 0 .55 0 0 0 .3 -.08'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3Crect width='220' height='220' filter='url(%23m)'/%3E%3C/svg%3E"),
+    radial-gradient(
+      120% 95% at 62% 38% in oklab,
+      var(--cloth-high),
+      color-mix(in oklab, var(--cloth-high), var(--cloth) 55%) 28%,
+      var(--cloth) 52%,
+      color-mix(in oklab, var(--cloth), var(--cloth-low) 60%) 78%,
+      var(--cloth-low)
+    );
+}
+/* No weight of their own, so that any class can say otherwise. */
+:where(.ground) :where(h1, h2, h3, h4, p, ol, ul, dl, dd, figure, table) {
+  margin: 0;
+}
+:where(.ground) :where(ol, ul) {
+  padding: 0;
+  list-style: none;
+}
+:where(.ground) :where(h1, h2) {
+  font-weight: 800;
+  font-stretch: var(--wide);
+  letter-spacing: -0.022em;
+  line-height: 1.02;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+:where(.ground) :where(p, li, dd, th, td, h3, h4, summary) {
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+/* Said to a screen reader, not drawn. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+:where(.ground) :where(summary) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  cursor: pointer;
+}
+.ground summary::-webkit-details-marker {
+  display: none;
+}
+.ground summary:hover {
+  text-decoration-thickness: 4px;
+}
+.ground summary:focus-visible {
+  outline: 3px solid currentcolor;
+  outline-offset: 4px;
+}
+@media print {
+  .ground {
+    min-height: 0;
+    background: none;
+    color: var(--ink);
+  }
+  .ground::before {
+    display: none;
+  }
+  .ground details::details-content {
+    display: block;
+    height: auto;
+    content-visibility: visible;
+  }
+  .ground summary {
+    text-decoration: none;
+  }
+}

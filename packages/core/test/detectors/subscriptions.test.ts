@@ -31,7 +31,7 @@ describe('subscription trap', () => {
       field('o1.f3', 'other', 'What could be better'),
     ];
     expect(trap(planOf('cancel', [{ fields: asks }, { fields: asks }]))).toEqual([
-      'needs-eyes: Subscribing asks for 0 things. Cancelling asks for 3.',
+      'needs-eyes: Things to fill in: 0 to subscribe, 3 to cancel.',
     ]);
     expect(trap(planOf('cancel', [{ fields: [field('o1.f1', 'other', 'Reason')] }]))).toEqual([]);
   });

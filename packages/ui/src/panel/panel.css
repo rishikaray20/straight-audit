@@ -1,0 +1,63 @@
+/* The words and what can be done stay in sight. The thread between them scrolls. */
+.panel {
+  display: grid;
+  grid-template-rows: minmax(min-content, 1fr) auto;
+  height: 100dvh;
+  min-height: fit-content;
+}
+.panel[data-thread="journey"] {
+  grid-template-rows: auto minmax(170px, 1fr) auto;
+}
+.panel-top {
+  position: relative;
+  min-width: 0;
+}
+.panel h1 {
+  font-size: 27px;
+}
+.panel-words {
+  max-width: 640px;
+  padding: 26px 18px 0 20px;
+}
+.panel-words p {
+  margin-top: 14px;
+}
+.panel[data-thread="still"] .panel-words {
+  padding: 56px 18px 40px 78px;
+}
+.panel[data-thread="journey"] h1 {
+  font-size: 22px;
+}
+.panel[data-thread="journey"] .panel-words p {
+  margin-top: 8px;
+}
+.panel[data-thread="journey"] .panel-words:last-child {
+  padding-bottom: 10px;
+}
+.panel-price {
+  padding: 18px 18px 6px 20px;
+}
+.panel-amount {
+  display: block;
+}
+.panel-actions {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  max-width: 640px;
+  padding: 16px 18px 18px;
+}
+/* The thread goes on under this edge. */
+.panel-actions::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 16px;
+  box-shadow: 0 -14px 16px -14px var(--shade-cloth);
+}
+.panel-actions .primary {
+  width: 100%;
+}
+.panel-actions .quiet {
+  justify-self: start;
+}
