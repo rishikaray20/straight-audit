@@ -4763,6 +4763,26 @@ var INLINE = new Set(
   )
 );
 var SHOW = 1 | 4;
+var HOSTS = new Set(
+  "article aside blockquote body div footer h1 h2 h3 h4 h5 h6 header main nav p section span".split(" ")
+);
+
+// packages/capture/src/privacy/fold.ts
+var ZEROS = [
+  ...[1632, 1776, 2406, 2534, 2662, 2790, 2918, 3046, 3174, 3302, 3430, 7248, 44016],
+  65296
+];
+var OTHER_DIGIT = new RegExp(
+  `[${ZEROS.map((zero) => `${String.fromCharCode(zero)}-${String.fromCharCode(zero + 9)}`).join("")}]`,
+  "g"
+);
+
+// packages/capture/src/privacy/carried.ts
+var ORDINARY = new Set(
+  "road street lane cross main block sector phase floor flat house home office building tower wing gate near opposite behind beside next plot shop number colony layout nagar district city state town village post india bharat the and for with mrs new old east west north south free gift total subtotal amount price fee fees charge charges tax gst delivery shipping discount coupon offer sale bag cart order item items pay payment card cash upi wallet bank cover care save continue checkout".split(
+    " "
+  )
+);
 
 // packages/capture/src/collect/amounts.ts
 var MARK = String.raw`(?:\u20b9|\bRs\b\.?|\bINR\b|\u0930\u0941\.?|\u0930\u0942\.?)`;
@@ -5321,15 +5341,15 @@ var openPainter = async (browser, script) => {
 // packages/runner/src/replay/guest.ts
 var typedFor = (guest2, field2) => guest2[field2].replace(/\s+/g, " ").trim();
 var HIDDEN = "\u2022\u2022\u2022";
-var SHORTEST = 3;
-var formsOf = (value) => [
+var SHORTEST2 = 3;
+var formsOf2 = (value) => [
   value,
   encodeURIComponent(value),
   value.replaceAll(" ", "+"),
   value.replaceAll(" ", "-"),
   ...value.split(/[\s,]+/)
 ];
-var hideTyped = (text2, typed) => [...typed].flatMap(formsOf).filter((form) => form.length >= SHORTEST).sort((left2, right) => right.length - left2.length).reduce((kept, form) => {
+var hideTyped = (text2, typed) => [...typed].flatMap(formsOf2).filter((form) => form.length >= SHORTEST2).sort((left2, right) => right.length - left2.length).reduce((kept, form) => {
   const at = kept.toLowerCase().indexOf(form.toLowerCase());
   return at < 0 ? kept : hideTyped(kept.slice(0, at) + HIDDEN + kept.slice(at + form.length), [form]);
 }, text2);

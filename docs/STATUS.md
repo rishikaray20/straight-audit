@@ -7,10 +7,10 @@ Updated at each gate, so that work can go on from here after a stop. Measured va
 | Phase 0, contracts | Done | 2026-12-23 |
 | Phase 1, ledger, capture, detectors and pack | Done | 2026-12-23 |
 | Phase 1, report, lab and site | Done | 2026-12-24 |
-| Phase 1, runner and extension | In progress | |
-| Phase 2, integration | Not started | |
-| Phase 3, hardening | Not started | |
-| Phase 4, publish | Not started | |
+| Phase 1, runner and extension | Done | 2026-12-24 |
+| Phase 2, integration | Done | 2026-12-24 |
+| Phase 3, hardening | In part. The reviews of the code and of its security are done. The interface review, the comprehension test and the newcomer test are not | |
+| Phase 4, publish | Done for v0.1.0 | 2026-12-24 |
 
 ## Targets missed
 
@@ -21,6 +21,7 @@ Updated at each gate, so that work can go on from here after a stop. Measured va
 | No frame of the home page over 41.7 ms with the processor slowed 6 times | 1366 wide: pull 83.3, pieces coming apart 133.3, page opening 50.1, tabs 83.4, book closing 66.7. 390 wide: pull 50.1, tabs 50.1, book closing 66.7. The rest and every median pass | `packages/site/bench/frames.mjs`, on a machine that was doing other work. To be measured again on a quiet one, and worked on |
 | Nothing on the home page moves by itself | Layout shift of 0.00135 at most | `packages/site/bench/lighthouse.mjs`. 0.1 is what browsers call good |
 | Every journey of the practice shops walked in about a minute | 97 seconds | `packages/lab/test/walk.test.ts`, 184 cases |
+| Recording adds no task over 50 ms to the page | 40.7 to 59.7 ms in five runs | `packages/extension/e2e/overhead.spec.ts`, before the last privacy fixes, which add work that has not been measured |
 
 ## Changes to the answers of the lab
 
@@ -32,4 +33,11 @@ An answer that is changed after a run could hide a miss, so every change is list
 
 ## Open issues
 
-None yet.
+- **Pictures made by the runner.** In a listed payment frame of another host with padding, the covers over private areas are moved by that padding. A closed part of a page on an ordinary element is not covered. The extension has neither problem. See `docs/SECURITY_REVIEW.md`.
+- **Three browser tests for the privacy fixes are not written to the end.** The fixes have unit tests.
+
+## Not built
+
+- The Firefox version.
+- Hindi words in the interface.
+- Comparing two reports in the report view. The command line and the Action do compare them.

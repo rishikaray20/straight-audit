@@ -479,7 +479,11 @@ describe('the price', () => {
     return { ...shown, assessment: { ...shown.assessment, ledger: { ...ledger, ...prices } } };
   };
   test('that never moved is said to be straight', async () => {
-    await showReport(withPrices(129_900, 129_900));
+    const shown = withPrices(129_900, 129_900);
+    const { ledger } = shown.assessment;
+    // A price that stayed the same has no late rows in its bill either.
+    const components = ledger.components.filter(({ advertised }) => advertised);
+    await showReport({ ...shown, assessment: { ...shown.assessment, ledger: { ...ledger, components } } });
     expect(textOf('.report-added')).toBe(say('thread.nothing'));
   });
   test('that is very long still fits its column', async () => {

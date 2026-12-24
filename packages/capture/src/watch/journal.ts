@@ -3,14 +3,16 @@ import { OBSERVATION_LIMIT, type Observation, type Rect, type ShopperAction, typ
 import type { Attribution } from '../attribution/index.ts';
 import { encloses } from '../page/dom.ts';
 import { clean, cut } from '../page/text.ts';
+import { walkPage } from '../page/walk.ts';
 import { privateAreas } from '../privacy/areas.ts';
+import { createPrivacy } from '../privacy/mask.ts';
 import type { Memory } from '../privacy/memory.ts';
 import { type SnapshotInput, takeSnapshot } from '../snapshot.ts';
 import { sameView } from '../view.ts';
 import { type Deed, isDismissal } from './deeds.ts';
 import { describeTarget } from './target.ts';
 
-export interface JournalOptions extends Pick<SnapshotInput, 'host' | 'visit' | 'attributionIn'> {
+export interface JournalOptions extends Pick<SnapshotInput, 'host' | 'visit' | 'attributionIn' | 'shadowOf'> {
   readonly attribution: Attribution;
   /** The number the next observation gets. */
   readonly seq: number;
@@ -49,7 +51,7 @@ const hasReturned = ({ actions, dialogs }: Observation): boolean =>
 
 /** Looks, counts and reports. What was done waits here until there is a new view to put it in. */
 const createLooker = (doc: Document, options: JournalOptions, memory: Memory) => {
-  const { host, visit, attribution, attributionIn, report, onAction } = options;
+  const { host, visit, attribution, attributionIn, shadowOf, report, onAction } = options;
   const now = options.now ?? (() => new Date().toISOString());
   const touched = new Set(options.touched);
   let { seq, last } = options;
@@ -63,6 +65,7 @@ const createLooker = (doc: Document, options: JournalOptions, memory: Memory) =>
     current = takeSnapshot({
       ...{ doc, attribution, host, visit, seq, touched, actions: pending, typed: memory.values(), at: now() },
       ...(attributionIn && { attributionIn }),
+      ...(shadowOf && { shadowOf }),
       keep: (id, element) => kept.set(id, element),
     });
     if (last && isKnown(last, current)) return;
@@ -92,13 +95,20 @@ export const createJournal = (doc: Document, options: JournalOptions, memory: Me
       return around !== null && encloses(around, element);
     });
 
+  /** An option can be a saved address. One private word in it, and none of it is told. */
+  const publicPart = (chose: string | undefined) => {
+    if (chose === undefined) return undefined;
+    const { scrub } = createPrivacy(walkPage(doc, options.shadowOf), memory.values());
+    return scrub(chose) === chose ? chose : undefined;
+  };
+
   const note = ({ did, element, chose, again }: Deed) => {
-    const target = describeTarget(doc, element, memory.values());
+    const target = describeTarget(doc, element, memory.values(), options.shadowOf);
     const words = seen()?.controls.find(({ id }) => elementOf(id) === element)?.text ?? target.name;
     if (isAnswer(did)) touch(words);
     const dialog = holding(seen()?.dialogs, element);
     const line = holding(seen()?.items, element)?.title ?? holding(seen()?.rows, element)?.label;
-    const about = chose ?? dialog?.text ?? line;
+    const about = publicPart(chose) ?? dialog?.text ?? line;
     const isRefusal = dialog !== undefined && did === 'click' && isDismissal(words);
     // Two quick presses on "No" are one refusal. More refusals than requests would mean that one was missed.
     if (isRefusal && again) return;
@@ -116,6 +126,6 @@ export const createJournal = (doc: Document, options: JournalOptions, memory: Me
     tell: (did) => add({ did, target: NOWHERE }),
     elementOf,
     openDialog: () => elementOf(seen()?.dialogs.at(-1)?.id ?? ''),
-    privateAreas: () => privateAreas(doc, memory.values()),
+    privateAreas: () => privateAreas(doc, memory.values(), options.shadowOf),
   };
 };

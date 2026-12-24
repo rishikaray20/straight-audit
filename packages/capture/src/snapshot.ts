@@ -17,8 +17,8 @@ import { findTimers, hasUnreadClock, readTimers } from './collect/timers.ts';
 import { type Line, readLines } from './page/lines.ts';
 import { createLook } from './page/look.ts';
 import { clean, cut } from './page/text.ts';
-import { type Page, type Run, walkPage } from './page/walk.ts';
-import { createPrivacy, maskRuns } from './privacy/mask.ts';
+import { type Page, type Run, type ShadowOf, walkPage } from './page/walk.ts';
+import { createPrivacy, maskRuns, type Privacy } from './privacy/mask.ts';
 import type { TypedValues } from './privacy/needles.ts';
 
 type Win = Window & typeof globalThis;
@@ -38,13 +38,15 @@ export interface SnapshotInput {
   readonly touched?: ReadonlySet<string>;
   /** A frame has its own scripts, so its elements are asked about there. */
   readonly attributionIn?: (win: Win) => Attribution | undefined;
+  /** Lets the host look into the closed parts of a page. Without it they are noted as not read. */
+  readonly shadowOf?: ShadowOf;
   /** Given each recorded thing with its id, so that the host can find it on the page. */
   readonly keep?: (id: string, element: Element) => void;
 }
 
 const NONE: ReadonlySet<string> = new Set();
 
-const originsFor = ({ doc, attribution, attributionIn }: SnapshotInput, scrub: (text: string) => string) => {
+const originsFor = ({ doc, attribution, attributionIn }: SnapshotInput, scrub: Privacy['scrubAddress']) => {
   const asked = (scene: Run['scene']): Attribution | undefined => {
     if (scene.doc === doc) return attribution;
     const win = scene.doc.defaultView as Win | null;
@@ -145,13 +147,13 @@ const collectAll = (facts: Facts, input: SnapshotInput, path: string, title: str
 
 export const takeSnapshot = (input: SnapshotInput): Observation => {
   const { doc, seq, host, visit, at, actions = [], typed = NONE, keep = () => undefined } = input;
-  const page: Page = walkPage(doc);
+  const page: Page = walkPage(doc, input.shadowOf);
   const privacy = createPrivacy(page, typed);
   maskRuns(page, privacy);
   const id = `o${seq + 1}`;
   const look = createLook(doc);
-  const { scrub } = privacy;
-  const originOf = originsFor(input, scrub);
+  const { scrub, scrubAddress } = privacy;
+  const originOf = originsFor(input, scrubAddress);
   const facts = createFacts({ id, page, lines: readLines(page.runs), look, scrub, originOf, keep });
   const { site, path } = pathOf(doc);
   const title = cut(clean(scrub(doc.title)), 300);
@@ -163,7 +165,7 @@ export const takeSnapshot = (input: SnapshotInput): Observation => {
     host,
     visit,
     site: cut(site, 200),
-    path: cut(scrub(path), 400),
+    path: cut(scrubAddress(path), 400),
     title,
     stage,
     viewport: look.view,

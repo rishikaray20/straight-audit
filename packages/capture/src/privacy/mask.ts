@@ -3,7 +3,9 @@
 import { asksAboutPerson } from '../page/asks.ts';
 import { attributeOf, tagOf } from '../page/dom.ts';
 import type { Page, Run } from '../page/walk.ts';
+import { readAddress } from './address.ts';
 import { blockEchoes, lineEchoes } from './blocks.ts';
+import { type Carried, carriedEchoes, digestsOf } from './carried.ts';
 import { type Echo, type Piece, shapeEchoes, typedEchoes } from './echoes.ts';
 import { type Needle, needlesOf, type TypedValues } from './needles.ts';
 
@@ -21,8 +23,12 @@ const maskPiece = (text: string, echoes: readonly Echo[]): string => {
 
 const NO_TEXT_TYPES = new Set(['checkbox', 'radio', 'submit', 'button', 'image', 'reset', 'hidden', 'file', 'range']);
 
+/** The first line of a list often only says what to do: "Select a state". Hiding those words protects nobody. */
+const chosenIn = ({ selectedOptions: [chosen] }: HTMLSelectElement): string =>
+  chosen && !(chosen.index === 0 && chosen.value === '') ? chosen.text : '';
+
 export const typedIn = (element: Element): string => {
-  if (tagOf(element) === 'select') return (element as HTMLSelectElement).selectedOptions[0]?.text ?? '';
+  if (tagOf(element) === 'select') return chosenIn(element as HTMLSelectElement);
   return 'value' in element && typeof element.value === 'string' ? element.value : (element.textContent ?? '');
 };
 
@@ -43,22 +49,40 @@ const joinSingles = (values: readonly string[]): string[] => {
 
 export interface Privacy {
   readonly needles: readonly Needle[];
+  readonly carried: Carried | undefined;
   /** For words that come from an attribute, the title or the address, not from the text of the page. */
   readonly scrub: (text: string) => string;
+  /** For a path or the address of a script. One with nothing to hide stays as the browser writes it. */
+  readonly scrubAddress: (address: string) => string;
 }
 
 export const createPrivacy = (page: Page, typed: TypedValues): Privacy => {
-  const needles = needlesOf(new Set([...typed, ...valuesNow(page)]));
+  const { carried } = typed;
+  const now = valuesNow(page);
+  // The shop may have filled a form in by itself, for a shopper it knows. Those words travel as well.
+  if (carried && now.length > 0) carried.learn('shown', digestsOf(now, carried));
+  const needles = needlesOf(new Set([...typed, ...now]));
   const scrub = (text: string) => {
     const pieces: Piece[] = [{ text }];
-    const echoes = [...typedEchoes(pieces, needles), ...shapeEchoes(pieces), ...pieces.flatMap(lineEchoes)];
+    const echoes = [
+      ...typedEchoes(pieces, needles),
+      ...carriedEchoes(pieces, carried),
+      ...shapeEchoes(pieces),
+      ...pieces.flatMap(lineEchoes),
+    ];
     return echoes.length === 0 ? text : maskPiece(text, echoes);
   };
-  return { needles, scrub };
+  const scrubAddress = (address: string) => {
+    const plain = readAddress(address);
+    const hidden = scrub(plain);
+    return hidden === plain ? address : hidden;
+  };
+  return { needles, carried, scrub, scrubAddress };
 };
 
-export const echoesOf = ({ runs }: Page, { needles }: Privacy): Echo<Run>[] => [
+export const echoesOf = ({ runs }: Page, { needles, carried }: Privacy): Echo<Run>[] => [
   ...typedEchoes(runs, needles),
+  ...carriedEchoes(runs, carried),
   ...shapeEchoes(runs),
   ...blockEchoes(runs),
 ];

@@ -168,6 +168,37 @@ test('typing is told without what was typed, and the page’s echo of it is mask
   );
 });
 
+/** With the keyboard, as a person can. The browser goes to the choice that starts with these letters. */
+const choose = async (letters: string) => {
+  byId('who').focus();
+  await userEvent.keyboard(letters);
+};
+const CHOSEN = 'Zebra Quilt, 42 Lotus Lane, Pune 411001, 9876543210';
+test.each(['Deliver to', 'Ship to', 'Shipping to', 'Who is it for'])(
+  'a person chosen from a list called "%s" is not told',
+  async (label) => {
+    start(`${BILL}<label>${label} <select id=who><option>Choose</option><option>${CHOSEN}</option></select></label>`);
+    await reported(1);
+    await choose('Zebra');
+    expect(done.at(-1)).toMatchObject({ did: 'choose', target: { role: 'combobox' } });
+    expect(done.at(-1)).not.toHaveProperty('about');
+  },
+);
+
+test('a choice with words that were typed before is not told, and one about the shop is', async () => {
+  start(
+    `${BILL}<label>Full name <input id=name></label><label>Gift for <select id=who><option>Me</option><option>A friend</option></select></label>`,
+  );
+  await reported(1);
+  await userEvent.type(byId('name'), 'Zebra Quilt');
+  byId('who').append(new Option('Zebra Quilt and family'));
+  await choose('Zebra');
+  expect(done.at(-1)).not.toHaveProperty('about');
+  // The choice above it. Letters would still count as part of the last word.
+  await userEvent.keyboard('{ArrowUp}');
+  expect(done.at(-1)).toMatchObject({ did: 'choose', about: 'A friend' });
+});
+
 test('a form sent with the Enter key counts as a press of its button, once', async () => {
   start(
     '<form id=form onsubmit="return false"><label>Coupon <input id=code></label><button>Apply code</button></form>',

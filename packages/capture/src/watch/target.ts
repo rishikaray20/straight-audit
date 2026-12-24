@@ -5,7 +5,7 @@ import { attributeOf, documentOf, encloses, parentOf, rootOf, tagOf } from '../p
 import { createLook } from '../page/look.ts';
 import { createNames } from '../page/names.ts';
 import { cut } from '../page/text.ts';
-import { type Page, type Spot, walkPage } from '../page/walk.ts';
+import { type Page, type ShadowOf, type Spot, walkPage } from '../page/walk.ts';
 import { createPrivacy, maskRuns } from '../privacy/mask.ts';
 import type { TypedValues } from '../privacy/needles.ts';
 
@@ -89,8 +89,8 @@ const spotOf = (page: Page, element: Element): Spot => {
   return { element, tag: tagOf(element), role: attributeOf(element, 'role'), from, at: 0, scene };
 };
 
-export const describeTarget = (doc: Document, element: Element, typed: TypedValues): Target => {
-  const page = walkPage(doc);
+export const describeTarget = (doc: Document, element: Element, typed: TypedValues, shadowOf?: ShadowOf): Target => {
+  const page = walkPage(doc, shadowOf);
   const privacy = createPrivacy(page, typed);
   maskRuns(page, privacy);
   const look = createLook(doc);

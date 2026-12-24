@@ -75,14 +75,31 @@ const labelsOf = (element: Element): string => {
   return [...(labels ?? [])].map((label) => textContentOf(label) ?? '').join(' ');
 };
 
+const PLACE = /\b(?:location|place|colony|society|village|neighbou?rhood|deliver\w*)\b/;
+
+/**
+ * "Search for area, street or building" asks where the shopper lives, and "search by mobile number" who it is.
+ * "Search for mobiles" and "search by name" ask for something to buy.
+ */
+const seeksPerson = (asks: Asks, hints: string): boolean =>
+  asks === 'address' ||
+  asks === 'pincode' ||
+  asks === 'email' ||
+  (asks === 'phone' && /\b(?:number|no)\b/.test(hints)) ||
+  PLACE.test(hints);
+
 const isAboutTheShop = (element: Element, label: string): boolean => {
   const hints = hintText(element, label);
-  return asksOf(element, label) === 'coupon' || COUNT.test(hints) || SEARCH.test(hints);
+  const asks = asksOf(element, label);
+  return asks === 'coupon' || COUNT.test(hints) || (SEARCH.test(hints) && !seeksPerson(asks, hints));
 };
+
+/** A list with this name holds people and their addresses. */
+const RECIPIENT = /\b(?:deliver(?:ing|y)?|ship(?:ping|ped)?|send(?:ing)?) to\b/;
 
 /** A coupon, a quantity or a colour is about the shop. Everything else in a field is about the shopper. */
 export const asksAboutPerson = (element: Element): boolean => {
   const label = labelsOf(element);
   if (isAboutTheShop(element, label)) return false;
-  return tagOf(element) !== 'select' || asksOf(element, label) !== 'other';
+  return tagOf(element) !== 'select' || asksOf(element, label) !== 'other' || RECIPIENT.test(hintText(element, label));
 };

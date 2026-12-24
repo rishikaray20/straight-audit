@@ -6,7 +6,8 @@ import { isReadableFrame } from '../collect/frames.ts';
 import { attributeNamesOf, attributeOf, boxOf, hasAttributes, isElement, tagOf, textContentOf } from '../page/dom.ts';
 import { createLook, type Look } from '../page/look.ts';
 import { isInput } from '../page/names.ts';
-import { LONGEST_RUN, type Page, type Run, type Scene, walkPage } from '../page/walk.ts';
+import { portOf } from '../page/port.ts';
+import { LONGEST_RUN, type Page, type Run, type Scene, type ShadowOf, walkPage } from '../page/walk.ts';
 import type { Echo } from './echoes.ts';
 import { createPrivacy, echoesOf, type Privacy } from './mask.ts';
 import type { TypedValues } from './needles.ts';
@@ -67,19 +68,51 @@ const MOST_LOOKS = 100;
 const placedWords = (spot: Spotted): Placed =>
   SHOWS_ATTRIBUTES.has(tagOf(spot.element)) ? boxed(spot) : { box: boxOf(spot.element), scene: spot.scene };
 
-const toRects = (look: Look, { box, scene: { frame }, element }: Placed, mayLook: boolean): Rect[] => {
-  const port = frame && look.rectOf(frame.element, frame.scene);
-  const across = port ? port.x + frame.element.clientLeft : 0;
-  const down = port ? port.y + frame.element.clientTop : 0;
-  const left = Math.max(0, Math.floor(box.left + across - MARGIN));
-  const top = Math.max(0, Math.floor(box.top + down - MARGIN));
-  const right = Math.min(look.view.w, Math.ceil(box.right + across + MARGIN));
-  const bottom = Math.min(look.view.h, Math.ceil(box.bottom + down + MARGIN));
-  const isEmpty = box.right <= box.left || box.bottom <= box.top;
-  if (isEmpty || right <= left || bottom <= top) return [];
-  const area = { x: left, y: top, w: right - left, h: bottom - top };
+type Box = Placed['box'];
+const moved = ({ left, top, right, bottom }: Box, { x, y }: Pick<Rect, 'x' | 'y'>): Box => ({
+  ...{ left: left + x, top: top + y },
+  ...{ right: right + x, bottom: bottom + y },
+});
+
+/** How far a document is moved on the screen, or the box of the frame that has to be covered whole instead. */
+type Way = { readonly by: Pick<Rect, 'x' | 'y'> } | { readonly whole: Box };
+
+const createWays = () => {
+  const known = new Map<Scene, Way>();
+  const find = ({ frame }: Scene): Way => {
+    if (!frame) return { by: { x: 0, y: 0 } };
+    const around = wayTo(frame.scene);
+    if ('whole' in around) return around;
+    const port = portOf(frame.element);
+    if (!port) return { whole: moved(boxOf(frame.element), around.by) };
+    return { by: { x: around.by.x + port.x, y: around.by.y + port.y } };
+  };
+  const wayTo = (scene: Scene): Way => {
+    const way = known.get(scene) ?? find(scene);
+    known.set(scene, way);
+    return way;
+  };
+  return wayTo;
+};
+
+const isEmpty = ({ left, top, right, bottom }: Box) => right <= left || bottom <= top;
+
+/** The part of a box that is on the screen, with a margin around it. */
+const areaOf = (box: Box, { w, h }: Look['view']): Rect | null => {
+  const left = Math.max(0, Math.floor(box.left - MARGIN));
+  const top = Math.max(0, Math.floor(box.top - MARGIN));
+  const right = Math.min(w, Math.ceil(box.right + MARGIN));
+  const bottom = Math.min(h, Math.ceil(box.bottom + MARGIN));
+  return isEmpty(box) || isEmpty({ left, top, right, bottom })
+    ? null
+    : { x: left, y: top, w: right - left, h: bottom - top };
+};
+
+const toRects = (look: Look, way: Way, { box, scene, element }: Placed, mayLook: boolean): Rect[] => {
+  const area = areaOf('whole' in way ? way.whole : moved(box, way.by), look.view);
+  if (!area) return [];
   if (element && mayLook && isReflected(look, element)) return [{ x: 0, y: 0, ...look.view }];
-  if (!mayLook || frame || !element) return [area];
+  if (!mayLook || scene.frame || !element) return [area];
   return uncovered(look, element, { x: box.left, y: box.top, w: box.right - box.left, h: box.bottom - box.top }, area);
 };
 
@@ -100,10 +133,11 @@ const tidy = (rects: readonly Rect[], { w, h }: Look['view']): Rect[] => {
 };
 
 /** In CSS pixels of the viewport, a little larger than what they cover. */
-export const privateAreas = (doc: Document, typed: TypedValues): Rect[] => {
-  const page = walkPage(doc);
+export const privateAreas = (doc: Document, typed: TypedValues, shadowOf?: ShadowOf): Rect[] => {
+  const page = walkPage(doc, shadowOf);
   const privacy = createPrivacy(page, typed);
   const look = createLook(doc);
+  const wayTo = createWays();
   const { input, field, frame, canvas } = page.spots;
   const places = [
     ...input.filter((spot) => !isInput(spot, SHOWS_NOTHING)).map(boxed),
@@ -116,7 +150,7 @@ export const privateAreas = (doc: Document, typed: TypedValues): Rect[] => {
     ...repeating(page, privacy).map(placedWords),
   ];
   return tidy(
-    places.flatMap((place, index) => toRects(look, place, index < MOST_LOOKS)),
+    places.flatMap((place, index) => toRects(look, wayTo(place.scene), place, index < MOST_LOOKS)),
     look.view,
   );
 };

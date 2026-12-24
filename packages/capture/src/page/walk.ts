@@ -11,6 +11,7 @@ import {
   hasAttributes,
   holds,
   matches,
+  nextSiblingOf,
   nodeTypeOf,
   openShadowOf,
   parentOf,
@@ -45,6 +46,12 @@ export interface Run {
 /** Whether the run is inside the element. Asked thousands of times, so the usual case is one question. */
 export const hasRun = (outer: Element, { node, hosted }: Run): boolean =>
   hosted ? encloses(outer, node) : holds(outer, node);
+
+/**
+ * How a host looks into a closed shadow root. Null when there is none, and nothing when it cannot tell.
+ * A page itself can only see the open ones.
+ */
+export type ShadowOf = (element: Element) => ShadowRoot | null | undefined;
 
 /** An element worth a second look, and the first run that could be inside it. */
 export interface Spot {
@@ -167,6 +174,7 @@ const DEEPEST = 12;
 
 /** What has been collected so far. */
 interface Store {
+  readonly shadowOf: ShadowOf | undefined;
   readonly runs: Run[];
   readonly closed: Spot[];
   readonly roots: { readonly node: Element | ShadowRoot; readonly scene: Scene }[];
@@ -175,7 +183,8 @@ interface Store {
   afterBreak: boolean;
 }
 
-const createStore = (): Store => ({
+const createStore = (shadowOf: ShadowOf | undefined): Store => ({
+  shadowOf,
   runs: [],
   closed: [],
   roots: [],
@@ -208,6 +217,18 @@ const readText = (store: Store, node: Text, scene: Scene, hosted: boolean): void
   store.afterBreak = false;
 };
 
+/** The only plain elements that can have a shadow root. */
+const HOSTS = new Set(
+  'article aside blockquote body div footer h1 h2 h3 h4 h5 h6 header main nav p section span'.split(' '),
+);
+
+/** Nothing inside but spaces and notes: what is on the screen there is drawn by a root this page cannot see. */
+const showsNothing = (element: Element): boolean => {
+  for (let child = firstChildOf(element); child; child = nextSiblingOf(child))
+    if (nodeTypeOf(child) === ELEMENT || (nodeTypeOf(child) === TEXT && !isBlank(dataOf(child as Text)))) return false;
+  return true;
+};
+
 /** Goes into a frame of the same site or an open shadow root, as if it were written in place. */
 const follow = (store: Store, element: Element, tag: string, scene: Scene, depth: number): void => {
   if (depth >= DEEPEST) return;
@@ -217,9 +238,11 @@ const follow = (store: Store, element: Element, tag: string, scene: Scene, depth
       walkFrom(store, inner.documentElement, { doc: inner, frame: { element, scene } }, depth + 1);
     return;
   }
-  const shadow = openShadowOf(element);
+  const isCustom = tag.includes('-');
+  if (!isCustom && !HOSTS.has(tag)) return;
+  const shadow = openShadowOf(element) ?? store.shadowOf?.(element);
   if (shadow) walkFrom(store, shadow, scene, depth + 1);
-  else if (tag.includes('-') && firstChildOf(element) === null)
+  else if (shadow === undefined && isCustom && showsNothing(element))
     store.closed.push({ element, tag, role: null, from: store.runs.length, at: store.visited, scene });
 };
 
@@ -251,8 +274,8 @@ const walkFrom = (store: Store, root: Element | ShadowRoot, scene: Scene, depth:
   }
 };
 
-export const walkPage = (doc: Document): Page => {
-  const store = createStore();
+export const walkPage = (doc: Document, shadowOf?: ShadowOf): Page => {
+  const store = createStore(shadowOf);
   const scene = { doc };
   if (doc.documentElement) walkFrom(store, doc.documentElement, scene, 0);
   const { runs, spots, closed, roots, visited } = store;

@@ -326,3 +326,25 @@ test('the memory keeps the last form of each field, and a code typed one digit t
   memory.note(form.getElementById('rich') as HTMLElement);
   expect([...memory.values()].sort()).toEqual(['1234', 'Asha', 'Lotus Lane', 'kept before']);
 });
+
+const [AREA, STREET] = ['Wakadnagar', 'Search for area, street or building'] as const;
+test.each([
+  ['a street', `<label>${STREET} <input type=search value="${AREA}"></label>`, false],
+  ['a PIN code', `<input type=search placeholder="Search by PIN code" value="${AREA}">`, false],
+  ['a location', `<input type=search placeholder="Search your location" value="${AREA}">`, false],
+  ['an earlier order', `<input type=search placeholder="Search by mobile number" value="${AREA}">`, false],
+  ['a mobile', `<input type=search placeholder="Search for mobiles, laptops" value="${AREA}">`, true],
+  ['a present', `<input type=search placeholder="Search for birthday gifts" value="${AREA}">`, true],
+  ['a kurta', `<input type=search placeholder="Search for kurtas and more" value="${AREA}">`, true],
+  ['a product by its name', `<input type=search placeholder="Search by product name" value="${AREA}">`, true],
+])('a search for %s is about the shopper only when it asks for a place or a person', (_, field, stays) => {
+  const seen = JSON.stringify(read(`${field}<button>Two days to ${AREA}</button><p>Total ₹1,299</p>`));
+  expect(seen.includes(AREA)).toBe(stays);
+});
+
+test('a list that nothing was chosen from hides no words, and one with an address does', () => {
+  const list = (option: string) =>
+    `<label>Deliver to <select>${option}<option>Office</option></select></label><button>Select Wakadnagar</button>`;
+  expect(JSON.stringify(read(list('<option value="">Select an address</option>')).controls)).toContain('Select');
+  expect(JSON.stringify(read(list('<option value="7">Wakadnagar, Pune</option>')).controls)).toContain('Select •••');
+});

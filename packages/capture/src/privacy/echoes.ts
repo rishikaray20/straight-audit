@@ -1,6 +1,7 @@
 // Finds the places where text shows something about the shopper: what was typed in this page, and
 // shapes that are personal wherever they come from, because the page before this one is already gone.
-import { isWordCharacter, type Needle } from './needles.ts';
+import { foldCharacter, isWordCharacter, withPlainDigits } from './fold.ts';
+import type { Needle } from './needles.ts';
 
 export interface Piece {
   readonly text: string;
@@ -13,18 +14,20 @@ export interface Echo<T extends Piece = Piece> {
   readonly end: number;
 }
 
-/** All the text with only letters and digits left, so spaces, dashes and tags do not hide a match. */
-interface Stream<T extends Piece> {
+/** All the text with only letters and digits left, each folded to one form, so nothing between them hides a match. */
+export interface Stream<T extends Piece> {
   readonly text: string;
   /** For each character of `text`: the piece it is from, and where it stands there. */
   readonly from: readonly T[];
   readonly at: readonly number[];
+  /** Where that place ends. One character on the page can stand for several here. */
+  readonly to: readonly number[];
   /** Positions in `text` where a word starts or a piece ends. */
   readonly edges: ReadonlySet<number>;
 }
 
-const readStream = <T extends Piece>(pieces: readonly T[]): Stream<T> => {
-  const stream = { text: '', from: [] as T[], at: [] as number[], edges: new Set<number>() };
+export const readStream = <T extends Piece>(pieces: readonly T[]): Stream<T> => {
+  const stream = { text: '', from: [] as T[], at: [] as number[], to: [] as number[], edges: new Set<number>() };
   for (const piece of pieces) {
     let inWord = false;
     let place = 0;
@@ -40,18 +43,25 @@ const readStream = <T extends Piece>(pieces: readonly T[]): Stream<T> => {
   return stream;
 };
 
-const addCharacter = <T extends Piece>(
-  stream: { text: string; from: T[]; at: number[] },
-  piece: T,
-  character: string,
-  place: number,
-): void => {
-  // Some letters grow when put in lower case, which would move every position after them.
-  stream.text += character.toLowerCase().slice(0, character.length);
-  for (let unit = 0; unit < character.length; unit += 1) {
-    stream.from.push(piece);
-    stream.at.push(place + unit);
+interface Growing<T extends Piece> {
+  text: string;
+  readonly from: T[];
+  readonly at: number[];
+  readonly to: number[];
+}
+
+const addCharacter = <T extends Piece>(stream: Growing<T>, piece: T, character: string, place: number): void => {
+  const { from, at, to } = stream;
+  const form = foldCharacter(character);
+  const end = place + character.length;
+  // An accent that follows its letter goes with it.
+  if (form === '' && from.at(-1) === piece) to[to.length - 1] = end;
+  for (let unit = 0; unit < form.length; unit += 1) {
+    from.push(piece);
+    at.push(place);
+    to.push(end);
   }
+  stream.text += form;
 };
 
 const findNeedle = <T extends Piece>({ text, edges }: Stream<T>, needle: Needle): number[] => {
@@ -67,14 +77,19 @@ const findNeedle = <T extends Piece>({ text, edges }: Stream<T>, needle: Needle)
 };
 
 /** Where a match stands in the pieces it runs through. */
-const echoesAt = <T extends Piece>({ from, at }: Stream<T>, start: number, length: number): Echo<T>[] => {
+export const streamEchoes = <T extends Piece>(
+  { from, at, to }: Stream<T>,
+  start: number,
+  length: number,
+): Echo<T>[] => {
   const echoes: { piece: T; start: number; end: number }[] = [];
   for (let index = start; index < start + length; index += 1) {
     const piece = from[index];
     const place = at[index] ?? 0;
     const open = echoes.at(-1);
-    if (open && open.piece === piece) open.end = place + 1;
-    else if (piece) echoes.push({ piece, start: place, end: place + 1 });
+    const end = to[index] ?? place;
+    if (open && open.piece === piece) open.end = end;
+    else if (piece) echoes.push({ piece, start: place, end });
   }
   return echoes;
 };
@@ -82,14 +97,14 @@ const echoesAt = <T extends Piece>({ from, at }: Stream<T>, start: number, lengt
 const PRICE_BEFORE = /(?:\u20b9|\brs\.?|\binr)\s*[\d,.]*$/i;
 const PRICE_DIGITS = 7;
 /** A typed card code of 411 must not hide a price of 411. */
-const isInPrice = ({ piece, start, end }: Echo) =>
-  end - start < PRICE_DIGITS && PRICE_BEFORE.test(piece.text.slice(0, start));
+export const isInPrice = ({ piece, start, end }: Echo) =>
+  end - start < PRICE_DIGITS && PRICE_BEFORE.test(withPlainDigits(piece.text.slice(0, start)));
 
 export const typedEchoes = <T extends Piece>(pieces: readonly T[], needles: readonly Needle[]): Echo<T>[] => {
   if (needles.length === 0) return [];
   const stream = readStream(pieces);
   return needles
-    .flatMap((needle) => findNeedle(stream, needle).flatMap((at) => echoesAt(stream, at, needle.text.length)))
+    .flatMap((needle) => findNeedle(stream, needle).flatMap((at) => streamEchoes(stream, at, needle.text.length)))
     .filter((echo) => !isInPrice(echo));
 };
 
@@ -116,13 +131,13 @@ const COVER = /[*\u2022\u25cf\u00b7xX]{3}/;
 const coveredIn = (text: string) =>
   [...text.matchAll(COVERED)].filter(([shown]) => COVER.test(shown) && /\d/.test(shown));
 
+const shapesIn = (text: string) =>
+  MAYBE_SHAPE.test(text) ? [...SHAPES.flatMap((shape) => [...text.matchAll(shape)]), ...coveredIn(text)] : [];
+
 export const shapeEchoes = <T extends Piece>(pieces: readonly T[]): Echo<T>[] =>
   pieces.flatMap((piece) =>
-    MAYBE_SHAPE.test(piece.text)
-      ? [...SHAPES.flatMap((shape) => [...piece.text.matchAll(shape)]), ...coveredIn(piece.text)].map((hit) => ({
-          piece,
-          start: hit.index,
-          end: hit.index + hit[0].trimEnd().length,
-        }))
-      : [],
+    shapesIn(withPlainDigits(piece.text)).map((hit) => ({
+      ...{ piece, start: hit.index },
+      end: hit.index + hit[0].trimEnd().length,
+    })),
   );

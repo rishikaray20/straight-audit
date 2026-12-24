@@ -194,6 +194,5 @@ test('the demo journey tells the story in the design', () => {
   expect(findings.map(({ words }) => words.label)).toContain('Platform fee');
 });
 
-test.todo('P5 private: canary values typed into every field never leave the page (capture)');
-test.todo('P6 silent: the extension makes no network requests (extension)');
-test.todo('P7 invisible: recording changes nothing on the page (capture)');
+// P5 private, P6 silent and P7 invisible need a shop and a browser, so they are tested where both are, in
+// packages/extension/e2e: P5 in lab.spec.ts, P6 in quiet.spec.ts and build.spec.ts, P7 in quiet.spec.ts.

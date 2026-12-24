@@ -1,24 +1,22 @@
 // Turns what was typed into the forms a shop may repeat it in. These values live in memory only.
 
-/** What the shopper typed. It never leaves the page: it is used to find where the page repeats it. */
-export type TypedValues = ReadonlySet<string>;
+import type { Carried } from './carried.ts';
+import { squash } from './fold.ts';
 
-/** Letters and digits in lower case, with everything between them left out. */
+/**
+ * What the shopper typed. It never leaves the page: it is used to find where the page repeats it. What was
+ * typed on an earlier page comes along as `carried`, by its digests alone.
+ */
+export type TypedValues = ReadonlySet<string> & { readonly carried?: Carried };
+
+/** Letters and digits folded to one form, with everything between them left out. */
 export interface Needle {
   readonly text: string;
   /** Short values must be a whole word, or "Asha" would hide "Ashak" and "411" would hide a price. */
   readonly wholeWord: boolean;
 }
 
-const LETTER_OR_DIGIT = /[\p{L}\p{N}\p{M}]/u;
-const PLAIN = /[a-z\d]/i;
-/** Asked of every character of a page, so the plain ones are answered by the cheaper question. */
-export const isWordCharacter = (character: string): boolean =>
-  character < '\u0080' ? PLAIN.test(character) : LETTER_OR_DIGIT.test(character);
-
-export const squash = (text: string): string => text.toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu, '');
-
-const SHORTEST = 3;
+export const SHORTEST = 3;
 const LONG = 8;
 const PHONE = 10;
 const CARD = 12;
@@ -38,9 +36,11 @@ const wordForms = (value: string): string[] => {
   return looksLikeName ? words : value.split(/[,;\n]+/);
 };
 
-const formsOf = (value: string): string[] => {
+export const isDigits = (squashed: string): boolean => /^\d+$/.test(squashed);
+
+export const formsOf = (value: string): string[] => {
   const whole = squash(value);
-  if (/^\d+$/.test(whole)) return digitForms(whole);
+  if (isDigits(whole)) return digitForms(whole);
   const local = /^([^@\s]+)@/.exec(value)?.[1];
   return [whole, ...(local === undefined ? wordForms(value).map(squash) : [squash(local)])];
 };
